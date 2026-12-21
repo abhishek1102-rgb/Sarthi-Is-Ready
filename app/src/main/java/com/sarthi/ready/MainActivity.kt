@@ -77,7 +77,7 @@ class MainActivity : Activity() {
             val cb = CheckBox(this).apply {
                 this.text = habit
                 textSize = 16f
-                setTextColor(text)
+              setTextColor(Color.rgb(245, 245, 247))
                 buttonTintList = android.content.res.ColorStateList.valueOf(gold)
                 isChecked = done[i]
                 setPadding(8, 8, 8, 8)
