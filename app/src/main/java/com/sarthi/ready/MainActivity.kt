@@ -106,7 +106,7 @@ class MainActivity : Activity() {
         val reflection = EditText(this).apply {
             hint = "What went well? What will I improve tomorrow?"
             setHintTextColor(Color.GRAY)
-            setTextColor(text)
+           setTextColor(this@MainActivity.text)
             textSize = 15f
             minLines = 3
             setPadding(14, 14, 14, 14)
