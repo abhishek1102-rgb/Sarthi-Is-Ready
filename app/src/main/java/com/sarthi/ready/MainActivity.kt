@@ -14,7 +14,9 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 class MainActivity : Activity() {
-    private val gold = Color.rgb(232, 190, 103)
+    private val gold = Color.rgb(245, 197, 104)
+    private val teal = Color.rgb(93, 211, 190)
+    private val line = Color.rgb(47, 62, 84)
     private val bg = Color.rgb(11, 17, 30)
     private val panel = Color.rgb(24, 34, 52)
     private val panel2 = Color.rgb(31, 43, 63)
@@ -65,7 +67,7 @@ class MainActivity : Activity() {
         val shell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }
         root = shell
         val scroll = ScrollView(this).apply { setFillViewport(false); setBackgroundColor(bg) }
-        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(25), dp(22), dp(24)) }
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(20), dp(18), dp(28)) }
         scroll.addView(content)
         shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(panel); setPadding(dp(4), dp(7), dp(4), dp(7)) }
@@ -316,6 +318,6 @@ class MainActivity : Activity() {
     private fun full() = LinearLayout.LayoutParams(-1, -2)
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun rounded(color: Int, radius: Int): GradientDrawable = GradientDrawable().apply {
-        setColor(color); cornerRadius = dp(radius).toFloat()
+        setColor(color); cornerRadius = dp(radius).toFloat(); setStroke(dp(1), line)
     }
 }
