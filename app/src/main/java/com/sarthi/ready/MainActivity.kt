@@ -112,16 +112,31 @@ class MainActivity : Activity() {
     }
 
     private fun homePage() {
+        val hour = java.time.LocalTime.now().hour
+        val greeting = when {
+            hour < 12 -> "Good morning."
+            hour < 17 -> "Good afternoon."
+            else -> "Good evening."
+        }
         label("SARTHI  /  IS READY", 13, gold, true)
+        label(greeting, 15, teal, true)
         label("Your next chapter\nstarts today.", 30, white, true)
         label("Small promises. Kept daily. Stronger you.", 14, muted, false)
         space(18)
         card {
             label("YOUR 90-DAY JOURNEY", 12, muted, true)
-            label("DAY ${dayNumber()} OF 90", 24, gold, true)
-            label("${dayNumber()-1} days completed  •  ${90-dayNumber()} to go", 14, white, false)
-            progress((dayNumber()-1).coerceAtLeast(0), 90)
+            val currentDay = dayNumber()
+            label(if (currentDay >= 90) "90-DAY JOURNEY COMPLETE" else "DAY $currentDay OF 90", 24, gold, true)
+            label(if (currentDay >= 90) "You reached the end of this chapter. Choose what comes next." else "${currentDay-1} days completed  •  ${90-currentDay} to go", 14, white, false)
+            progress((currentDay-1).coerceAtLeast(0), 90)
             label("Every consistent day is a vote for the person you're becoming.", 13, muted, false)
+        }
+        space(16)
+        card {
+            label("TODAY'S FOCUS", 12, teal, true)
+            label("Keep one promise to yourself.", 19, white, true)
+            label("Start small. Complete your routine. Take a moment to reflect before the day ends.", 13, muted, false)
+            button("OPEN DAILY ROUTINE") { selectedPage = "Routine"; renderPage(); renderNav() }
         }
         space(16)
         val done = checksFor()
