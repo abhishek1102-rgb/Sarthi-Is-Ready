@@ -42,11 +42,12 @@ class MainActivity : Activity() {
     private fun score(done: BooleanArray) = done.count { it } * 100 / habits.size
 
     private fun buildShell() {
+        window.statusBarColor = bg; window.navigationBarColor = bg
         val shell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }; root = shell
-        val scroll = ScrollView(this).apply { setFillViewport(false); setBackgroundColor(bg) }
-        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(20), dp(18), dp(28)) }; scroll.addView(content)
+        val scroll = ScrollView(this).apply { setFillViewport(false); setBackgroundColor(bg); clipToPadding = false }
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(18), dp(20), dp(30)) }; scroll.addView(content)
         shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(panel); setPadding(dp(4), dp(7), dp(4), dp(7)) }; shell.addView(nav, LinearLayout.LayoutParams(-1, dp(64)))
+        nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.rgb(17,17,19)); setPadding(dp(8), dp(8), dp(8), dp(9)) }; shell.addView(nav, LinearLayout.LayoutParams(-1, dp(68)))
         setContentView(shell); renderNav()
     }
     private fun renderNav() { nav.removeAllViews(); val icons = listOf("⌂", "✓", "◷", "☆", "↗"); pages.forEachIndexed { i, page ->
