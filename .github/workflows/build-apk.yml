@@ -1,5 +1,5 @@
 
-name: Build Sarthi Android APK
+name: Build RISEON Android APK
 
 on:
   workflow_dispatch:
@@ -12,6 +12,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      RISEON_KEYSTORE_BASE64: ${{ secrets.RISEON_KEYSTORE_BASE64 }}
+      RISEON_KEYSTORE_PASSWORD: ${{ secrets.RISEON_KEYSTORE_PASSWORD }}
+      RISEON_KEY_ALIAS: ${{ secrets.RISEON_KEY_ALIAS }}
+      RISEON_KEY_PASSWORD: ${{ secrets.RISEON_KEY_PASSWORD }}
+      RISEON_KEYSTORE_PATH: ${{ github.workspace }}/riseon-test.keystore
 
     steps:
       - uses: actions/checkout@v4
@@ -23,11 +29,36 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build APK
+      - name: Configure signing keystore
+        id: signing
+        shell: bash
+        run: |
+          if [[ -n "$RISEON_KEYSTORE_BASE64" && -n "$RISEON_KEYSTORE_PASSWORD" && -n "$RISEON_KEY_ALIAS" && -n "$RISEON_KEY_PASSWORD" ]]; then
+            echo "$RISEON_KEYSTORE_BASE64" | base64 --decode > "$RISEON_KEYSTORE_PATH"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Signing secrets are not configured; building debug APK."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed release APK
+        if: steps.signing.outputs.signed == 'true'
+        run: gradle assembleRelease
+
+      - name: Build debug APK (signing not configured)
+        if: steps.signing.outputs.signed != 'true'
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Upload signed release APK
+        if: steps.signing.outputs.signed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Sarthi-Is-Ready-APK
+          name: RISEON-Signed-Release-APK
+          path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload debug APK
+        if: steps.signing.outputs.signed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: RISEON-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
