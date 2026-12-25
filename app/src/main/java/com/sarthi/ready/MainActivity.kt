@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private val white = Color.rgb(250, 248, 242)
     private val muted = Color.rgb(158, 157, 151)
     private val habits = listOf("Morning routine", "Exercise / movement", "Healthy meals", "Focused work", "Learning / growth", "Spiritual practice", "Evening review")
-    private val pages = listOf("Today", "Routine", "Journey", "Goals", "Insights")
+    private val pages = listOf("Today", "Routine", "Journey", "Goals", "Insights", "Coach")
     private lateinit var root: LinearLayout
     private lateinit var content: LinearLayout
     private lateinit var nav: LinearLayout
@@ -50,12 +50,12 @@ class MainActivity : Activity() {
         nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.rgb(17,17,19)); setPadding(dp(8), dp(8), dp(8), dp(9)) }; shell.addView(nav, LinearLayout.LayoutParams(-1, dp(68)))
         setContentView(shell); renderNav()
     }
-    private fun renderNav() { nav.removeAllViews(); val icons = listOf("⌂", "✓", "◷", "☆", "↗"); pages.forEachIndexed { i, page ->
+    private fun renderNav() { nav.removeAllViews(); val icons = listOf("◈", "✓", "▦", "◎", "↗", "✦"); pages.forEachIndexed { i, page ->
         val active = page == selectedPage; val item = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(2)); setOnClickListener { selectedPage = page; renderPage(); renderNav() } }
         item.addView(TextView(this).apply { text = icons[i]; textSize = 20f; gravity = Gravity.CENTER; setTextColor(if (active) gold else muted) })
         item.addView(TextView(this).apply { text = page; textSize = 10f; gravity = Gravity.CENTER; setTextColor(if (active) gold else muted); if (active) typeface = Typeface.DEFAULT_BOLD })
         nav.addView(item, LinearLayout.LayoutParams(0, -1, 1f)) } }
-    private fun renderPage() { content.removeAllViews(); when (selectedPage) { "Today" -> homePage(); "Routine" -> routinePage(); "Journey" -> journeyPage(); "Goals" -> goalsPage(); "Insights" -> insightsPage() } }
+    private fun renderPage() { content.removeAllViews(); when (selectedPage) { "Today" -> homePage(); "Routine" -> routinePage(); "Journey" -> journeyPage(); "Goals" -> goalsPage(); "Insights" -> insightsPage(); "Coach" -> coachPage() } }
 
     private fun homePage() {
         val hour = java.time.LocalTime.now().hour; val greeting = when { hour < 12 -> "Good morning."; hour < 17 -> "Good afternoon."; else -> "Good evening." }
@@ -97,6 +97,37 @@ class MainActivity : Activity() {
         card { label("HABIT COMPLETION MIX", 12, teal, true); label("Which routines are sticking?", 14, muted, false); content.addView(DonutChartView(this@MainActivity, habitTotals, habits, listOf(gold, teal, Color.rgb(120, 166, 255), Color.rgb(244, 135, 122), Color.rgb(190, 145, 230), Color.rgb(244, 220, 112), Color.rgb(112, 198, 160)), white, muted), LinearLayout.LayoutParams(-1, dp(235))); label("Completions by habit since your journey began.", 12, muted, false) }; space(12)
         card { label("90-DAY MOMENTUM", 12, teal, true); label("Weekly average completion", 14, muted, false); val weeks = (0 until 13).map { w -> val from = start.plusDays((w * 7).toLong()); val to = minOf(from.plusDays(6), today); if (from.isAfter(today)) 0 else (0L..java.time.temporal.ChronoUnit.DAYS.between(from, to)).map { offset -> score(checksFor(from.plusDays(offset))) }.average().toInt() }; content.addView(LineChartView(this@MainActivity, weeks, gold, teal, panel2, muted), LinearLayout.LayoutParams(-1, dp(180))); label("Compare weeks to spot momentum, dips and recovery.", 12, muted, false) }; space(12)
         card { label("RISEON REFLECTION", 11, gold, true); label(when { overall >= 75 -> "Your consistency is becoming a strength. Protect the routines that are working."; overall >= 40 -> "You’re building momentum. Strengthen one routine at a time and keep returning."; total > 0 -> "You’ve begun. Choose a smaller daily promise and make it easier to repeat."; else -> "Every journey starts with one honest check-in. Begin today; your past doesn’t define your next step." }, 17, white, true); label("Use the patterns to learn, not to judge. A missed day is information—not failure.", 13, muted, false) }
+    }
+    private fun coachPage() {
+        label("PERSONAL GROWTH STUDIO", 11, gold, true); label("Your daily coach", 31, white, true)
+        label("A little clarity. One next step. Keep moving.", 14, muted, false); space(14)
+        card {
+            label("HOW ARE YOU SHOWING UP TODAY?", 11, gold, true)
+            label("Check in with yourself before you check the world.", 16, white, true); space(8)
+            val moods = listOf("Energised", "Calm", "Okay", "Stressed", "Low")
+            val saved = prefs.getString("mood_${LocalDate.now()}", "")
+            moods.forEach { mood ->
+                val b = Button(this@MainActivity).apply { text = (if(saved == mood) "✓  " else "○  ") + mood; textSize=14f; setTextColor(white); background=rounded(if(saved==mood) Color.rgb(52,43,20) else panel2,12); setOnClickListener { prefs.edit().putString("mood_${LocalDate.now()}",mood).apply(); renderPage() } }
+                addView(b, full()); space(5)
+            }
+            label(if(saved.isNullOrBlank()) "Choose how you feel. No judgment." else "Today’s check-in: $saved. Your state is information, not your identity.",13,muted,false)
+        }; space(12)
+        card {
+            label("TODAY’S ONE BIG THING", 11, gold, true)
+            label("Choose the one action that would make today feel meaningful.",15,white,true); space(7)
+            val key="one_thing_${LocalDate.now()}"
+            val edit=EditText(this@MainActivity).apply { hint="My most important action today…"; setHintTextColor(muted); setTextColor(white); textSize=15f; background=rounded(panel2,12); setPadding(dp(12),dp(12),dp(12),dp(12)); setText(prefs.getString(key,"")) }
+            addView(edit,full()); space(8)
+            button("SAVE MY PRIORITY") { prefs.edit().putString(key,edit.text.toString()).apply(); Toast.makeText(this@MainActivity,"Daily priority saved",Toast.LENGTH_SHORT).show() }
+        }; space(12)
+        card {
+            label("2-MINUTE RESET",11,gold,true); label("Pause. Breathe. Choose your next move.",18,white,true)
+            label("Relax your shoulders. Take five slow breaths. Name the next tiny step—and begin it before you overthink.",14,muted,false)
+        }; space(12)
+        card {
+            label("MILESTONE REWARDS",11,gold,true); label("Progress deserves recognition.",17,white,true)
+            val d=dayNumber(); listOf(7 to "First week",30 to "One month",60 to "Two months",90 to "Transformation completed").forEach { (n,name) -> label((if(d>=n) "✓  " else "○  ") + "Day $n — $name",14,if(d>=n)gold else muted,true) }
+        }
     }
     private fun rowOfMetricCards(title1: String, value1: String, title2: String, value2: String) { val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; listOf(title1 to value1, title2 to value2).forEach { pair -> val tile = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(13), dp(15), dp(13), dp(15)); background = rounded(panel2, 16); addView(TextView(this@MainActivity).apply { text = pair.first; textSize = 10f; setTextColor(muted); typeface = Typeface.DEFAULT_BOLD }, full()); addView(TextView(this@MainActivity).apply { text = pair.second; textSize = 23f; setTextColor(gold); typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(6), 0, 0) }, full()) }; row.addView(tile, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) } ) }; content.addView(row, full()) }
     private fun card(block: LinearLayout.() -> Unit) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(19), dp(19), dp(19), dp(19)); background = rounded(panel, 22) }; c.block(); content.addView(c, full()) }
