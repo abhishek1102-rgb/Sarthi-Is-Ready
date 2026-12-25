@@ -283,23 +283,63 @@ class MainActivity : Activity() {
         }
         val possible = (ChronoUnit.DAYS.between(startDate(), LocalDate.now()).toInt().coerceAtLeast(0) + 1) * habits.size
         val overall = if (possible == 0) 0 else (total * 100 / possible.coerceAtMost(90 * habits.size))
+        val streak = run {
+            var count = 0
+            var date = LocalDate.now()
+            if (checksFor(date).none { it }) date = date.minusDays(1)
+            while (count < 90 && date >= startDate() && checksFor(date).all { it }) {
+                count++; date = date.minusDays(1)
+            }
+            count
+        }
         card {
-            label("OVERALL CONSISTENCY", 12, muted, true)
-            label("$overall%", 34, gold, true)
+            label("YOUR CONSISTENCY SCORE", 12, muted, true)
+            label("$overall%", 38, gold, true)
             progress(total, possible.coerceAtLeast(1))
-            label("$total habits completed across $logged logged days", 14, white, false)
+            label("$total of ${possible.coerceAtLeast(1)} possible habits completed", 14, white, false)
+            label("Across $logged days with activity", 12, muted, false)
         }
         space(12)
+        rowOfMetricCards("CURRENT STREAK", "$streak days", "COMPLETED DAYS", "$fullDays")
+        space(12)
         card {
-            label("COMPLETED DAYS", 12, muted, true)
-            label("$fullDays", 30, gold, true)
-            label("Days when all 7 daily habits were checked.", 13, muted, false)
+            label("YOUR LAST 7 DAYS", 12, teal, true)
+            val weekStart = LocalDate.now().minusDays(6)
+            for (i in 0..6) {
+                val date = weekStart.plusDays(i.toLong())
+                val count = checksFor(date).count { it }
+                val dayName = date.format(java.time.format.DateTimeFormatter.ofPattern("EEE"))
+                label("$dayName   $count/${habits.size} habits", 13, white, false)
+                progress(count, habits.size)
+            }
+            label("A small improvement is still progress. Look for patterns, not perfection.", 13, muted, false)
         }
         space(12)
         card {
             label("A NOTE FROM SARTHI", 12, gold, true)
-            label("Your data tells a story of effort. Use it to learn, not to judge yourself. Restarting is also a form of strength.", 17, white, true)
+            label(if (overall >= 70) "Your consistency is becoming a strength. Protect the routines that are working." else if (total > 0) "You're building momentum. Keep the next promise small enough to complete today." else "Every journey starts with one honest check-in. Begin today; your past doesn't define your next step.", 17, white, true)
+            label("Your data tells a story of effort. Use it to learn, not to judge yourself. Restarting is also a form of strength.", 13, muted, false)
         }
+    }
+
+    private fun rowOfMetricCards(title1: String, value1: String, title2: String, value2: String) {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf(title1 to value1, title2 to value2).forEach { pair ->
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(13), dp(15), dp(13), dp(15))
+                background = rounded(panel2, 16)
+                addView(TextView(this@MainActivity).apply {
+                    text = pair.first; textSize = 10f; setTextColor(muted); typeface = Typeface.DEFAULT_BOLD
+                }, full())
+                addView(TextView(this@MainActivity).apply {
+                    text = pair.second; textSize = 23f; setTextColor(gold); typeface = Typeface.DEFAULT_BOLD
+                    setPadding(0, dp(6), 0, 0)
+                }, full())
+            }
+            row.addView(tile, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        }
+        content.addView(row, full())
     }
 
     private fun card(block: LinearLayout.() -> Unit) {
