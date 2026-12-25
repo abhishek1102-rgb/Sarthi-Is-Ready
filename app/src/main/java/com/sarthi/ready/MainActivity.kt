@@ -234,7 +234,7 @@ class MainActivity : Activity() {
             card {
                 label(category, 17, white, true)
                 val key = "goal_${category}"
-                val edit = EditText(this).apply {
+                val edit = EditText(this@MainActivity).apply {
                     hint = "Write a meaningful goal…"; setHintTextColor(muted); setTextColor(white); textSize = 14f
                     background = rounded(panel2, 10); setPadding(dp(10), dp(9), dp(10), dp(9))
                     setText(prefs.getString(key, ""))
