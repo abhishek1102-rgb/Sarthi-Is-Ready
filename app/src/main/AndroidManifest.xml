@@ -2,7 +2,8 @@
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="RISEON"
-        android:icon="@drawable/ic_riseon"\n        android:allowBackup="true"
+        android:icon="@drawable/ic_riseon"
+        android:allowBackup="true"
         android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
