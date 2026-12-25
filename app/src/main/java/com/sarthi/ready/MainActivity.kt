@@ -70,13 +70,13 @@ class MainActivity : Activity() {
     private fun routinePage() {
         label("SHOW UP FOR YOURSELF", 11, gold, true); label("Daily protocol", 31, white, true); label(LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")), 14, muted, false); space(12)
         val done = checksFor(); card { label("${score(done)}% COMPLETE", 20, gold, true); progress(done.count { it }, habits.size); label("Keep your promises small and achievable.", 13, muted, false) }; space(14)
-        habits.forEachIndexed { i, habit -> val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(7), dp(12), dp(7)); background = rounded(panel, 14) }; val cb = CheckBox(this).apply { text = habit; textSize = 16f; setTextColor(white); buttonTintList = android.content.res.ColorStateList.valueOf(gold); isChecked = done[i]; setPadding(dp(5), dp(5), dp(5), dp(5)); setOnCheckedChangeListener { _, checked -> done[i] = checked; saveChecks(done); renderPage() } }; row.addView(cb, LinearLayout.LayoutParams(-1, -2)); content.addView(row, full()); space(8) }
+        habits.forEachIndexed { i, habit -> val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(4), dp(12), dp(4)); background = rounded(panel, 12) }; val cb = CheckBox(this).apply { text = habit; textSize = 15f; setTextColor(white); minHeight = dp(48); buttonTintList = android.content.res.ColorStateList.valueOf(gold); isChecked = done[i]; setPadding(dp(5), dp(5), dp(5), dp(5)); setOnCheckedChangeListener { _, checked -> done[i] = checked; saveChecks(done); renderPage() } }; row.addView(cb, LinearLayout.LayoutParams(-1, -2)); content.addView(row, full()); space(8) }
         label("DAILY REFLECTION", 12, gold, true); label("What went well? What will I improve tomorrow?", 18, white, true)
         val reflection = EditText(this).apply { hint = "Write honestly. Progress begins with awareness."; setHintTextColor(muted); setTextColor(white); textSize = 15f; minLines = 4; setPadding(dp(14), dp(14), dp(14), dp(14)); background = rounded(panel, 14); setText(prefs.getString("reflection_${LocalDate.now()}", "")) }; content.addView(reflection, full()); space(10)
         button("SAVE TODAY’S REFLECTION") { prefs.edit().putString("reflection_${LocalDate.now()}", reflection.text.toString()).apply(); Toast.makeText(this, "Reflection saved on this phone", Toast.LENGTH_SHORT).show() }
     }
     private fun journeyPage() {
-        label("THE BIG PICTURE", 11, gold, true); label("Your evolution", 31, white, true); label("One day at a time. Look back with pride.", 14, muted, false); space(14)
+        label("THE BIG PICTURE", 11, gold, true); label("Your evolution", 27, white, true); label("One day at a time. Look back with pride.", 14, muted, false); space(14)
         card { label("DAY ${dayNumber()} / 90", 23, gold, true); progress(dayNumber(), 90); label("Journey started ${startDate()}", 13, muted, false) }; space(14); label("YOUR CHECK-IN CALENDAR", 12, gold, true)
         val grid = GridLayout(this).apply { columnCount = 7 }; val start = startDate()
         listOf("M","T","W","T","F","S","S").forEach { day -> grid.addView(TextView(this@MainActivity).apply { text=day; textSize=10f; gravity=Gravity.CENTER; setTextColor(muted) }, GridLayout.LayoutParams().apply { width=0; height=dp(24); columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f) }) }
@@ -85,12 +85,12 @@ class MainActivity : Activity() {
         space(12); label("Aligned to weekdays • Month initial • ★ Full day • Partial check-in • · No activity", 12, muted, false); space(14); card { label("MILESTONES", 12, gold, true); label("Day 7  •  First week of consistency", 15, white, true); label("Day 30 • A month of showing up", 15, white, true); label("Day 60 • Stronger habits, stronger you", 15, white, true); label("Day 90 • Reflect, celebrate, plan what’s next", 15, white, true) }
     }
     private fun goalsPage() {
-        label("DESIGN YOUR FUTURE", 11, gold, true); label("Life goals", 31, white, true); label("Make your daily effort connect to your bigger life.", 14, muted, false); space(14)
+        label("DESIGN YOUR FUTURE", 11, gold, true); label("Life goals", 27, white, true); label("Make your daily effort connect to your bigger life.", 14, muted, false); space(14)
         val categories = listOf("Health & energy", "Career & contribution", "Financial freedom", "Family & relationships", "Discipline & personal growth", "Spiritual practice"); categories.forEach { category -> card { label(category, 17, white, true); val key = "goal_${category}"; val edit = EditText(this@MainActivity).apply { hint = "Write a meaningful goal…"; setHintTextColor(muted); setTextColor(white); textSize = 14f; background = rounded(panel2, 10); setPadding(dp(10), dp(9), dp(10), dp(9)); setText(prefs.getString(key, "")) }; addView(edit, full()); space(7); button("SAVE GOAL") { prefs.edit().putString(key, edit.text.toString()).apply(); Toast.makeText(this@MainActivity, "Goal saved", Toast.LENGTH_SHORT).show() } }; space(10) }
     }
 
     private fun insightsPage() {
-        label("DATA THAT MOVES YOU", 11, gold, true); label("Your performance", 31, white, true); label("See your patterns. Celebrate the effort. Adjust your plan.", 14, muted, false); space(14)
+        label("DATA THAT MOVES YOU", 11, gold, true); label("Your performance", 27, white, true); label("See your patterns. Celebrate the effort. Adjust your plan.", 14, muted, false); space(14)
         val today = LocalDate.now(); val start = startDate(); val daysElapsed = ChronoUnit.DAYS.between(start, today).toInt().coerceIn(0, 89) + 1
         var total = 0; var fullDays = 0; var logged = 0; val habitTotals = IntArray(habits.size); val dailyScores = mutableListOf<Int>()
         for (i in 0 until 90) { val date = start.plusDays(i.toLong()); if (date.isAfter(today)) continue; val d = checksFor(date); val n = d.count { it }; if (n > 0) logged++; if (n == habits.size) fullDays++; total += n; d.forEachIndexed { ix, yes -> if (yes) habitTotals[ix]++ }; dailyScores.add(n * 100 / habits.size) }
@@ -105,7 +105,7 @@ class MainActivity : Activity() {
         card { label("RISEON REFLECTION", 11, gold, true); label(when { overall >= 75 -> "Your consistency is becoming a strength. Protect the routines that are working."; overall >= 40 -> "You’re building momentum. Strengthen one routine at a time and keep returning."; total > 0 -> "You’ve begun. Choose a smaller daily promise and make it easier to repeat."; else -> "Every journey starts with one honest check-in. Begin today; your past doesn’t define your next step." }, 17, white, true); label("Use the patterns to learn, not to judge. A missed day is information—not failure.", 13, muted, false) }
     }
     private fun coachPage() {
-        label("PERSONAL GROWTH STUDIO", 11, gold, true); label("Your daily coach", 31, white, true)
+        label("PERSONAL GROWTH STUDIO", 11, gold, true); label("Your daily coach", 27, white, true)
         label("A little clarity. One next step. Keep moving.", 14, muted, false); space(14)
         card {
             label("HOW ARE YOU SHOWING UP TODAY?", 11, gold, true)
@@ -136,11 +136,11 @@ class MainActivity : Activity() {
         }
     }
     private fun rowOfMetricCards(title1: String, value1: String, title2: String, value2: String) { val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; listOf(title1 to value1, title2 to value2).forEach { pair -> val tile = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(13), dp(15), dp(13), dp(15)); background = rounded(panel2, 16); addView(TextView(this@MainActivity).apply { text = pair.first; textSize = 10f; setTextColor(muted); typeface = Typeface.DEFAULT_BOLD }, full()); addView(TextView(this@MainActivity).apply { text = pair.second; textSize = 23f; setTextColor(gold); typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(6), 0, 0) }, full()) }; row.addView(tile, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) } ) }; content.addView(row, full()) }
-    private fun card(block: LinearLayout.() -> Unit) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(19), dp(19), dp(19), dp(19)); background = rounded(panel, 22) }; c.block(); content.addView(c, full()) }
-    private fun label(s: String, size: Int, color: Int, bold: Boolean) { val v = TextView(this).apply { text = s; textSize = size.toFloat(); setTextColor(color); setPadding(0, dp(5), 0, dp(5)); if (bold) typeface = Typeface.DEFAULT_BOLD }; content.addView(v, full()) }
+    private fun card(block: LinearLayout.() -> Unit) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(15), dp(16), dp(15)); background = rounded(panel, 18) }; c.block(); content.addView(c, full()) }
+    private fun label(s: String, size: Int, color: Int, bold: Boolean) { val v = TextView(this).apply { text = s; textSize = size.toFloat(); setTextColor(color); setPadding(0, dp(3), 0, dp(3)); if (bold) typeface = Typeface.DEFAULT_BOLD }; content.addView(v, full()) }
     private fun progress(value: Int, max: Int) { val p = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate = false; minHeight = 0; minimumHeight = 0; progressTintList = android.content.res.ColorStateList.valueOf(gold); progressBackgroundTintList = android.content.res.ColorStateList.valueOf(panel2); this.max = max.coerceAtLeast(1); progress = value.coerceIn(0, this.max) }; content.addView(p, LinearLayout.LayoutParams(-1, dp(8))); space(7) }
     private fun button(textValue: String, action: () -> Unit) { val b = Button(this).apply { text = textValue; textSize = 12f; typeface = Typeface.DEFAULT_BOLD; setTextColor(bg); background = rounded(gold, 16); elevation = dp(2).toFloat(); setOnClickListener { action() } }; content.addView(b, full()) }
-    private fun space(h: Int) { content.addView(View(this), LinearLayout.LayoutParams(1, dp(h))) }; private fun full() = LinearLayout.LayoutParams(-1, -2); private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun space(h: Int) { content.addView(View(this), LinearLayout.LayoutParams(1, dp((h * 0.72).toInt().coerceAtLeast(3)))) }; private fun full() = LinearLayout.LayoutParams(-1, -2); private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun rounded(color: Int, radius: Int): GradientDrawable = GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat(); setStroke(dp(1), line) }
 }
 
