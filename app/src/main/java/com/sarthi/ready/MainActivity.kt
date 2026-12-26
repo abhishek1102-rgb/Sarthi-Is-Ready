@@ -155,7 +155,7 @@ class MainActivity : Activity() {
         label("YOUR PROMISES",11,gold,true); label("Tap a tile to check it off",13,muted,false); space(8)
         val colors=listOf(Color.rgb(48,38,78),Color.rgb(30,61,65),Color.rgb(69,48,34),Color.rgb(53,43,71),Color.rgb(34,58,42),Color.rgb(69,42,57),Color.rgb(48,54,70))
         habits.forEachIndexed { i,habit ->
-            val tile=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(14),dp(14),dp(14),dp(14)); background=rounded(if(done[i]) Color.rgb(26,57,40) else colors[i%colors.size],17); setOnClickListener { val was=done[i]; done[i]=!was; saveChecks(done); if(!was && done.all{it}) Toast.makeText(this@MainActivity,"✨ Routine complete! You rose to the occasion.",Toast.LENGTH_LONG).show(); renderPage() } }
+            val tile=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(14),dp(14),dp(14),dp(14)); background=rounded(if(done[i]) Color.rgb(26,57,40) else colors[i%colors.size],17); setOnClickListener { animateTap(this); postDelayed({ val was=done[i]; done[i]=!was; saveChecks(done); if(!was && done.all{it}) Toast.makeText(this@MainActivity,"✨ Routine complete! You rose to the occasion.",Toast.LENGTH_LONG).show(); renderPage() },100) } }
             tile.addView(TextView(this@MainActivity).apply { text=listOf("☀","↗","♡","◉","✧","ॐ","☾")[i]; textSize=25f; gravity=Gravity.CENTER; setTextColor(if(done[i]) Color.rgb(120,230,165) else gold) },LinearLayout.LayoutParams(dp(42),-2))
             val words=LinearLayout(this@MainActivity).apply { orientation=LinearLayout.VERTICAL }
             words.addView(TextView(this@MainActivity).apply{text=habit;textSize=15f;typeface=Typeface.DEFAULT_BOLD;setTextColor(white)},full())
@@ -185,16 +185,26 @@ class MainActivity : Activity() {
                 "PHASE 1 • RESET (Days 1–90)\\nBuild discipline, reliable routines, health foundations and self-trust.\\n\\nPHASE 2 • GROWTH & MASTERY (Days 91–365)\\nStrengthen habits and improve health, career, finances, relationships, learning and spirituality with measurable goals and reviews.\\n\\nPHASE 3 • LIFE TRANSFORMATION (Days 366–1,095)\\nBuild your long-term life vision, annual goals, durable systems, meaningful milestones and identity-level habits.\\n\\nYour progress carries forward across all phases. The 90-day reset is the beginning—not the destination."
             ).setPositiveButton("CLOSE",null).show()
         }
-        space(14); label("YOUR 90-DAY CHECK-IN CALENDAR", 12, gold, true)
-        val grid = GridLayout(this).apply { columnCount = 7 }; val start = startDate()
-        listOf("M","T","W","T","F","S","S").forEach { d -> grid.addView(TextView(this@MainActivity).apply { text=d; textSize=10f; gravity=Gravity.CENTER; setTextColor(muted) },GridLayout.LayoutParams().apply { width=0;height=dp(24);columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f) }) }
-        repeat(start.dayOfWeek.value-1) { grid.addView(View(this@MainActivity),GridLayout.LayoutParams().apply { width=0;height=dp(48);columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f) }) }
-        for(i in 0 until 90) { val date=start.plusDays(i.toLong()); val pct=score(checksFor(date)); val cell=TextView(this@MainActivity).apply { text="${date.dayOfMonth}\\n${date.month.getDisplayName(TextStyle.SHORT,Locale.getDefault()).take(1)}\\n"+if(pct==100) "★" else if(pct>0) "•" else "·"; textSize=10f; gravity=Gravity.CENTER; setTextColor(if(pct==100) Color.rgb(112,220,160) else if(pct>0) gold else muted); background=rounded(if(pct==100) Color.rgb(24,55,39) else if(pct>0) Color.rgb(52,43,20) else if(date==LocalDate.now()) panel2 else panel,9); setPadding(0,dp(4),0,dp(4)); contentDescription="${date.format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy"))}: $pct percent complete"; setOnClickListener { val d=checksFor(date); val details=habits.mapIndexedNotNull { ix,h -> if(d[ix]) "✓ $h" else null }; AlertDialog.Builder(this@MainActivity).setTitle(date.format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM yyyy"))+" • $pct%").setMessage(if(details.isEmpty()) "No habits completed yet. Tap Routine to record this day." else details.joinToString("\\n")).setPositiveButton("OK",null).show() } }; grid.addView(cell,GridLayout.LayoutParams().apply { width=0;height=dp(52);columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);setMargins(dp(2),dp(2),dp(2),dp(2)) }) }
-        content.addView(grid,full()); space(10); label("★ Full day • Partial check-in • · No activity. Tap a date to inspect it.",12,muted,false)
+        space(8); label("90-DAY CONSISTENCY MAP", 12, gold, true)
+        label("Your first 90 days • Tap any square for its record", 13, muted, false); space(6)
+        val grid = GridLayout(this).apply { columnCount = 10; setPadding(dp(5),dp(5),dp(5),dp(5)); background=rounded(panel,16) }
+        for(i in 0 until 90) {
+            val date=startDate().plusDays(i.toLong()); val pct=score(checksFor(date))
+            val cell=TextView(this@MainActivity).apply {
+                text=if(pct==100) "✓" else if(pct>0) "•" else "\${i+1}"
+                textSize=if(pct>0) 12f else 9f; gravity=Gravity.CENTER
+                setTextColor(if(pct==100) Color.rgb(130,235,170) else if(pct>0) gold else muted)
+                background=rounded(if(pct==100) Color.rgb(24,55,39) else if(pct>0) Color.rgb(52,43,20) else if(date==LocalDate.now()) Color.rgb(43,43,49) else panel2,7)
+                contentDescription="Day \${i+1}, \${date.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))}: $pct percent"
+                setOnClickListener { val d=checksFor(date); val details=habits.mapIndexedNotNull { ix,h -> if(d[ix]) "✓ $h" else null }; AlertDialog.Builder(this@MainActivity).setTitle("Day \${i+1} • "+date.format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy"))+" • $pct%").setMessage(if(details.isEmpty()) "No habits completed. Open Routine to record this day." else details.joinToString("\n")).setPositiveButton("CLOSE",null).show() }
+            }
+            grid.addView(cell,GridLayout.LayoutParams().apply { width=0;height=dp(30);columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);setMargins(dp(2),dp(2),dp(2),dp(2)) })
+        }
+        content.addView(grid,full()); space(6); label("✓ Full day   • Partial day   Dark = no check-in",11,muted,false)
     }
     private fun goalsPage() {
         label("DESIGN YOUR FUTURE", 11, gold, true); label("Life goals", 29, white, true)
-        label("Set a target, record real progress, and turn ambition into measurable action.", 14, muted, false); space(12)
+        label("Set a target, track progress, and get a clear next step.", 14, muted, false); space(7)
         val categories = listOf("Health & energy", "Career & contribution", "Financial freedom", "Family & relationships", "Discipline & personal growth", "Spiritual practice")
         categories.forEachIndexed { index, category ->
             val prefix = "goal_${index}_"
@@ -214,12 +224,16 @@ class MainActivity : Activity() {
                 val c=prefs.getString(prefix+"current","")?.toDoubleOrNull() ?: 0.0
                 val t=prefs.getString(prefix+"target","")?.toDoubleOrNull() ?: 0.0
                 val p=if(t>0) (c/t*100).toInt().coerceIn(0,100) else 0
-                label(if(t>0) "$p% of target • $c / $t" else "Add current and target values to activate tracking",13,if(t>0)gold else muted,true)
+                val remaining=if(t>c) t-c else 0.0
+                val deadlineDate=prefs.getString(prefix+"deadline","")?.let { runCatching { LocalDate.parse(it,java.time.format.DateTimeFormatter.ofPattern("d/M/yyyy")) }.getOrNull() }
+                val daysLeft=deadlineDate?.let { ChronoUnit.DAYS.between(LocalDate.now(),it).toInt() }
+                label(if(t>0) "$p% complete • $c / $t" else "Add current and target values to activate tracking",13,if(t>0)gold else muted,true)
                 progress(p,100)
+                if(t>0) { label(if(remaining==0.0) "🎯 Target reached. Set your next milestone." else "Remaining: $remaining units",13,white,true); label(when { daysLeft==null -> "Add a deadline to see whether your target is time-bound."; daysLeft<0 -> "Deadline passed. Review the target and choose a fresh date."; daysLeft==0 -> "Deadline is today. Focus on your next measurable step."; else -> "$daysLeft days left • Aim for about ${"%.2f".format(Locale.US,remaining/daysLeft.coerceAtLeast(1))} units per day to close the gap." },12,muted,false) }
                 button("SAVE GOAL & PROGRESS") { prefs.edit().putString(prefix+"title",title.text.toString()).putString(prefix+"current",current.text.toString()).putString(prefix+"target",target.text.toString()).putString(prefix+"deadline",deadline.text.toString()).putString("goal_"+category,title.text.toString()).apply(); Toast.makeText(this@MainActivity,"Goal and progress saved",Toast.LENGTH_SHORT).show(); renderPage() }
             }; space(10)
         }
-        card { label("HOW TO USE GOAL TRACKING",12,gold,true); label("Update your current value regularly. RISEON calculates progress from your saved current and target values. Use the same unit for both—for example kg, ₹, books, or hours.",13,muted,false) }
+        card { label("YOUR GOAL → YOUR NEXT ACTION",12,gold,true); label("Keep the same unit for current and target (kg, ₹, books, hours, etc.). Update your current value weekly. RISEON shows completion, remaining gap and deadline pace. Use the insight to adjust the plan—not as a judgment.",13,muted,false) }
     }
     private fun insightsPage() {
         val today=LocalDate.now(); val start=startDate()
@@ -252,7 +266,7 @@ class MainActivity : Activity() {
             addView(grid,full()); space(8); label("Gold = progress • Green = full routine • Dark = no check-in",12,muted,false)
         }; space(12)
         card { label("YOUR NEXT BEST MOVE",12,gold,true); label(when { focus.second<40 -> "Make \"${focus.first}\" easier: shrink it to a 5-minute version and attach it to an existing daily cue."; change<0 -> "Your recent rhythm dipped. Pick three essential habits tomorrow and rebuild from a manageable win."; week>=75 -> "Your week is strong. Keep the plan sustainable before adding more."; else -> "Choose a reliable time tomorrow and complete \"${focus.first}\" first. Small wins create momentum." },18,white,true); label("Suggested from your logged routine data. You control the plan.",12,muted,false) }; space(12)
-        card { label("MOOD & SELF-AWARENESS",12,gold,true); val moods=listOf("Energised","Calm","Okay","Stressed","Low"); val counts=moods.map { m -> (0 until 30).count { prefs.getString("mood_${today.minusDays(it.toLong())}","")==m } }; val logged=counts.sum(); label(if(logged==0) "No check-ins recorded in the last 30 days" else "$logged mood check-ins in the last 30 days",16,white,true); moods.forEachIndexed { i,m -> label("$m • ${counts[i]} days",13,muted,false) }; label("Mood is a reflection prompt, not a diagnosis.",12,muted,false); button("OPEN DAILY COACH  →") { selectedPage="Coach";renderPage();renderNav() } }
+        card { label("MOOD & SELF-AWARENESS",12,gold,true); val moods=listOf("Energised","Calm","Okay","Stressed","Low"); val counts=moods.map { m -> (0 until 30).count { prefs.getString("mood_${today.minusDays(it.toLong())}","")==m } }; val logged=counts.sum(); val top=moods.indices.maxByOrNull { counts[it] } ?: 0; val difficult=counts[3]+counts[4]; label(if(logged==0) "Start a daily mood check-in to build your baseline" else "$logged check-ins • Most common: ${moods[top]} (${counts[top]})",16,white,true); moods.forEachIndexed { i,m -> label("$m • ${counts[i]} days",13,muted,false) }; label(when { logged<5 -> "Log a few more days to spot patterns. Mood reflects a moment—not your identity."; difficult>=5 -> "Stressed/low moods appeared $difficult times. Look for recurring triggers, protect recovery time, and reach out for support if this persists."; counts[0]>=counts[1] && counts[0]>=counts[2] -> "Energised days are your strongest pattern. Notice what supports your energy and repeat it."; else -> "Track sleep, workload and routines alongside mood to learn what helps." },12,white,false); label("Reflection aid—not a mental-health diagnosis.",11,muted,false); button("OPEN DAILY COACH  →") { selectedPage="Coach";renderPage();renderNav() } }
     }
     private fun coachPage() {
         label("PERSONAL GROWTH STUDIO", 11, gold, true); label("Your daily coach", 27, white, true)
@@ -263,7 +277,7 @@ class MainActivity : Activity() {
             val moods = listOf("Energised", "Calm", "Okay", "Stressed", "Low")
             val saved = prefs.getString("mood_${LocalDate.now()}", "")
             moods.forEach { mood ->
-                val b = Button(this@MainActivity).apply { text = (if(saved == mood) "✓  " else "○  ") + mood; textSize=14f; setTextColor(white); background=rounded(if(saved==mood) Color.rgb(52,43,20) else panel2,12); setOnClickListener { prefs.edit().putString("mood_${LocalDate.now()}",mood).apply(); renderPage() } }
+                val b = Button(this@MainActivity).apply { text = (if(saved == mood) "✓  " else "○  ") + mood; textSize=14f; setTextColor(white); background=rounded(if(saved==mood) Color.rgb(52,43,20) else panel2,12); setOnClickListener { animateTap(this); postDelayed({ prefs.edit().putString("mood_${LocalDate.now()}",mood).apply(); renderPage() },90) } }
                 addView(b, full()); space(5)
             }
             label(if(saved.isNullOrBlank()) "Choose how you feel. No judgment." else "Today’s check-in: $saved. Your state is information, not your identity.",13,muted,false)
@@ -289,8 +303,8 @@ class MainActivity : Activity() {
     private fun card(block: LinearLayout.() -> Unit) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(15), dp(16), dp(15)); background = rounded(panel, 18) }; c.block(); content.addView(c, full()) }
     private fun label(s: String, size: Int, color: Int, bold: Boolean) { val v = TextView(this).apply { text = s; textSize = size.toFloat(); setTextColor(color); setPadding(0, dp(3), 0, dp(3)); if (bold) typeface = Typeface.DEFAULT_BOLD }; content.addView(v, full()) }
     private fun progress(value: Int, max: Int) { val p = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate = false; minHeight = 0; minimumHeight = 0; progressTintList = android.content.res.ColorStateList.valueOf(gold); progressBackgroundTintList = android.content.res.ColorStateList.valueOf(panel2); this.max = max.coerceAtLeast(1); progress = value.coerceIn(0, this.max) }; content.addView(p, LinearLayout.LayoutParams(-1, dp(8))); space(7) }
-    private fun button(textValue: String, action: () -> Unit) { val b = Button(this).apply { text = textValue; textSize = 12f; typeface = Typeface.DEFAULT_BOLD; setTextColor(bg); background = rounded(gold, 16); elevation = dp(2).toFloat(); setOnClickListener { action() } }; content.addView(b, full()) }
-    private fun space(h: Int) { content.addView(View(this), LinearLayout.LayoutParams(1, dp((h * 0.72).toInt().coerceAtLeast(3)))) }; private fun full() = LinearLayout.LayoutParams(-1, -2); private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun button(textValue: String, action: () -> Unit) { val b = Button(this).apply { text = textValue; textSize = 12f; typeface = Typeface.DEFAULT_BOLD; setTextColor(bg); background = rounded(gold, 16); elevation = dp(2).toFloat(); setOnClickListener { animateTap(this); postDelayed({ action() },90) } }; content.addView(b, full()) }
+    private fun space(h: Int) { content.addView(View(this), LinearLayout.LayoutParams(1, dp((h * 0.45).toInt().coerceAtLeast(2)))) }; private fun full() = LinearLayout.LayoutParams(-1, -2); private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun rounded(color: Int, radius: Int): GradientDrawable = GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat(); setStroke(dp(1), line) }
 }
 
