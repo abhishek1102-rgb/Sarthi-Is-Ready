@@ -195,7 +195,7 @@ class MainActivity : Activity() {
                 textSize=if(pct>0) 12f else 9f; gravity=Gravity.CENTER
                 setTextColor(if(pct==100) Color.rgb(130,235,170) else if(pct>0) gold else muted)
                 background=rounded(if(pct==100) Color.rgb(24,55,39) else if(pct>0) Color.rgb(52,43,20) else if(date==LocalDate.now()) Color.rgb(43,43,49) else panel2,7)
-                contentDescription="Day \${i+1}, \${date.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))}: $pct percent"
+                contentDescription="Day \${i+1}, \${date.format(java.time.format.DateTimeFormatter.ofPattern(\"d MMM\"))}: $pct percent"
                 setOnClickListener { val d=checksFor(date); val details=habits.mapIndexedNotNull { ix,h -> if(d[ix]) "✓ $h" else null }; AlertDialog.Builder(this@MainActivity).setTitle("Day \${i+1} • "+date.format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy"))+" • $pct%").setMessage(if(details.isEmpty()) "No habits completed. Open Routine to record this day." else details.joinToString("\n")).setPositiveButton("CLOSE",null).show() }
             }
             grid.addView(cell,GridLayout.LayoutParams().apply { width=0;height=dp(30);columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);setMargins(dp(2),dp(2),dp(2),dp(2)) })
