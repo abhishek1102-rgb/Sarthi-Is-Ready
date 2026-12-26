@@ -1,10 +1,9 @@
-
-name: Build Sarthi Android APK
+name: Build RISEON Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, sarthi-v2-foundation ]
 
 permissions:
   contents: read
@@ -12,6 +11,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      RISEON_KEYSTORE_BASE64: ${{ secrets.RISEON_KEYSTORE_BASE64 }}
+      RISEON_KEYSTORE_PASSWORD: ${{ secrets.RISEON_KEYSTORE_PASSWORD }}
+      RISEON_KEY_ALIAS: ${{ secrets.RISEON_KEY_ALIAS }}
+      RISEON_KEY_PASSWORD: ${{ secrets.RISEON_KEY_PASSWORD }}
+      RISEON_KEYSTORE_PATH: ${{ github.workspace }}/riseon-release.keystore
 
     steps:
       - uses: actions/checkout@v4
@@ -23,11 +28,37 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build APK
-        run: gradle assembleDebug
+      - name: Validate signing secrets and decode keystore
+        shell: bash
+        run: |
+          missing=()
+          [[ -n "$RISEON_KEYSTORE_BASE64" ]] || missing+=("RISEON_KEYSTORE_BASE64")
+          [[ -n "$RISEON_KEYSTORE_PASSWORD" ]] || missing+=("RISEON_KEYSTORE_PASSWORD")
+          [[ -n "$RISEON_KEY_ALIAS" ]] || missing+=("RISEON_KEY_ALIAS")
+          [[ -n "$RISEON_KEY_PASSWORD" ]] || missing+=("RISEON_KEY_PASSWORD")
 
-      - name: Upload APK
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Release signing cannot proceed. Missing GitHub Actions secret(s): ${missing[*]}"
+            echo "Open Repository Settings > Secrets and variables > Actions and add the missing secret names exactly."
+            exit 1
+          fi
+
+          if ! printf '%s' "$RISEON_KEYSTORE_BASE64" | base64 --decode > "$RISEON_KEYSTORE_PATH"; then
+            echo "::error::RISEON_KEYSTORE_BASE64 is not valid Base64."
+            exit 1
+          fi
+
+          if [[ ! -s "$RISEON_KEYSTORE_PATH" ]]; then
+            echo "::error::Decoded keystore file is empty."
+            exit 1
+          fi
+
+      - name: Build signed release APK
+        run: gradle assembleRelease
+
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sarthi-Is-Ready-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: RISEON-Signed-Release-APK
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
