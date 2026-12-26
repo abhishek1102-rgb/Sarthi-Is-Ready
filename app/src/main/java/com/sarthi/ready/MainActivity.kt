@@ -154,16 +154,44 @@ class MainActivity : Activity() {
         }; space(14)
         label("YOUR PROMISES",11,gold,true); label("Tap a tile to check it off",13,muted,false); space(8)
         val colors=listOf(Color.rgb(48,38,78),Color.rgb(30,61,65),Color.rgb(69,48,34),Color.rgb(53,43,71),Color.rgb(34,58,42),Color.rgb(69,42,57),Color.rgb(48,54,70))
-        habits.forEachIndexed { i,habit ->
-            val tile=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(14),dp(14),dp(14),dp(14)); background=rounded(if(done[i]) Color.rgb(26,57,40) else colors[i%colors.size],17); setOnClickListener { animateTap(this); postDelayed({ val was=done[i]; done[i]=!was; saveChecks(done); if(!was && done.all{it}) Toast.makeText(this@MainActivity,"✨ Routine complete! You rose to the occasion.",Toast.LENGTH_LONG).show(); renderPage() },100) } }
-            tile.addView(TextView(this@MainActivity).apply { text=listOf("☀","↗","♡","◉","✧","ॐ","☾")[i]; textSize=25f; gravity=Gravity.CENTER; setTextColor(if(done[i]) Color.rgb(120,230,165) else gold) },LinearLayout.LayoutParams(dp(42),-2))
-            val words=LinearLayout(this@MainActivity).apply { orientation=LinearLayout.VERTICAL }
-            words.addView(TextView(this@MainActivity).apply{text=habit;textSize=15f;typeface=Typeface.DEFAULT_BOLD;setTextColor(white)},full())
-            words.addView(TextView(this@MainActivity).apply{text=if(done[i]) "COMPLETED • WELL DONE" else "A small promise to your future self";textSize=10f;setTextColor(if(done[i]) Color.rgb(120,230,165) else muted);setPadding(0,dp(4),0,0)},full())
-            tile.addView(words,LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(7)})
-            tile.addView(TextView(this@MainActivity).apply{text=if(done[i]) "✓" else "＋";textSize=23f;typeface=Typeface.DEFAULT_BOLD;setTextColor(if(done[i]) Color.rgb(120,230,165) else gold)},LinearLayout.LayoutParams(dp(30),-2))
-            content.addView(tile,full()); space(7)
+        // Compact two-column habit dashboard: more visual hierarchy, less scrolling.
+        val habitGrid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
+        habits.forEachIndexed { i, habit ->
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(13), dp(14), dp(13), dp(13))
+                background = rounded(if(done[i]) Color.rgb(24,63,43) else colors[i%colors.size], 18)
+                setOnClickListener { animateTap(this); postDelayed({
+                    val was = done[i]; done[i] = !was; saveChecks(done)
+                    if(!was && done.all { it }) Toast.makeText(this@MainActivity,"✨ Routine complete! You rose to the occasion.",Toast.LENGTH_LONG).show()
+                    renderPage()
+                }, 100) }
+            }
+            val topRow = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            topRow.addView(TextView(this@MainActivity).apply {
+                text = listOf("☀","↗","♡","◉","✧","ॐ","☾")[i]; textSize = 23f; gravity = Gravity.CENTER
+                setTextColor(if(done[i]) Color.rgb(120,230,165) else gold)
+            }, LinearLayout.LayoutParams(0, dp(32), 1f))
+            topRow.addView(TextView(this@MainActivity).apply {
+                text = if(done[i]) "✓" else "＋"; textSize = 21f; typeface = Typeface.DEFAULT_BOLD
+                setTextColor(if(done[i]) Color.rgb(120,230,165) else gold)
+            })
+            tile.addView(topRow, full())
+            tile.addView(TextView(this@MainActivity).apply {
+                text = habit; textSize = 13f; typeface = Typeface.DEFAULT_BOLD; setTextColor(white)
+                setPadding(0, dp(8), 0, dp(3))
+            }, full())
+            tile.addView(TextView(this@MainActivity).apply {
+                text = if(done[i]) "DONE • WELL DONE" else "DAILY COMMITMENT"
+                textSize = 9f; typeface = Typeface.DEFAULT_BOLD
+                setTextColor(if(done[i]) Color.rgb(120,230,165) else muted)
+            }, full())
+            habitGrid.addView(tile, GridLayout.LayoutParams().apply {
+                width = 0; height = dp(106); columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(dp(3), dp(3), dp(3), dp(3))
+            })
         }
+        content.addView(habitGrid, full())
         space(8); card {
             label("DAILY REFLECTION",11,gold,true); label("What went well? What will I improve tomorrow?",17,white,true); space(7)
             val reflection=EditText(this@MainActivity).apply{hint="Write honestly. Progress begins with awareness.";setHintTextColor(muted);setTextColor(white);textSize=14f;minLines=4;setPadding(dp(14),dp(14),dp(14),dp(14));background=rounded(panel2,14);setText(prefs.getString("reflection_${LocalDate.now()}",""))}
