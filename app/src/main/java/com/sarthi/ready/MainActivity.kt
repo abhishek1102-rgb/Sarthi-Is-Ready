@@ -40,6 +40,7 @@ class MainActivity : Activity() {
     private lateinit var root: LinearLayout
     private lateinit var content: LinearLayout
     private lateinit var nav: LinearLayout
+    private var targetLayout: LinearLayout? = null
     private var selectedPage = "Today"
     private var selectedDate = LocalDate.now()
     private val prefs by lazy { getSharedPreferences("sarthi_data", MODE_PRIVATE) }
@@ -102,8 +103,8 @@ class MainActivity : Activity() {
             (0..6).forEach{n->val d=monday.plusDays(n.toLong());val chosen=d==selectedDate
                 val tile=LinearLayout(this@MainActivity).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(3),dp(9),dp(3),dp(9));background=shape(if(chosen)purple else bg,14);setOnClickListener{selectedDate=d;renderPage()}}
                 tile.addView(txt(d.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT,Locale.ENGLISH).take(2),10,if(chosen)Color.WHITE else muted,true).apply{gravity=Gravity.CENTER})
-                tile.addView(txt(d.dayOfMonth.toString(),17,if(chosen)Color.WHITE else ink,true).apply{gravity=Gravity.CENTER;paddingTop=dp(5)})
-                tile.addView(txt(if(checks(d).any{it})"●" else "·",12,if(chosen)Color.WHITE else purple,true).apply{gravity=Gravity.CENTER;paddingTop=dp(3)})
+                tile.addView(txt(d.dayOfMonth.toString(),17,if(chosen)Color.WHITE else ink,true).apply{gravity=Gravity.CENTER;setPadding(0,dp(5),0,0)})
+                tile.addView(txt(if(checks(d).any{it})"●" else "·",12,if(chosen)Color.WHITE else purple,true).apply{gravity=Gravity.CENTER;setPadding(0,dp(3),0,0)})
                 rail.addView(tile,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(2),0,dp(2),0)})
             };addView(rail)
         };space(12)
@@ -186,16 +187,16 @@ class MainActivity : Activity() {
         space(12);card{ text("CELEBRATE YOUR MILESTONES",10,muted,true);space(8);listOf(7 to "First week",30 to "One month",90 to "Foundation built",365 to "One year of growth",1095 to "Transformation").forEach{(d,n)->text((if(dayNumber()>=d)"✦  " else "○  ")+"Day $d · $n",14,if(dayNumber()>=d)purple else muted,true);space(5)}}
     }
     private fun moodRow(){val moods=listOf("😊","🙂","😐","😓","😔");val names=listOf("Great","Calm","Okay","Stressed","Low");val saved=prefs.getString("mood_${LocalDate.now()}","");val row=LinearLayout(this@MainActivity).apply{orientation=LinearLayout.HORIZONTAL};moods.forEachIndexed{i,m->val v=LinearLayout(this@MainActivity).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;background=shape(if(saved==names[i])purple else paper,15);setPadding(dp(3),dp(9),dp(3),dp(8));setOnClickListener{prefs.edit().putString("mood_${LocalDate.now()}",names[i]).apply();toast("Mood check-in saved");renderPage()}};v.addView(txt(m,23,ink,false).apply{gravity=Gravity.CENTER});v.addView(txt(names[i],9,if(saved==names[i])Color.WHITE else muted,false).apply{gravity=Gravity.CENTER});row.addView(v,LinearLayout.LayoutParams(0,dp(58),1f).apply{setMargins(dp(2),0,dp(2),0)})};addView(row)}
-    private fun metric(name:String,value:String){val c=LinearLayout(this@MainActivity).apply{orientation=LinearLayout.VERTICAL;background=shape(paper,18);setPadding(dp(12),dp(14),dp(12),dp(14))};c.addView(txt(name,10,muted,true));c.addView(txt(value,22,purple,true).apply{setPadding(0,dp(5),0,0)});addView(c,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(3),0,dp(3),0)})}
-    private fun card(color:Int=paper,block:LinearLayout.()->Unit){val c=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(16),dp(16),dp(16));background=shape(color,22);elevation=dp(1).toFloat()};c.block();content.addView(c,full())}
-    private fun text(s:String,size:Int,color:Int,bold:Boolean){content.addView(txt(s,size,color,bold),full())}
+    private fun metric(name:String,value:String){val c=LinearLayout(this@MainActivity).apply{orientation=LinearLayout.VERTICAL;background=shape(paper,18);setPadding(dp(12),dp(14),dp(12),dp(14))};c.addView(txt(name,10,muted,true));c.addView(txt(value,22,purple,true).apply{setPadding(0,dp(5),0,0)});(targetLayout?:content).addView(c,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(3),0,dp(3),0)})}
+    private fun card(color:Int=paper,block:LinearLayout.()->Unit){val c=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(16),dp(16),dp(16));background=shape(color,22);elevation=dp(1).toFloat()};val previous=targetLayout;targetLayout=c;c.block();targetLayout=previous;content.addView(c,full())}
+    private fun text(s:String,size:Int,color:Int,bold:Boolean){(targetLayout?:content).addView(txt(s,size,color,bold),full())}
     private fun txt(s:String,size:Int,color:Int,bold:Boolean)=TextView(this).apply{text=s;textSize=size.toFloat();setTextColor(color);typeface=if(bold)Typeface.create("sans-serif",Typeface.BOLD)else Typeface.create("sans-serif",Typeface.NORMAL);includeFontPadding=true}
     private fun edit(hintText:String,value:String)=EditText(this).apply{hint=hintText;setHintTextColor(muted);setTextColor(ink);textSize=13f;singleLine=true;background=shape(bg,12);setPadding(dp(12),dp(10),dp(12),dp(10));setText(value)}
-    private fun progress(v:Int,max:Int,fg:Int,bgColor:Int){val p=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply{this.max=max.coerceAtLeast(1);progress=v.coerceIn(0,this.max);progressTintList=android.content.res.ColorStateList.valueOf(fg);progressBackgroundTintList=android.content.res.ColorStateList.valueOf(bgColor)};addView(p,LinearLayout.LayoutParams(-1,dp(8)));space(5)}
+    private fun progress(v:Int,max:Int,fg:Int,bgColor:Int){val p=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply{this.max=max.coerceAtLeast(1);progress=v.coerceIn(0,this.max);progressTintList=android.content.res.ColorStateList.valueOf(fg);progressBackgroundTintList=android.content.res.ColorStateList.valueOf(bgColor)};(targetLayout?:content).addView(p,LinearLayout.LayoutParams(-1,dp(8)));space(5)}
     private fun actionButton(s:String,act:()->Unit){val b=Button(this).apply{text=s;textSize=12f;typeface=Typeface.DEFAULT_BOLD;setTextColor(purple);background=shape(lilac,14);minHeight=dp(46);setOnClickListener{act()}};addView(b,full())}
     private fun row(block:LinearLayout.()->Unit){val r=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL};r.block();addView(r,full())}
-    private fun spacer(){addView(View(this),LinearLayout.LayoutParams(0,1))}
-    private fun space(n:Int){content.addView(View(this),LinearLayout.LayoutParams(1,dp(n.coerceAtLeast(2))))}
+    private fun spacer(){(targetLayout?:content).addView(View(this),LinearLayout.LayoutParams(0,1))}
+    private fun space(n:Int){(targetLayout?:content).addView(View(this),LinearLayout.LayoutParams(1,dp(n.coerceAtLeast(2))))}
     private fun full()=LinearLayout.LayoutParams(-1,-2)
     private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
     private fun shape(color:Int,radius:Int)=GradientDrawable().apply{setColor(color);cornerRadius=dp(radius).toFloat()}
