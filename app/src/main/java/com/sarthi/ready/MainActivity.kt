@@ -65,57 +65,59 @@ class MainActivity : Activity() {
 
     private fun homePage() {
         val hour = java.time.LocalTime.now().hour
-        val greeting = when { hour < 12 -> "Good morning"; hour < 17 -> "Good afternoon"; else -> "Good evening" }
-        val currentDay = dayNumber(); val done = checksFor(); val pct = score(done)
+        val greeting = when { hour < 12 -> "GOOD MORNING"; hour < 17 -> "GOOD AFTERNOON"; else -> "GOOD EVENING" }
+        val day = dayNumber(); val done = checksFor(); val pct = score(done)
+        label("RISEON  ✦  RISE EVERY DAY", 11, gold, true); space(7)
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(20))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(75,54,170),Color.rgb(185,70,153),Color.rgb(244,143,87))).apply { cornerRadius=dp(24).toFloat() }
+            orientation = LinearLayout.VERTICAL; setPadding(dp(21),dp(22),dp(21),dp(21))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(35,28,78),Color.rgb(82,42,125),Color.rgb(150,57,113))).apply { cornerRadius=dp(26).toFloat() }
         }
-        hero.addView(TextView(this).apply { text="RISEON  ✦  RISE EVERY DAY"; textSize=11f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) },full())
-        hero.addView(TextView(this).apply { text="$greeting.\nReady to rise?"; textSize=29f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); setPadding(0,dp(12),0,dp(7)) },full())
-        hero.addView(TextView(this).apply { text="Small actions. Stronger habits. A life you’re proud of."; textSize=14f; setTextColor(Color.WHITE) },full())
-        space(16)
-        val jr=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
-        jr.addView(TextView(this).apply { text="DAY $currentDay"; textSize=23f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) },LinearLayout.LayoutParams(0,-2,1f))
-        jr.addView(TextView(this).apply { text="$pct% TODAY"; textSize=14f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) })
-        hero.addView(jr,full())
-        val hp=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate=false; max=90; progress=currentDay; progressTintList=android.content.res.ColorStateList.valueOf(Color.WHITE); progressBackgroundTintList=android.content.res.ColorStateList.valueOf(Color.argb(70,255,255,255)) }
-        hero.addView(hp,LinearLayout.LayoutParams(-1,dp(7)).apply { topMargin=dp(12); bottomMargin=dp(8) })
-        hero.addView(TextView(this).apply { text="${phaseName(currentDay)}  •  ${phaseRange(currentDay)}"; textSize=12f; setTextColor(Color.WHITE) },full())
-        content.addView(hero,full()); space(14)
+        hero.addView(TextView(this).apply { text=greeting; textSize=11f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(235,218,255)); letterSpacing=.12f },full())
+        hero.addView(TextView(this).apply { text="Make today\ncount."; textSize=32f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); setPadding(0,dp(8),0,dp(7)) },full())
+        hero.addView(TextView(this).apply { text="Your next chapter starts with one good choice."; textSize=14f; setTextColor(Color.rgb(238,229,248)) },full()); space(18)
+        val stats=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
+        stats.addView(TextView(this).apply { text="DAY $day"; textSize=22f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) },LinearLayout.LayoutParams(0,-2,1f))
+        stats.addView(TextView(this).apply { text="$pct% COMPLETE"; textSize=12f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(255,220,126)) })
+        hero.addView(stats,full())
+        val p=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { max=habits.size; progress=done.count{it}; progressTintList=android.content.res.ColorStateList.valueOf(Color.rgb(255,210,92)); progressBackgroundTintList=android.content.res.ColorStateList.valueOf(Color.argb(70,255,255,255)) }
+        hero.addView(p,LinearLayout.LayoutParams(-1,dp(8)).apply { topMargin=dp(12); bottomMargin=dp(9) })
+        hero.addView(TextView(this).apply { text=phaseName(day); textSize=11f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) },full())
+        content.addView(hero,full()); space(17)
+        val focusKey="one_thing_${LocalDate.now()}"
         card {
-            label("QUICK WINS • TAP TO CHECK IN",11,gold,true)
-            label("Your daily promises",19,white,true)
-            val quickChecks=checksFor()
-            habits.forEachIndexed { i,habit ->
-                val tile=LinearLayout(this@MainActivity).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(if(quickChecks[i]) Color.rgb(28,52,38) else panel2,12); setOnClickListener { quickChecks[i]=!quickChecks[i]; saveChecks(quickChecks); renderPage() } }
-                tile.addView(TextView(this@MainActivity).apply { text=if(quickChecks[i]) "✓" else "○"; textSize=22f; typeface=Typeface.DEFAULT_BOLD; setTextColor(if(quickChecks[i]) Color.rgb(112,220,160) else gold); gravity=Gravity.CENTER },LinearLayout.LayoutParams(dp(36),-2))
-                tile.addView(TextView(this@MainActivity).apply { text=habit; textSize=14f; setTextColor(white); typeface=if(quickChecks[i]) Typeface.DEFAULT_BOLD else Typeface.DEFAULT; setPadding(dp(8),0,0,0) },LinearLayout.LayoutParams(0,-2,1f))
-                tile.addView(TextView(this@MainActivity).apply { text=if(quickChecks[i]) "DONE" else "CHECK"; textSize=10f; typeface=Typeface.DEFAULT_BOLD; setTextColor(if(quickChecks[i]) Color.rgb(112,220,160) else gold) })
-                addView(tile,full()); space(5)
-            }
-            label("Tap any promise to update your score instantly.",12,muted,false)
-        }; space(18)
-        label("YOUR DAY, YOUR MOMENTUM",11,gold,true); label("Make today count.",25,white,true); label("A few intentional choices can change the whole day.",14,muted,false); space(12)
+            label("✦  YOUR ONE BIG THING",11,gold,true)
+            label("What would make today meaningful?",18,white,true); space(7)
+            val focus=EditText(this@MainActivity).apply { hint="Choose your most important action…"; setHintTextColor(muted); setTextColor(white); textSize=14f; background=rounded(panel2,13); setPadding(dp(13),dp(12),dp(13),dp(12)); setText(prefs.getString(focusKey,"")) }
+            addView(focus,full()); space(8)
+            button("SAVE TODAY'S FOCUS  →") { prefs.edit().putString(focusKey,focus.text.toString()).apply(); Toast.makeText(this@MainActivity,"Your focus is set",Toast.LENGTH_SHORT).show() }
+        }; space(14)
+        label("YOUR DAILY MOMENTUM",11,gold,true); label("Small wins. Big change.",23,white,true); space(9)
+        val mini=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
+        listOf("DONE" to "${done.count{it}} / ${habits.size}","STREAK" to "${currentStreak()} days","PHASE" to if(day<=90) "RESET" else if(day<=365) "GROW" else "TRANSFORM").forEach { pair ->
+            val tile=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(12),dp(13),dp(12),dp(13)); background=rounded(panel2,16); addView(TextView(this@MainActivity).apply{text=pair.first;textSize=10f;typeface=Typeface.DEFAULT_BOLD;setTextColor(muted)},full()); addView(TextView(this@MainActivity).apply{text=pair.second;textSize=19f;typeface=Typeface.DEFAULT_BOLD;setTextColor(gold);setPadding(0,dp(5),0,0)},full()) }
+            mini.addView(tile,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(3),0,dp(3),0)})
+        }; content.addView(mini,full()); space(16)
         card {
-            label("TODAY’S PROGRESS",11,gold,true); label("$pct% complete",27,white,true); progress(done.count { it },habits.size)
-            label("${done.count { it }} of ${habits.size} daily promises completed",13,muted,false)
-            button("PICK UP MY ROUTINE  →") { selectedPage="Routine"; renderPage(); renderNav() }
-        }
-        space(12)
-        val quick=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
-        val actions=listOf(("✓" to "Daily routine") to "Routine",("◉" to "My journey") to "Journey",("✦" to "Life goals") to "Goals")
-        actions.forEach { entry ->
-            val iconTitle=entry.first; val page=entry.second
-            val tile=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setPadding(dp(8),dp(14),dp(8),dp(14)); background=rounded(panel2,16); setOnClickListener { selectedPage=page; renderPage(); renderNav() } }
-            tile.addView(TextView(this).apply { text=iconTitle.first; textSize=24f; gravity=Gravity.CENTER; setTextColor(gold) },full())
-            tile.addView(TextView(this).apply { text=iconTitle.second; textSize=11f; gravity=Gravity.CENTER; typeface=Typeface.DEFAULT_BOLD; setTextColor(white); setPadding(0,dp(5),0,0) },full())
-            quick.addView(tile,LinearLayout.LayoutParams(0,-2,1f).apply { setMargins(dp(3),0,dp(3),0) })
-        }
-        content.addView(quick,full()); space(16)
-        card { label("YOUR DAILY INTENTION",11,gold,true); label("Win the day. Then repeat.",21,white,true); label("Start small. Complete your routine. Take a moment to reflect before the day ends.",13,muted,false); button("OPEN DAILY COACH  →") { selectedPage="Coach"; renderPage(); renderNav() } }
-        space(16); card { label("THE RISEON MINDSET",11,gold,true); label("You don’t need a perfect day. You need one honest step, repeated.",19,white,true); label("Show up for yourself. Begin again whenever you need.",13,muted,false) }
-        space(14); label("Your progress is saved on this device.",12,muted,false)
+            label("TODAY'S ROUTINE",11,gold,true); label(if(pct==100) "You showed up for yourself. Brilliant." else "Keep your promises to yourself.",19,white,true)
+            label("${done.count{it}} of ${habits.size} habits complete",13,muted,false); progress(done.count{it},habits.size)
+            button(if(pct==100) "CELEBRATE TODAY  ✦" else "CONTINUE MY ROUTINE  →") { selectedPage="Routine";renderPage();renderNav() }
+        }; space(14)
+        label("YOUR RISEON SPACE",11,gold,true)
+        val quick=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+        listOf(("✓" to "Routine") to "Routine",("↗" to "Journey") to "Journey",("◎" to "Goals") to "Goals",("▦" to "Insights") to "Insights").forEach { entry ->
+            val tile=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(5),dp(14),dp(5),dp(14));background=rounded(panel2,15);setOnClickListener{selectedPage=entry.second;renderPage();renderNav()}}
+            tile.addView(TextView(this).apply{text=entry.first.first;textSize=23f;gravity=Gravity.CENTER;setTextColor(gold)},full())
+            tile.addView(TextView(this).apply{text=entry.first.second;textSize=10f;gravity=Gravity.CENTER;typeface=Typeface.DEFAULT_BOLD;setTextColor(white);setPadding(0,dp(5),0,0)},full())
+            quick.addView(tile,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(3),0,dp(3),0)})
+        }; content.addView(quick,full()); space(14)
+        card { label("A NOTE TO YOURSELF",11,gold,true); label("You don’t need a perfect day. You need one honest step, repeated.",18,white,true); label("Rise again. Every day.",13,muted,false) }
+        space(12); label("Your progress is saved on this device.",11,muted,false)
+    }
+    private fun currentStreak(): Int {
+        var streak=0; var date=LocalDate.now()
+        if(checksFor(date).none{it}) date=date.minusDays(1)
+        while(streak<1095 && date>=startDate() && checksFor(date).all{it}) { streak++; date=date.minusDays(1) }
+        return streak
     }
     private fun routinePage() {
         label("SHOW UP FOR YOURSELF", 11, gold, true); label("Daily protocol", 31, white, true); label(LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")), 14, muted, false); space(12)
