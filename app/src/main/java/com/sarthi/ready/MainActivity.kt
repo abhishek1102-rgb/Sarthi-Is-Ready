@@ -60,12 +60,45 @@ class MainActivity : Activity() {
     private fun renderPage() { content.removeAllViews(); when (selectedPage) { "Today" -> homePage(); "Routine" -> routinePage(); "Journey" -> journeyPage(); "Goals" -> goalsPage(); "Insights" -> insightsPage(); "Coach" -> coachPage() } }
 
     private fun homePage() {
-        val hour = java.time.LocalTime.now().hour; val greeting = when { hour < 12 -> "Good morning."; hour < 17 -> "Good afternoon."; else -> "Good evening." }
-        label("RISEON  ✦  YOUR PERSONAL EVOLUTION", 11, gold, true); space(8); label(greeting, 15, muted, true); label("Become who\nyou came to be.", 34, white, true); label("One intentional day can change your direction.", 14, muted, false); space(20)
-        card { label("THE 90-DAY RESET", 11, gold, true); val currentDay = dayNumber(); label(if (currentDay >= 90) "90-DAY JOURNEY COMPLETE" else "DAY $currentDay OF 90", 24, gold, true); label(if (currentDay >= 90) "You reached the end of this chapter. Choose what comes next." else "${currentDay-1} days completed  •  ${90-currentDay} to go", 14, white, false); progress((currentDay-1).coerceAtLeast(0), 90); label("Every consistent day is a vote for the person you’re becoming.", 13, muted, false) }
-        space(16); card { label("YOUR DAILY INTENTION", 11, gold, true); label("Win the day. Then repeat.", 22, white, true); label("Start small. Complete your routine. Take a moment to reflect before the day ends.", 13, muted, false); button("OPEN DAILY ROUTINE") { selectedPage = "Routine"; renderPage(); renderNav() } }
-        space(16); val done = checksFor(); card { label("TODAY’S MOMENTUM", 11, gold, true); label("${score(done)}% COMPLETE", 29, gold, true); progress(done.count { it }, habits.size); label("${done.count { it }} of ${habits.size} promises checked off", 14, white, false); button("CONTINUE TODAY’S ROUTINE") { selectedPage = "Routine"; renderPage(); renderNav() } }
-        space(16); card { label("THE RISEON MINDSET", 11, gold, true); label("You don’t need a perfect day. You need one honest step, repeated.", 19, white, true); label("Show up for yourself. Begin again whenever you need.", 13, muted, false) }; space(14); label("Your progress is saved on this device.", 12, muted, false)
+        val hour = java.time.LocalTime.now().hour
+        val greeting = when { hour < 12 -> "Good morning"; hour < 17 -> "Good afternoon"; else -> "Good evening" }
+        val currentDay = dayNumber(); val done = checksFor(); val pct = score(done)
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(20))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(75,54,170),Color.rgb(185,70,153),Color.rgb(244,143,87))).apply { cornerRadius=dp(24).toFloat() }
+        }
+        hero.addView(TextView(this).apply { text="RISEON  ✦  RISE EVERY DAY"; textSize=11f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) },full())
+        hero.addView(TextView(this).apply { text="$greeting.\nReady to rise?"; textSize=29f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); setPadding(0,dp(12),0,dp(7)) },full())
+        hero.addView(TextView(this).apply { text="Small actions. Stronger habits. A life you’re proud of."; textSize=14f; setTextColor(Color.WHITE) },full())
+        space(16)
+        val jr=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
+        jr.addView(TextView(this).apply { text="DAY $currentDay"; textSize=23f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) },LinearLayout.LayoutParams(0,-2,1f))
+        jr.addView(TextView(this).apply { text="$pct% TODAY"; textSize=14f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) })
+        hero.addView(jr,full())
+        val hp=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate=false; max=90; progress=currentDay; progressTintList=android.content.res.ColorStateList.valueOf(Color.WHITE); progressBackgroundTintList=android.content.res.ColorStateList.valueOf(Color.argb(70,255,255,255)) }
+        hero.addView(hp,LinearLayout.LayoutParams(-1,dp(7)).apply { topMargin=dp(12); bottomMargin=dp(8) })
+        hero.addView(TextView(this).apply { text="${90-currentDay} days left in your 90-day reset"; textSize=12f; setTextColor(Color.WHITE) },full())
+        content.addView(hero,full()); space(18)
+        label("YOUR DAY, YOUR MOMENTUM",11,gold,true); label("Make today count.",25,white,true); label("A few intentional choices can change the whole day.",14,muted,false); space(12)
+        card {
+            label("TODAY’S PROGRESS",11,gold,true); label("$pct% complete",27,white,true); progress(done.count { it },habits.size)
+            label("${done.count { it }} of ${habits.size} daily promises completed",13,muted,false)
+            button("PICK UP MY ROUTINE  →") { selectedPage="Routine"; renderPage(); renderNav() }
+        }
+        space(12)
+        val quick=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
+        val actions=listOf(("✓" to "Daily routine") to "Routine",("◉" to "My journey") to "Journey",("✦" to "Life goals") to "Goals")
+        actions.forEach { entry ->
+            val iconTitle=entry.first; val page=entry.second
+            val tile=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setPadding(dp(8),dp(14),dp(8),dp(14)); background=rounded(panel2,16); setOnClickListener { selectedPage=page; renderPage(); renderNav() } }
+            tile.addView(TextView(this).apply { text=iconTitle.first; textSize=24f; gravity=Gravity.CENTER; setTextColor(gold) },full())
+            tile.addView(TextView(this).apply { text=iconTitle.second; textSize=11f; gravity=Gravity.CENTER; typeface=Typeface.DEFAULT_BOLD; setTextColor(white); setPadding(0,dp(5),0,0) },full())
+            quick.addView(tile,LinearLayout.LayoutParams(0,-2,1f).apply { setMargins(dp(3),0,dp(3),0) })
+        }
+        content.addView(quick,full()); space(16)
+        card { label("YOUR DAILY INTENTION",11,gold,true); label("Win the day. Then repeat.",21,white,true); label("Start small. Complete your routine. Take a moment to reflect before the day ends.",13,muted,false); button("OPEN DAILY COACH  →") { selectedPage="Coach"; renderPage(); renderNav() } }
+        space(16); card { label("THE RISEON MINDSET",11,gold,true); label("You don’t need a perfect day. You need one honest step, repeated.",19,white,true); label("Show up for yourself. Begin again whenever you need.",13,muted,false) }
+        space(14); label("Your progress is saved on this device.",12,muted,false)
     }
     private fun routinePage() {
         label("SHOW UP FOR YOURSELF", 11, gold, true); label("Daily protocol", 31, white, true); label(LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")), 14, muted, false); space(12)
