@@ -207,7 +207,24 @@ class MainActivity : Activity() {
         label("THE BIG PICTURE", 11, gold, true); label("Your evolution", 27, white, true)
         label("One day at a time. Your journey continues beyond the first 90 days.", 14, muted, false); space(14)
         card { label("YOUR CURRENT JOURNEY", 11, gold, true); label("DAY $day • $phase", 21, white, true); label(phaseInfo, 14, muted, false); progress(day, 1095); label("Journey started ${startDate()} • Day $day of 1,095", 13, muted, false) }
-        space(10)
+        space(14)
+        label("THREE CHAPTERS. ONE TRANSFORMATION.", 11, gold, true); space(8)
+        listOf(
+            Triple("01  RESET", "DAYS 1–90", "Build discipline, daily structure, health foundations and self-trust."),
+            Triple("02  GROWTH & MASTERY", "DAYS 91–365", "Strengthen habits. Grow your health, career, finances, relationships and inner life"),
+            Triple("03  LIFE TRANSFORMATION", "DAYS 366–1,095", "Turn your goals into a lifestyle, design your future and sustain meaningful progress.")
+        ).forEachIndexed { index, chapter ->
+            val active = (index == 0 && day <= 90) || (index == 1 && day in 91..365) || (index == 2 && day > 365)
+            card {
+                val row = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                row.addView(TextView(this@MainActivity).apply { text = chapter.first; textSize = 15f; typeface = Typeface.DEFAULT_BOLD; setTextColor(if(active) gold else white) }, LinearLayout.LayoutParams(0,-2,1f))
+                label(chapter.second, 10, if(active) gold else muted, true)
+                addView(row, full()); space(7)
+                label(chapter.third, 13, muted, false)
+                if(active) { space(9); label("YOU ARE HERE  •  DAY $day", 10, gold, true) }
+            }
+            space(8)
+        }
         button("VIEW FULL 3-YEAR ROADMAP  ▾") {
             AlertDialog.Builder(this@MainActivity).setTitle("RISEON • 3-Year Transformation").setMessage(
                 "PHASE 1 • RESET (Days 1–90)\\nBuild discipline, reliable routines, health foundations and self-trust.\\n\\nPHASE 2 • GROWTH & MASTERY (Days 91–365)\\nStrengthen habits and improve health, career, finances, relationships, learning and spirituality with measurable goals and reviews.\\n\\nPHASE 3 • LIFE TRANSFORMATION (Days 366–1,095)\\nBuild your long-term life vision, annual goals, durable systems, meaningful milestones and identity-level habits.\\n\\nYour progress carries forward across all phases. The 90-day reset is the beginning—not the destination."
