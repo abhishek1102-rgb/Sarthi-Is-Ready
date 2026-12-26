@@ -281,6 +281,17 @@ class MainActivity : Activity() {
                 addView(b, full()); space(5)
             }
             label(if(saved.isNullOrBlank()) "Choose how you feel. No judgment." else "Today’s check-in: $saved. Your state is information, not your identity.",13,muted,false)
+            if(!saved.isNullOrBlank()) {
+                val guidance = when(saved) {
+                    "Energised" -> "Protect this energy: choose your most meaningful task and give it 25 focused minutes before distractions."
+                    "Calm" -> "Use this steady state well: finish one important task, then keep a little space for recovery."
+                    "Okay" -> "You don’t need to feel amazing to make progress. Pick one small promise and complete it in the next 10 minutes."
+                    "Stressed" -> "Pause for five slow breaths. Write down what is in your control, choose the smallest next action, and postpone the rest."
+                    else -> "Make today gentler, not empty. Get some water, step outside or move for five minutes, and contact someone you trust if you need support."
+                }
+                space(5); label("YOUR NEXT BEST STEP",11,gold,true); label(guidance,14,white,true)
+                label("This is a supportive prompt—not a diagnosis. If low mood is persistent or overwhelming, consider talking to a qualified professional.",11,muted,false)
+            }
         }; space(12)
         card {
             label("TODAY’S ONE BIG THING", 11, gold, true)
