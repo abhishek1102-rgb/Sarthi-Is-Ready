@@ -161,7 +161,7 @@ class MainActivity : Activity() {
         card { label("HOW TO USE GOAL TRACKING",12,gold,true); label("Update your current value regularly. RISEON calculates progress from your saved current and target values. Use the same unit for both—for example kg, ₹, books, or hours.",13,muted,false) }
     }
     private fun insightsPage() {
-        label("DATA THAT MOVES YOU", 11, gold, true); label("Your performance", 27, white, true); label("See your patterns. Celebrate the effort. Adjust your plan.", 14, muted, false); space(14)
+        label("RISEON • PERSONAL ANALYTICS", 11, gold, true); label("Your growth, in focus", 29, white, true); label("Measure the effort. Learn the pattern. Make the next week stronger.", 14, muted, false); space(16)
         val today = LocalDate.now(); val start = startDate(); val daysElapsed = ChronoUnit.DAYS.between(start, today).toInt().coerceIn(0, 89) + 1
         var total = 0; var fullDays = 0; var logged = 0; val habitTotals = IntArray(habits.size); val dailyScores = mutableListOf<Int>()
         for (i in 0 until 90) { val date = start.plusDays(i.toLong()); if (date.isAfter(today)) continue; val d = checksFor(date); val n = d.count { it }; if (n > 0) logged++; if (n == habits.size) fullDays++; total += n; d.forEachIndexed { ix, yes -> if (yes) habitTotals[ix]++ }; dailyScores.add(n * 100 / habits.size) }
