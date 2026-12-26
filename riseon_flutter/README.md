@@ -10,6 +10,8 @@ Free-first Flutter Android app for personal consistency and transformation.
 - Journey phases and starter insights/goals screens
 - Mood check-in and daily reflection journal saved locally by date
 - Goal checklist saved and restored across app launches
+- Add and save user-defined daily habits
+- Seven-day local completion totals and simple visual weekly trend
 - Goal categories spanning health, career, finance, family and spirituality
 
 ## Build APK with GitHub Actions
@@ -29,4 +31,4 @@ flutter build apk --debug
 APK: `build/app/outputs/flutter-apk/app-debug.apk`
 
 ## Honest status
-Development foundation only, not a finished production app. Daily habit checkmarks now persist locally. Habit editing and user-defined routines, goal editing, richer historical analytics, journey start-date configuration, export/backup, onboarding, accessibility QA and physical-device testing remain future work. Clearing app data or uninstalling can erase local data. Core tracking needs no paid backend/API.
+Development foundation only, not a finished production app. Daily habit checkmarks now persist locally. Habit editing/removal and reordering, goal editing, richer historical analytics, journey start-date configuration, export/backup, onboarding, accessibility QA and physical-device testing remain future work. Clearing app data or uninstalling can erase local data. Core tracking needs no paid backend/API.
