@@ -50,8 +50,22 @@ class MainActivity : Activity() {
     private fun buildShell() {
         window.statusBarColor = bg; window.navigationBarColor = bg
         val shell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }; root = shell
+        // Persistent premium brand rail: keeps every screen connected to the RISEON experience.
+        val brandRail = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(10)); setBackgroundColor(bg)
+        }
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        brand.addView(TextView(this).apply { text = "RISEON  ✦"; textSize = 18f; letterSpacing = .08f; typeface = Typeface.create("sans-serif", Typeface.BOLD); setTextColor(gold) })
+        brand.addView(TextView(this).apply { text = "RISE EVERY DAY"; textSize = 9f; letterSpacing = .18f; typeface = Typeface.DEFAULT_BOLD; setTextColor(muted); setPadding(0, dp(2), 0, 0) })
+        brandRail.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        brandRail.addView(TextView(this).apply {
+            text = "DAY " + dayNumber().toString().padStart(2, '0'); textSize = 11f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(gold); gravity = Gravity.CENTER; setPadding(dp(12), dp(8), dp(12), dp(8)); background = rounded(Color.rgb(35,29,18), 18)
+        })
+        shell.addView(brandRail, LinearLayout.LayoutParams(-1, -2))
         val scroll = ScrollView(this).apply { setFillViewport(false); setBackgroundColor(bg); clipToPadding = false }
-        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18)) }; scroll.addView(content)
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(14), dp(18), dp(18)) }; scroll.addView(content)
         shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.rgb(13,13,15)); setPadding(dp(8), dp(8), dp(8), dp(9)) }; shell.addView(nav, LinearLayout.LayoutParams(-1, dp(68)))
         setContentView(shell); renderNav()
