@@ -120,12 +120,32 @@ class MainActivity : Activity() {
         return streak
     }
     private fun routinePage() {
-        label("SHOW UP FOR YOURSELF", 11, gold, true); label("Daily protocol", 31, white, true); label(LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")), 14, muted, false); space(12)
-        val done = checksFor(); card { label("${score(done)}% COMPLETE", 20, gold, true); progress(done.count { it }, habits.size); label("Keep your promises small and achievable.", 13, muted, false) }; space(14)
-        habits.forEachIndexed { i, habit -> val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(4), dp(12), dp(4)); background = rounded(panel, 12) }; val cb = CheckBox(this).apply { text = habit; textSize = 15f; setTextColor(white); minHeight = dp(48); buttonTintList = android.content.res.ColorStateList.valueOf(gold); isChecked = done[i]; setPadding(dp(5), dp(5), dp(5), dp(5)); setOnCheckedChangeListener { _, checked -> done[i] = checked; saveChecks(done); renderPage() } }; row.addView(cb, LinearLayout.LayoutParams(-1, -2)); content.addView(row, full()); space(8) }
-        label("DAILY REFLECTION", 12, gold, true); label("What went well? What will I improve tomorrow?", 18, white, true)
-        val reflection = EditText(this).apply { hint = "Write honestly. Progress begins with awareness."; setHintTextColor(muted); setTextColor(white); textSize = 15f; minLines = 4; setPadding(dp(14), dp(14), dp(14), dp(14)); background = rounded(panel, 14); setText(prefs.getString("reflection_${LocalDate.now()}", "")) }; content.addView(reflection, full()); space(10)
-        button("SAVE TODAY’S REFLECTION") { prefs.edit().putString("reflection_${LocalDate.now()}", reflection.text.toString()).apply(); Toast.makeText(this, "Reflection saved on this phone", Toast.LENGTH_SHORT).show() }
+        val done=checksFor(); val pct=score(done); val day=dayNumber()
+        label("YOUR DAILY RESET  ✦",11,gold,true); label("Show up for yourself.",29,white,true)
+        label(LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM")),14,muted,false); space(12)
+        card {
+            label("DAILY MOMENTUM",11,gold,true); label("$pct%",38,gold,true); label("${done.count{it}} of ${habits.size} promises completed",14,white,true); progress(done.count{it},habits.size)
+            label(if(pct==100) "✨ All done. You kept every promise today." else "One action at a time. You're building trust with yourself.",13,muted,false)
+        }; space(14)
+        label("YOUR PROMISES",11,gold,true); label("Tap a tile to check it off",13,muted,false); space(8)
+        val colors=listOf(Color.rgb(48,38,78),Color.rgb(30,61,65),Color.rgb(69,48,34),Color.rgb(53,43,71),Color.rgb(34,58,42),Color.rgb(69,42,57),Color.rgb(48,54,70))
+        habits.forEachIndexed { i,habit ->
+            val tile=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(14),dp(14),dp(14),dp(14)); background=rounded(if(done[i]) Color.rgb(26,57,40) else colors[i%colors.size],17); setOnClickListener { val was=done[i]; done[i]=!was; saveChecks(done); if(!was && done.all{it}) Toast.makeText(this@MainActivity,"✨ Routine complete! You rose to the occasion.",Toast.LENGTH_LONG).show(); renderPage() } }
+            tile.addView(TextView(this@MainActivity).apply { text=listOf("☀","↗","♡","◉","✧","ॐ","☾")[i]; textSize=25f; gravity=Gravity.CENTER; setTextColor(if(done[i]) Color.rgb(120,230,165) else gold) },LinearLayout.LayoutParams(dp(42),-2))
+            val words=LinearLayout(this@MainActivity).apply { orientation=LinearLayout.VERTICAL }
+            words.addView(TextView(this@MainActivity).apply{text=habit;textSize=15f;typeface=Typeface.DEFAULT_BOLD;setTextColor(white)},full())
+            words.addView(TextView(this@MainActivity).apply{text=if(done[i]) "COMPLETED • WELL DONE" else "A small promise to your future self";textSize=10f;setTextColor(if(done[i]) Color.rgb(120,230,165) else muted);setPadding(0,dp(4),0,0)},full())
+            tile.addView(words,LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(7)})
+            tile.addView(TextView(this@MainActivity).apply{text=if(done[i]) "✓" else "＋";textSize=23f;typeface=Typeface.DEFAULT_BOLD;setTextColor(if(done[i]) Color.rgb(120,230,165) else gold)},LinearLayout.LayoutParams(dp(30),-2))
+            content.addView(tile,full()); space(7)
+        }
+        space(8); card {
+            label("DAILY REFLECTION",11,gold,true); label("What went well? What will I improve tomorrow?",17,white,true); space(7)
+            val reflection=EditText(this@MainActivity).apply{hint="Write honestly. Progress begins with awareness.";setHintTextColor(muted);setTextColor(white);textSize=14f;minLines=4;setPadding(dp(14),dp(14),dp(14),dp(14));background=rounded(panel2,14);setText(prefs.getString("reflection_${LocalDate.now()}",""))}
+            addView(reflection,full()); space(9)
+            button("SAVE TODAY'S REFLECTION  ✓") { prefs.edit().putString("reflection_${LocalDate.now()}",reflection.text.toString()).apply();Toast.makeText(this@MainActivity,"Reflection saved",Toast.LENGTH_SHORT).show() }
+        }
+        space(12); label("Consistency beats perfection. Day $day is another chance to rise.",12,muted,false)
     }
     private fun journeyPage() {
         val day = dayNumber()
