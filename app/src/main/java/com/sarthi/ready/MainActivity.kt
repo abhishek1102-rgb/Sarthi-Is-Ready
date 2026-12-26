@@ -51,7 +51,7 @@ class MainActivity : Activity() {
         window.statusBarColor = bg; window.navigationBarColor = bg
         val shell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }; root = shell
         val scroll = ScrollView(this).apply { setFillViewport(false); setBackgroundColor(bg); clipToPadding = false }
-        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(58), dp(20), dp(30)) }; scroll.addView(content)
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(22), dp(18), dp(22)) }; scroll.addView(content)
         shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.rgb(17,17,19)); setPadding(dp(8), dp(8), dp(8), dp(9)) }; shell.addView(nav, LinearLayout.LayoutParams(-1, dp(68)))
         setContentView(shell); renderNav()
@@ -198,7 +198,7 @@ class MainActivity : Activity() {
                 contentDescription="Day \${i+1}, \${date.format(java.time.format.DateTimeFormatter.ofPattern(\"d MMM\"))}: $pct percent"
                 setOnClickListener { val d=checksFor(date); val details=habits.mapIndexedNotNull { ix,h -> if(d[ix]) "✓ $h" else null }; AlertDialog.Builder(this@MainActivity).setTitle("Day \${i+1} • "+date.format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy"))+" • $pct%").setMessage(if(details.isEmpty()) "No habits completed. Open Routine to record this day." else details.joinToString("\n")).setPositiveButton("CLOSE",null).show() }
             }
-            grid.addView(cell,GridLayout.LayoutParams().apply { width=0;height=dp(30);columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);setMargins(dp(2),dp(2),dp(2),dp(2)) })
+            grid.addView(cell,GridLayout.LayoutParams().apply { width=0;height=dp(27);columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);setMargins(dp(2),dp(2),dp(2),dp(2)) })
         }
         content.addView(grid,full()); space(6); label("✓ Full day   • Partial day   Dark = no check-in",11,muted,false)
     }
@@ -300,8 +300,8 @@ class MainActivity : Activity() {
         }
     }
     private fun rowOfMetricCards(title1: String, value1: String, title2: String, value2: String) { val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; listOf(title1 to value1, title2 to value2).forEach { pair -> val tile = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(13), dp(15), dp(13), dp(15)); background = rounded(panel2, 16); addView(TextView(this@MainActivity).apply { text = pair.first; textSize = 10f; setTextColor(muted); typeface = Typeface.DEFAULT_BOLD }, full()); addView(TextView(this@MainActivity).apply { text = pair.second; textSize = 23f; setTextColor(gold); typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(6), 0, 0) }, full()) }; row.addView(tile, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) } ) }; content.addView(row, full()) }
-    private fun card(block: LinearLayout.() -> Unit) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(15), dp(16), dp(15)); background = rounded(panel, 18) }; c.block(); content.addView(c, full()) }
-    private fun label(s: String, size: Int, color: Int, bold: Boolean) { val v = TextView(this).apply { text = s; textSize = size.toFloat(); setTextColor(color); setPadding(0, dp(3), 0, dp(3)); if (bold) typeface = Typeface.DEFAULT_BOLD }; content.addView(v, full()) }
+    private fun card(block: LinearLayout.() -> Unit) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)); background = rounded(panel, 18) }; c.block(); content.addView(c, full()) }
+    private fun label(s: String, size: Int, color: Int, bold: Boolean) { val v = TextView(this).apply { text = s; textSize = size.toFloat(); setTextColor(color); setPadding(0, dp(1), 0, dp(1)); if (bold) typeface = Typeface.DEFAULT_BOLD }; content.addView(v, full()) }
     private fun progress(value: Int, max: Int) { val p = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate = false; minHeight = 0; minimumHeight = 0; progressTintList = android.content.res.ColorStateList.valueOf(gold); progressBackgroundTintList = android.content.res.ColorStateList.valueOf(panel2); this.max = max.coerceAtLeast(1); progress = value.coerceIn(0, this.max) }; content.addView(p, LinearLayout.LayoutParams(-1, dp(8))); space(7) }
     private fun button(textValue: String, action: () -> Unit) { val b = Button(this).apply { text = textValue; textSize = 12f; typeface = Typeface.DEFAULT_BOLD; setTextColor(bg); background = rounded(gold, 16); elevation = dp(2).toFloat(); setOnClickListener { animateTap(this); postDelayed({ action() },90) } }; content.addView(b, full()) }
     private fun space(h: Int) { content.addView(View(this), LinearLayout.LayoutParams(1, dp((h * 0.45).toInt().coerceAtLeast(2)))) }; private fun full() = LinearLayout.LayoutParams(-1, -2); private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
