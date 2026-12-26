@@ -12,7 +12,7 @@ String dateKey([DateTime? date]) { final d=date??DateTime.now(); return '${d.yea
 
 class RiseOnApp extends StatelessWidget {
  const RiseOnApp({super.key});
- @override Widget build(BuildContext context)=>MaterialApp(title:'RISEON — Rise Every Day',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:canvas,colorScheme:ColorScheme.fromSeed(seedColor:coral),fontFamily:'Roboto',cardTheme: const CardTheme(color: Colors.white, elevation: 0, margin: EdgeInsets.only(bottom: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(22)))), home: const RiseHome());
+ const theme = ThemeData(useMaterial3: true, scaffoldBackgroundColor: canvas, colorScheme: ColorScheme.fromSeed(seedColor: coral), fontFamily: 'Roboto'); return MaterialApp(title: 'RISEON — Rise Every Day', debugShowCheckedModeBanner: false, theme: theme, home: const RiseHome());
 }
 class RiseHome extends StatefulWidget { const RiseHome({super.key}); @override State<RiseHome> createState()=>_RiseHomeState(); }
 class _RiseHomeState extends State<RiseHome> {
