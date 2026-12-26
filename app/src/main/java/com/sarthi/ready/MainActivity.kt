@@ -178,7 +178,7 @@ class MainActivity : Activity() {
         val phaseInfo = when { day <= 90 -> "Days 1–90 • Build your foundation"; day <= 365 -> "Days 91–365 • Expand and master"; else -> "Days 366–1,095 • Transform your life" }
         label("THE BIG PICTURE", 11, gold, true); label("Your evolution", 27, white, true)
         label("One day at a time. Your journey continues beyond the first 90 days.", 14, muted, false); space(14)
-        card { label("YOUR CURRENT JOURNEY", 11, gold, true); label("DAY $day • $phase", 21, white, true); label(phaseInfo, 14, muted, false); progress(day, 1095); label("Journey started $startDate() • Day $day of 1,095", 13, muted, false) }
+        card { label("YOUR CURRENT JOURNEY", 11, gold, true); label("DAY $day • $phase", 21, white, true); label(phaseInfo, 14, muted, false); progress(day, 1095); label("Journey started ${startDate()} • Day $day of 1,095", 13, muted, false) }
         space(10)
         button("VIEW FULL 3-YEAR ROADMAP  ▾") {
             AlertDialog.Builder(this@MainActivity).setTitle("RISEON • 3-Year Transformation").setMessage(
