@@ -78,7 +78,20 @@ class MainActivity : Activity() {
         val hp=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate=false; max=90; progress=currentDay; progressTintList=android.content.res.ColorStateList.valueOf(Color.WHITE); progressBackgroundTintList=android.content.res.ColorStateList.valueOf(Color.argb(70,255,255,255)) }
         hero.addView(hp,LinearLayout.LayoutParams(-1,dp(7)).apply { topMargin=dp(12); bottomMargin=dp(8) })
         hero.addView(TextView(this).apply { text="${90-currentDay} days left in your 90-day reset"; textSize=12f; setTextColor(Color.WHITE) },full())
-        content.addView(hero,full()); space(18)
+        content.addView(hero,full()); space(14)
+        card {
+            label("QUICK WINS • TAP TO CHECK IN",11,gold,true)
+            label("Your daily promises",19,white,true)
+            val quickChecks=checksFor()
+            habits.forEachIndexed { i,habit ->
+                val tile=LinearLayout(this@MainActivity).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(if(quickChecks[i]) Color.rgb(28,52,38) else panel2,12); setOnClickListener { quickChecks[i]=!quickChecks[i]; saveChecks(quickChecks); renderPage() } }
+                tile.addView(TextView(this@MainActivity).apply { text=if(quickChecks[i]) "✓" else "○"; textSize=22f; typeface=Typeface.DEFAULT_BOLD; setTextColor(if(quickChecks[i]) Color.rgb(112,220,160) else gold); gravity=Gravity.CENTER },LinearLayout.LayoutParams(dp(36),-2))
+                tile.addView(TextView(this@MainActivity).apply { text=habit; textSize=14f; setTextColor(white); typeface=if(quickChecks[i]) Typeface.DEFAULT_BOLD else Typeface.DEFAULT; setPadding(dp(8),0,0,0) },LinearLayout.LayoutParams(0,-2,1f))
+                tile.addView(TextView(this@MainActivity).apply { text=if(quickChecks[i]) "DONE" else "CHECK"; textSize=10f; typeface=Typeface.DEFAULT_BOLD; setTextColor(if(quickChecks[i]) Color.rgb(112,220,160) else gold) })
+                addView(tile,full()); space(5)
+            }
+            label("Tap any promise to update your score instantly.",12,muted,false)
+        }; space(18)
         label("YOUR DAY, YOUR MOMENTUM",11,gold,true); label("Make today count.",25,white,true); label("A few intentional choices can change the whole day.",14,muted,false); space(12)
         card {
             label("TODAY’S PROGRESS",11,gold,true); label("$pct% complete",27,white,true); progress(done.count { it },habits.size)
