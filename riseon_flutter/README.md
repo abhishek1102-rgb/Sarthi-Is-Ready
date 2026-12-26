@@ -8,6 +8,9 @@ Free-first Flutter Android app for personal consistency and transformation.
 - Local daily habit completion persistence using SharedPreferences
 - Daily log keyed by local date; current checklist loads independently for each date
 - Journey phases and starter insights/goals screens
+- Mood check-in and daily reflection journal saved locally by date
+- Goal checklist saved and restored across app launches
+- Goal categories spanning health, career, finance, family and spirituality
 
 ## Build APK with GitHub Actions
 Push changes to `riseon-from-scratch` affecting `riseon_flutter/**`, or run manually:
@@ -26,4 +29,4 @@ flutter build apk --debug
 APK: `build/app/outputs/flutter-apk/app-debug.apk`
 
 ## Honest status
-Development foundation only, not a finished production app. Daily habit checkmarks now persist locally. Habit editing, user-defined routines, journal/reflection, mood check-in, goals CRUD, real historical analytics, journey start-date configuration, export/backup, onboarding, accessibility QA and physical-device testing remain future work. Clearing app data or uninstalling can erase local data. Core tracking needs no paid backend/API.
+Development foundation only, not a finished production app. Daily habit checkmarks now persist locally. Habit editing and user-defined routines, goal editing, richer historical analytics, journey start-date configuration, export/backup, onboarding, accessibility QA and physical-device testing remain future work. Clearing app data or uninstalling can erase local data. Core tracking needs no paid backend/API.
