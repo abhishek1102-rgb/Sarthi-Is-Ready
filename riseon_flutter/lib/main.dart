@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const RiseOnApp());
 
@@ -8,6 +9,11 @@ const teal = Color(0xFF20BFA9);
 const indigo = Color(0xFF6574CD);
 const ink = Color(0xFF20243A);
 const canvas = Color(0xFFF7F7FB);
+
+String dateKey([DateTime? date]) {
+  final d = date ?? DateTime.now();
+  return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+}
 
 class RiseOnApp extends StatelessWidget {
   const RiseOnApp({super.key});
@@ -30,14 +36,45 @@ class RiseHome extends StatefulWidget {
 
 class _RiseHomeState extends State<RiseHome> {
   int tab = 0;
+  bool loaded = false;
+  late SharedPreferences prefs;
   final habits = ['Drink a glass of water', '10 minutes of movement', 'Plan today’s top priority', 'Read or learn for 15 min', 'Evening reflection'];
-  final done = <bool>[true, false, true, false, false];
+  List<bool> done = [false, false, false, false, false];
   final pages = const ['Today', 'Habits', 'Journey', 'Insights', 'You'];
+
+  @override
+  void initState() {
+    super.initState();
+    loadToday();
+  }
+
+  Future<void> loadToday() async {
+    prefs = await SharedPreferences.getInstance();
+    final savedDate = prefs.getString('riseon_log_date');
+    final today = dateKey();
+    final saved = prefs.getStringList('riseon_done_$today');
+    if (savedDate != today) await prefs.setString('riseon_log_date', today);
+    if (!mounted) return;
+    setState(() {
+      done = saved == null ? List<bool>.filled(habits.length, false) :
+        List<bool>.generate(habits.length, (i) => i < saved.length && saved[i] == '1');
+      loaded = true;
+    });
+  }
+
+  Future<void> toggleHabit(int index, bool value) async {
+    setState(() => done[index] = value);
+    await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
+    await prefs.setString('riseon_log_date', dateKey());
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(child: AnimatedSwitcher(duration: const Duration(milliseconds: 220),
-      child: SingleChildScrollView(key: ValueKey(tab), padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-        child: tab == 0 ? today() : otherPage()))),
+    body: SafeArea(child: !loaded
+      ? const Center(child: CircularProgressIndicator(color: coral))
+      : AnimatedSwitcher(duration: const Duration(milliseconds: 220),
+        child: SingleChildScrollView(key: ValueKey(tab), padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+          child: tab == 0 ? today() : otherPage()))),
     bottomNavigationBar: NavigationBar(height: 72, selectedIndex: tab,
       onDestinationSelected: (v) => setState(() => tab = v),
       destinations: const [
@@ -49,12 +86,15 @@ class _RiseHomeState extends State<RiseHome> {
       ]),
   Widget today() {
     final count = done.where((x) => x).length;
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening ✨';
+    final day = DateTime.now().difference(DateTime(2026, 12, 26)).inDays + 1;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [Container(width: 38, height: 38, decoration: BoxDecoration(gradient: const LinearGradient(colors: [coral, orange]), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.north_east_rounded, color: Colors.white)),
         const SizedBox(width: 10), const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('RISEON', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.6, color: ink)), Text('Rise Every Day', style: TextStyle(fontSize: 11, color: Colors.black54))]),
         const Spacer(), IconButton(onPressed: () => setState(() => tab = 4), icon: const Icon(Icons.tune_rounded))]),
       const SizedBox(height: 28),
-      const Text('Good evening ✨', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800, color: ink)),
+      Text(greeting, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800, color: ink)),
       const SizedBox(height: 5), const Text('Small steps. A stronger you.', style: TextStyle(color: Colors.black54, fontSize: 15)),
       const SizedBox(height: 20),
       Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF7778), Color(0xFFFF9E66)]), borderRadius: BorderRadius.circular(26), boxShadow: [BoxShadow(color: coral.withOpacity(.2), blurRadius: 22, offset: const Offset(0, 10))]),
@@ -62,18 +102,19 @@ class _RiseHomeState extends State<RiseHome> {
       const SizedBox(height: 24),
       Row(children: [const Text('Your habits', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ink)), const Spacer(), TextButton(onPressed: () => setState(() => tab = 1), child: const Text('See all'))]),
       const SizedBox(height: 8),
-      ...List.generate(habits.length, (i) => Container(margin: const EdgeInsets.only(bottom: 10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFEDEEF4))), child: CheckboxListTile(value: done[i], onChanged: (v) => setState(() => done[i] = v ?? false), controlAffinity: ListTileControlAffinity.leading, activeColor: teal, title: Text(habits[i], style: TextStyle(fontWeight: FontWeight.w600, color: ink, decoration: done[i] ? TextDecoration.lineThrough : null)), secondary: Icon([Icons.water_drop_outlined, Icons.directions_walk, Icons.flag_outlined, Icons.menu_book_outlined, Icons.nights_stay_outlined][i], color: [indigo, teal, orange, coral, indigo][i])))),
+      ...List.generate(habits.length, (i) => Container(margin: const EdgeInsets.only(bottom: 10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFEDEEF4))), child: CheckboxListTile(value: done[i], onChanged: (v) => toggleHabit(i, v ?? false), controlAffinity: ListTileControlAffinity.leading, activeColor: teal, title: Text(habits[i], style: TextStyle(fontWeight: FontWeight.w600, color: ink, decoration: done[i] ? TextDecoration.lineThrough : null)), secondary: Icon([Icons.water_drop_outlined, Icons.directions_walk, Icons.flag_outlined, Icons.menu_book_outlined, Icons.nights_stay_outlined][i], color: [indigo, teal, orange, coral, indigo][i])))),
       const SizedBox(height: 10),
       Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: const Color(0xFFE9F8F4), borderRadius: BorderRadius.circular(20)), child: const Row(children: [Icon(Icons.favorite_rounded, color: teal), SizedBox(width: 12), Expanded(child: Text('Progress, not perfection. Every small win counts.', style: TextStyle(color: ink, fontWeight: FontWeight.w600)))])),
     ]);
   }
+
   Widget otherPage() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Text(pages[tab], style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: ink)),
     const SizedBox(height: 8), const Text('Your personal growth, one day at a time.', style: TextStyle(color: Colors.black54)),
     const SizedBox(height: 22),
-    if (tab == 1) ...habits.asMap().entries.map((e) => Card(color: Colors.white, child: CheckboxListTile(value: done[e.key], onChanged: (v) => setState(() => done[e.key] = v ?? false), title: Text(e.value)))),
+    if (tab == 1) ...habits.asMap().entries.map((e) => Card(color: Colors.white, child: CheckboxListTile(value: done[e.key], onChanged: (v) => toggleHabit(e.key, v ?? false), title: Text(e.value)))),
     if (tab == 2) ...['Reset · Days 1–90', 'Growth & Mastery · Days 91–365', 'Life Transformation · Days 366–1,095'].asMap().entries.map((e) => Card(color: Colors.white, child: ListTile(leading: CircleAvatar(backgroundColor: [coral, orange, teal][e.key], child: Text('${e.key+1}', style: const TextStyle(color: Colors.white))), title: Text(e.value, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text(e.key == 0 ? 'Build your foundation' : e.key == 1 ? 'Strengthen your habits' : 'Make growth your way of life')))),
-    if (tab == 3) Card(color: Colors.white, child: const Padding(padding: EdgeInsets.all(22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Your consistency', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)), SizedBox(height: 10), Text('Your real habit data will shape your weekly and monthly insights here.')] ))),
+    if (tab == 3) Card(color: Colors.white, child: Padding(padding: const EdgeInsets.all(22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Your consistency', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)), const SizedBox(height: 10), Text('${done.where((v) => v).length} of ${habits.length} habits completed today'), const SizedBox(height: 8), LinearProgressIndicator(value: done.where((v) => v).length/habits.length, color: teal)]))),
     if (tab == 4) ...['My goals', 'Health & fitness', 'Career & growth', 'Finance & business', 'Family & happiness', 'Spirituality & peace'].map((s) => Card(color: Colors.white, child: ListTile(leading: const Icon(Icons.stars_rounded, color: indigo), title: Text(s)))),
   ]);
 }
