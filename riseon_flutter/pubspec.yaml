@@ -1,7 +1,7 @@
 name: riseon
 description: RISEON — Rise Every Day, a personal consistency and transformation companion.
 publish_to: 'none'
-version: 2.0.0+2
+version: 2.0.0+3
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
