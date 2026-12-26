@@ -51,9 +51,9 @@ class MainActivity : Activity() {
         window.statusBarColor = bg; window.navigationBarColor = bg
         val shell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }; root = shell
         val scroll = ScrollView(this).apply { setFillViewport(false); setBackgroundColor(bg); clipToPadding = false }
-        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(22), dp(18), dp(22)) }; scroll.addView(content)
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18)) }; scroll.addView(content)
         shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.rgb(17,17,19)); setPadding(dp(8), dp(8), dp(8), dp(9)) }; shell.addView(nav, LinearLayout.LayoutParams(-1, dp(68)))
+        nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.rgb(13,13,15)); setPadding(dp(8), dp(8), dp(8), dp(9)) }; shell.addView(nav, LinearLayout.LayoutParams(-1, dp(68)))
         setContentView(shell); renderNav()
     }
     private fun renderNav() { nav.removeAllViews(); val icons = listOf("◈", "✓", "▦", "◎", "↗", "✦"); pages.forEachIndexed { i, page ->
@@ -94,12 +94,12 @@ class MainActivity : Activity() {
         val day = dayNumber(); val done = checksFor(); val pct = score(done)
         label("RISEON  ✦  RISE EVERY DAY", 11, gold, true); space(7)
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(21),dp(22),dp(21),dp(21))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(35,28,78),Color.rgb(82,42,125),Color.rgb(150,57,113))).apply { cornerRadius=dp(26).toFloat() }
+            orientation = LinearLayout.VERTICAL; setPadding(dp(21),dp(25),dp(21),dp(23))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(18,18,20),Color.rgb(45,37,20),Color.rgb(28,28,30))).apply { cornerRadius=dp(26).toFloat() }
         }
-        hero.addView(TextView(this).apply { text=greeting; textSize=11f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(235,218,255)); letterSpacing=.12f },full())
-        hero.addView(TextView(this).apply { text="Make today\ncount."; textSize=32f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); setPadding(0,dp(8),0,dp(7)) },full())
-        hero.addView(TextView(this).apply { text="Your next chapter starts with one good choice."; textSize=14f; setTextColor(Color.rgb(238,229,248)) },full()); space(18)
+        hero.addView(TextView(this).apply { text=greeting; textSize=11f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(255,220,126)); letterSpacing=.12f },full())
+        hero.addView(TextView(this).apply { text="RISE.\nTODAY."; textSize=34f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); setPadding(0,dp(8),0,dp(7)) },full())
+        hero.addView(TextView(this).apply { text="Build the life you want—one promise at a time."; textSize=14f; setTextColor(Color.rgb(222,218,208)) },full()); space(18)
         val stats=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
         stats.addView(TextView(this).apply { text="DAY $day"; textSize=22f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE) },LinearLayout.LayoutParams(0,-2,1f))
         stats.addView(TextView(this).apply { text="$pct% COMPLETE"; textSize=12f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(255,220,126)) })
@@ -153,7 +153,7 @@ class MainActivity : Activity() {
             label(if(pct==100) "✨ All done. You kept every promise today." else "One action at a time. You're building trust with yourself.",13,muted,false)
         }; space(14)
         label("YOUR PROMISES",11,gold,true); label("Tap a tile to check it off",13,muted,false); space(8)
-        val colors=listOf(Color.rgb(48,38,78),Color.rgb(30,61,65),Color.rgb(69,48,34),Color.rgb(53,43,71),Color.rgb(34,58,42),Color.rgb(69,42,57),Color.rgb(48,54,70))
+        val colors=listOf(Color.rgb(38,34,25),Color.rgb(29,39,38),Color.rgb(42,36,27),Color.rgb(37,34,29),Color.rgb(30,39,31),Color.rgb(40,31,34),Color.rgb(34,36,39))
         // Compact two-column habit dashboard: more visual hierarchy, less scrolling.
         val habitGrid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
         habits.forEachIndexed { i, habit ->
@@ -339,7 +339,7 @@ class MainActivity : Activity() {
         }
     }
     private fun rowOfMetricCards(title1: String, value1: String, title2: String, value2: String) { val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; listOf(title1 to value1, title2 to value2).forEach { pair -> val tile = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(13), dp(15), dp(13), dp(15)); background = rounded(panel2, 16); addView(TextView(this@MainActivity).apply { text = pair.first; textSize = 10f; setTextColor(muted); typeface = Typeface.DEFAULT_BOLD }, full()); addView(TextView(this@MainActivity).apply { text = pair.second; textSize = 23f; setTextColor(gold); typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(6), 0, 0) }, full()) }; row.addView(tile, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) } ) }; content.addView(row, full()) }
-    private fun card(block: LinearLayout.() -> Unit) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(15), dp(16), dp(15)); background = rounded(panel, 20); elevation = dp(1).toFloat() }; c.block(); content.addView(c, full()) }
+    private fun card(block: LinearLayout.() -> Unit) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18)); background = rounded(panel, 22); elevation = dp(2).toFloat() }; c.block(); content.addView(c, full()) }
     private fun label(s: String, size: Int, color: Int, bold: Boolean) { val v = TextView(this).apply { text = s; textSize = size.toFloat(); setTextColor(color); setPadding(0, dp(1), 0, dp(1)); if (bold) typeface = Typeface.DEFAULT_BOLD }; content.addView(v, full()) }
     private fun progress(value: Int, max: Int) { val p = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate = false; minHeight = 0; minimumHeight = 0; progressTintList = android.content.res.ColorStateList.valueOf(gold); progressBackgroundTintList = android.content.res.ColorStateList.valueOf(panel2); this.max = max.coerceAtLeast(1); progress = value.coerceIn(0, this.max) }; content.addView(p, LinearLayout.LayoutParams(-1, dp(8))); space(7) }
     private fun button(textValue: String, action: () -> Unit) { val b = Button(this).apply { text = textValue; textSize = 12f; letterSpacing = .04f; typeface = Typeface.DEFAULT_BOLD; setTextColor(bg); background = rounded(gold, 16); elevation = dp(3).toFloat(); minHeight = dp(50); contentDescription = textValue; setOnClickListener { animateTap(this); postDelayed({ action() },90) } }; content.addView(b, full()) }
