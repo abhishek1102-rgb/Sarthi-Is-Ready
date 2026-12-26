@@ -61,7 +61,32 @@ class MainActivity : Activity() {
         item.addView(TextView(this).apply { text = icons[i]; textSize = 20f; gravity = Gravity.CENTER; setTextColor(if (active) gold else muted) })
         item.addView(TextView(this).apply { text = page; textSize = 10f; gravity = Gravity.CENTER; setTextColor(if (active) gold else muted); if (active) typeface = Typeface.DEFAULT_BOLD })
         nav.addView(item, LinearLayout.LayoutParams(0, -1, 1f)) } }
-    private fun renderPage() { content.removeAllViews(); when (selectedPage) { "Today" -> homePage(); "Routine" -> routinePage(); "Journey" -> journeyPage(); "Goals" -> goalsPage(); "Insights" -> insightsPage(); "Coach" -> coachPage() } }
+    private fun renderPage() {
+        content.removeAllViews()
+        when (selectedPage) { "Today" -> homePage(); "Routine" -> routinePage(); "Journey" -> journeyPage(); "Goals" -> goalsPage(); "Insights" -> insightsPage(); "Coach" -> coachPage() }
+        animatePageEntrance()
+    }
+    // Subtle staggered entrance: makes each screen feel lively without blocking touch or adding heavy libraries.
+    private fun animatePageEntrance() {
+        content.post {
+            val children = content.childrenViews()
+            children.forEachIndexed { index, view ->
+                view.alpha = 0f
+                view.translationY = dp(16).toFloat()
+                view.animate().alpha(1f).translationY(0f)
+                    .setStartDelay((index.coerceAtMost(8) * 38L))
+                    .setDuration(300L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .start()
+            }
+        }
+    }
+    private fun LinearLayout.childrenViews(): List<View> = (0 until childCount).map { getChildAt(it) }
+    private fun animateTap(view: View) {
+        view.animate().scaleX(.97f).scaleY(.97f).setDuration(80).withEndAction {
+            view.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+        }.start()
+    }
 
     private fun homePage() {
         val hour = java.time.LocalTime.now().hour
