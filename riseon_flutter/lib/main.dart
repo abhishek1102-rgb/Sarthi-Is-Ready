@@ -420,20 +420,27 @@ class _RiseHomeState extends State<RiseHome> {
         : (weekRates.fold<double>(0, (a, b) => a + b) / daysWithLogs * 100).round();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader('Insights', 'See your progress, stay motivated.'),
+      Container(
+        margin: const EdgeInsets.only(bottom: 14), padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF30476D), Color(0xFF6079A0), Color(0xFF4E8B83)]), borderRadius: BorderRadius.circular(25), boxShadow: [BoxShadow(color: const Color(0xFF30476D).withOpacity(.16), blurRadius: 18, offset: const Offset(0, 7))]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [Icon(Icons.insights_rounded, color: Color(0xFFFFD89B), size: 22), SizedBox(width: 9), Text('YOUR WEEK AT A GLANCE', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
+          const SizedBox(height: 12), Text('$percent%', style: const TextStyle(fontSize: 38, height: 1, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
+          const SizedBox(height: 5), const Text('Weekly habit completion', style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 7), Text(daysWithLogs == 0 ? 'Your first check-in starts your progress story.' : 'Based on $daysWithLogs saved day${daysWithLogs == 1 ? '' : 's'} · unlogged days excluded.', style: const TextStyle(fontSize: 11, color: Colors.white70)),
+        ]),
+      ),
       appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Row(children: [Icon(Icons.bar_chart, color: Color(0xFFFFA044)), SizedBox(width: 8), Text('Weekly Habit Completion', style: TextStyle(fontWeight: FontWeight.w900, color: ink))]),
-        const SizedBox(height: 5),
-        Text(daysWithLogs == 0 ? 'Complete a habit to start your weekly trend.' : 'Average across $daysWithLogs logged day${daysWithLogs == 1 ? '' : 's'} · unlogged days are excluded.', style: TextStyle(fontSize: 11, color: ink.withOpacity(.6))),
+        const Row(children: [Icon(Icons.bar_chart_rounded, color: Color(0xFFFFA044)), SizedBox(width: 8), Text('Weekly Habit Completion', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: ink))]),
+        const SizedBox(height: 5), Text('Your daily rhythm over the last seven days', style: TextStyle(fontSize: 11, color: ink.withOpacity(.6))),
         const SizedBox(height: 18),
-        SizedBox(height: 150, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(7, (i) {
-          final ratio = weekRates[i];
-          final day = DateTime.now().subtract(Duration(days: 6 - i));
+        SizedBox(height: 158, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(7, (i) {
+          final ratio = weekRates[i]; final day = DateTime.now().subtract(Duration(days: 6 - i));
           return Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-            Text(loggedDays[i] ? '${(ratio * 100).round()}%' : '—', style: const TextStyle(fontSize: 10, color: ink)),
-            const SizedBox(height: 5),
-            Container(height: loggedDays[i] ? (110 * ratio).clamp(3.0, 110.0) : 3, margin: const EdgeInsets.symmetric(horizontal: 4), decoration: BoxDecoration(color: loggedDays[i] ? teal : const Color(0xFFE5E1E6), borderRadius: BorderRadius.circular(9))),
-            const SizedBox(height: 7),
-            Text(['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1], style: const TextStyle(fontSize: 11)),
+            Text(loggedDays[i] ? '${(ratio * 100).round()}%' : '—', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: loggedDays[i] ? teal : ink.withOpacity(.35))),
+            const SizedBox(height: 6),
+            Container(height: loggedDays[i] ? (112 * ratio).clamp(5.0, 112.0) : 4, margin: const EdgeInsets.symmetric(horizontal: 5), decoration: BoxDecoration(gradient: loggedDays[i] ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF40B99A), Color(0xFF138B70)]) : null, color: loggedDays[i] ? null : const Color(0xFFE5E1E6), borderRadius: BorderRadius.circular(10))),
+            const SizedBox(height: 8), Text(['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1], style: TextStyle(fontSize: 11, fontWeight: day.day == DateTime.now().day ? FontWeight.w900 : FontWeight.w500, color: ink)),
           ]));
         }))),
       ])),
@@ -525,7 +532,7 @@ class _RiseHomeState extends State<RiseHome> {
     if (tab == 3) return insightsPage();
     final active = goalChecks.where((v) => v).length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      appHeader('Your direction', 'Choose what matters. Make it personal.'),
+      appHeader('Life Areas', 'Build a bigger, healthier, happier life.'),
       appCard(Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('LIFE AREAS IN FOCUS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1, color: ink)),
