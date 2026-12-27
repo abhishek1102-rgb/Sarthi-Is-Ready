@@ -29,6 +29,48 @@ class RiseOnApp extends StatelessWidget {
       );
 }
 
+class RiseMascot extends StatefulWidget {
+  final int progress;
+  const RiseMascot({super.key, required this.progress});
+  @override
+  State<RiseMascot> createState() => _RiseMascotState();
+}
+
+class _RiseMascotState extends State<RiseMascot> with SingleTickerProviderStateMixin {
+  late final AnimationController motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))..repeat(reverse: true);
+  @override
+  void dispose() { motion.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: motion, builder: (context, child) {
+    final lift = 5 * motion.value;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF28375D), Color(0xFF6574CD), Color(0xFFE98B78)]), borderRadius: BorderRadius.circular(26)),
+      child: Row(children: [
+        Transform.translate(offset: Offset(0, -lift), child: Container(
+          width: 82, height: 82,
+          decoration: BoxDecoration(color: const Color(0xFFFFD66B), shape: BoxShape.circle, boxShadow: [BoxShadow(color: const Color(0xFFFFD66B).withOpacity(.3), blurRadius: 20, spreadRadius: 2)]),
+          child: Stack(alignment: Alignment.center, children: [
+            Positioned(top: 27, left: 23, child: Container(width: 7, height: 9, decoration: const BoxDecoration(color: ink, borderRadius: BorderRadius.all(Radius.circular(5))))),
+            Positioned(top: 27, right: 23, child: Container(width: 7, height: 9, decoration: const BoxDecoration(color: ink, borderRadius: BorderRadius.all(Radius.circular(5))))),
+            Positioned(top: 43, child: Container(width: 22, height: 11, decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: ink, width: 3)), borderRadius: BorderRadius.all(Radius.circular(8))))),
+            Positioned(left: 12, top: 40, child: Container(width: 13, height: 7, decoration: BoxDecoration(color: coral.withOpacity(.45), borderRadius: BorderRadius.circular(8)))),
+            Positioned(right: 12, top: 40, child: Container(width: 13, height: 7, decoration: BoxDecoration(color: coral.withOpacity(.45), borderRadius: BorderRadius.circular(8)))),
+          ]),
+        )),
+        const SizedBox(width: 15),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('MEET YOUR RISE BUDDY', style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+          const SizedBox(height: 5),
+          Text(widget.progress == 0 ? 'Ready when you are!' : widget.progress >= 100 ? 'You are glowing! ✨' : 'Look at you, rising! 🌟', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 5),
+          Text(widget.progress == 0 ? 'Let’s make today count.' : 'You have completed ${widget.progress}% of today.', style: const TextStyle(color: Colors.white, fontSize: 12)),
+        ])),
+      ]),
+    );
+  });
+}
+
 class RiseHome extends StatefulWidget {
   const RiseHome({super.key});
   @override
@@ -172,6 +214,7 @@ class _RiseHomeState extends State<RiseHome> {
     final greeting = hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening ✨';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader(greeting, 'Small steps. A stronger you.', gradient: true),
+      RiseMascot(progress: habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round()),
       progressCard(),
       Row(children: [
         const Text('Your daily habits', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: ink)),
