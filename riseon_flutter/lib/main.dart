@@ -340,10 +340,10 @@ class _RiseHomeState extends State<RiseHome> {
           (data['weightLog'] is! List || (data['weightLog'] as List).any((v) => v is! String || v.split('|').length != 2 || DateTime.tryParse(v.split('|')[0]) == null || double.tryParse(v.split('|')[1]) == null || double.tryParse(v.split('|')[1])! < 20 || double.tryParse(v.split('|')[1])! > 400))) {
         throw const FormatException('Invalid weight history');
       }
-      final history = data['dailyHistory'];
-      if (history != null && history is! Map) throw const FormatException('Invalid daily history');
-      if (history is Map) {
-        for (final entry in history.entries) {
+      final historyToValidate = data['dailyHistory'];
+      if (historyToValidate != null && historyToValidate is! Map throw const FormatException('Invalid daily history');
+      if (historyToValidate is Map) {
+        for (final entry in historyToValidate.entries) {
           final key = entry.key.toString(), value = entry.value;
           final datePart = key.startsWith('riseon_done_') ? key.substring('riseon_done_'.length)
               : key.startsWith('riseon_habit_count_') ? key.substring('riseon_habit_count_'.length)
@@ -365,9 +365,9 @@ class _RiseHomeState extends State<RiseHome> {
           }
         }
       }
-      final details = data['goalDetails'];
-      if (details != null && (details is! List || details.length > goals.length ||
-          details.any((v) => v is! Map || ['why', 'target', 'action'].any((k) => v[k] != null && v[k] is! String)))) {
+      final detailsToValidate = data['goalDetails'];
+      if (detailsToValidate != null && (detailsToValidate is! List || detailsToValidate.length > goals.length ||
+          detailsToValidate.any((v) => v is! Map || ['why', 'target', 'action'].any((k) => v[k] != null && v[k] is! String)))) {
         throw const FormatException('Invalid goal details');
       }
       final restoredHabits = rawHabits.map((e) => (e as String).trim()).toList();
@@ -736,7 +736,6 @@ class _RiseHomeState extends State<RiseHome> {
 
 
   Future<void> configureReminder() async {
-    final enabled = prefs.getBool('riseon_reminder_enabled') ?? false;
     final currentMinutes = prefs.getInt('riseon_reminder_minutes') ?? (20 * 60);
     final initial = TimeOfDay(hour: currentMinutes ~/ 60, minute: currentMinutes % 60);
     final picked = await showTimePicker(context: context, initialTime: initial, helpText: 'Choose your daily RISEON check-in time');
@@ -850,16 +849,19 @@ class _RiseHomeState extends State<RiseHome> {
     }
     const faces = ['😄 Great', '🙂 Good', '😐 Okay', '😓 Tired', '😣 Stressed'];
     const moodColors = [teal, Color(0xFF55A6A0), Color(0xFF6574CD), Color(0xFFFFA044), coral];
+    final bars = <Widget>[];
+    for (var i = 0; i < 5; i++) {
+      bars.add(Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [
+        SizedBox(width: 88, child: Text(faces[i], style: const TextStyle(fontSize: 11, color: ink))),
+        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: logged == 0 ? 0 : counts[i] / logged, minHeight: 10, color: moodColors[i], backgroundColor: const Color(0xFFECE7EC)))),
+        SizedBox(width: 30, child: Text('${counts[i]}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: ink))),
+      ])));
+    }
     return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Row(children: [Icon(Icons.mood_rounded, color: coral), SizedBox(width: 8), Text('Mood Check-in · 30 Days', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink))]),
       const SizedBox(height: 5), const Text('Your saved mood entries, grouped by how you felt', style: TextStyle(fontSize: 11, color: Color(0xFF777D92))),
       const SizedBox(height: 12),
-      if (logged == 0) const Text('Log a mood on Today to begin seeing your monthly pattern.', style: TextStyle(fontSize: 12, color: ink))
-      else ...List.generate(5, (i) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [
-        SizedBox(width: 88, child: Text(faces[i], style: const TextStyle(fontSize: 11, color: ink))),
-        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: counts[i] / logged, minHeight: 10, color: moodColors[i], backgroundColor: const Color(0xFFECE7EC)))),
-        SizedBox(width: 30, child: Text('${counts[i]}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: ink))),
-      ]))),
+      if (logged == 0) const Text('Log a mood on Today to begin seeing your monthly pattern.', style: TextStyle(fontSize: 12, color: ink)) else ...bars,
       if (logged > 0) Text('$logged mood check-ins saved in the last 30 days · this is a personal reflection tool, not a diagnosis.', style: const TextStyle(fontSize: 10, color: Color(0xFF777D92))),
     ]));
   }
