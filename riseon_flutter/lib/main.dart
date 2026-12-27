@@ -242,16 +242,16 @@ class _RiseHomeState extends State<RiseHome> {
     final progress = habits.isEmpty ? 0.0 : count / habits.length;
     return appCard(Row(children: [
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('YOUR DAILY RISE', style: TextStyle(fontWeight: FontWeight.w900, color: ink)),
-        const SizedBox(height: 10),
-        Text('$count of ${habits.length} habits complete', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
-        const SizedBox(height: 12),
-        ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress, minHeight: 9, color: teal, backgroundColor: const Color(0xFFE9DDE0))),
+        const Text('TODAY’S PROGRESS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: ink, letterSpacing: .35)),
+        const SizedBox(height: 7),
+        Text('$count of ${habits.length} habits complete', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: ink, letterSpacing: -.35)),
+        const SizedBox(height: 13),
+        ClipRRect(borderRadius: BorderRadius.circular(12), child: LinearProgressIndicator(value: progress, minHeight: 10, color: const Color(0xFF159C7D), backgroundColor: const Color(0xFFE9DDE0))),
       ])),
       const SizedBox(width: 16),
-      SizedBox(width: 70, height: 70, child: Stack(alignment: Alignment.center, children: [
-        CircularProgressIndicator(value: progress, strokeWidth: 8, color: teal, backgroundColor: const Color(0xFFE9DDE0)),
-        Text('${(progress * 100).round()}%', style: const TextStyle(fontWeight: FontWeight.w900, color: ink)),
+      SizedBox(width: 76, height: 76, child: Stack(alignment: Alignment.center, children: [
+        CircularProgressIndicator(value: progress, strokeWidth: 9, color: const Color(0xFF159C7D), backgroundColor: const Color(0xFFE9DDE0)),
+        Text('${(progress * 100).round()}%', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: ink)),
       ])),
     ]));
   }
@@ -259,7 +259,7 @@ class _RiseHomeState extends State<RiseHome> {
   Widget habitTile(int index) {
     const icons = [Icons.self_improvement, Icons.directions_walk, Icons.restaurant, Icons.menu_book, Icons.edit_note];
     const colors = [Color(0xFF8D65CF), teal, Color(0xFFFFA044), Color(0xFF3299DB), coral];
-    return AnimatedContainer(duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic, width: double.infinity, margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: done[index] ? const Color(0xFFEAF8F1) : Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: done[index] ? teal.withOpacity(.35) : const Color(0xFFEDE7E9))), child: Row(children: [
+    return AnimatedContainer(duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic, width: double.infinity, margin: const EdgeInsets.only(bottom: 11), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: done[index] ? const Color(0xFFE5F6EF) : Colors.white, borderRadius: BorderRadius.circular(23), border: Border.all(color: done[index] ? teal.withOpacity(.3) : const Color(0xFFF0E7E7)), boxShadow: [BoxShadow(color: const Color(0xFF59444A).withOpacity(.035), blurRadius: 12, offset: const Offset(0, 4))]), child: Row(children: [
       AnimatedContainer(duration: const Duration(milliseconds: 300), width: 46, height: 46, decoration: BoxDecoration(color: colors[index % colors.length].withOpacity(done[index] ? .22 : .12), borderRadius: BorderRadius.circular(15)), child: Icon(icons[index % icons.length], color: colors[index % colors.length])),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
