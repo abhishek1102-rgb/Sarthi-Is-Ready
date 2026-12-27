@@ -49,6 +49,29 @@ class JourneyMountainPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+
+class WeightTrendPainter extends CustomPainter {
+  final List<double> values;
+  WeightTrendPainter(this.values);
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty) return;
+    final minV = values.reduce(min) - .8, maxV = values.reduce(max) + .8;
+    final range = max(1.0, maxV - minV);
+    final line = Paint()..color = teal..strokeWidth = 3..style = PaintingStyle.stroke..strokeCap = StrokeCap.round;
+    final fill = Paint()..color = teal.withOpacity(.10)..style = PaintingStyle.fill;
+    final points = List<Offset>.generate(values.length, (i) => Offset(values.length == 1 ? size.width/2 : i/(values.length-1)*size.width, size.height - ((values[i]-minV)/range*size.height)));
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final p in points.skip(1)) path.lineTo(p.dx,p.dy);
+    final area = Path.from(path)..lineTo(points.last.dx,size.height)..lineTo(points.first.dx,size.height)..close();
+    canvas.drawPath(area,fill); canvas.drawPath(path,line);
+    final dot=Paint()..color=coral;
+    for(final p in points) canvas.drawCircle(p,3.5,dot);
+  }
+  @override
+  bool shouldRepaint(covariant WeightTrendPainter oldDelegate) => oldDelegate.values != values;
+}
+
 class RiseOnApp extends StatelessWidget {
   const RiseOnApp({super.key});
   @override
@@ -614,6 +637,51 @@ class _RiseHomeState extends State<RiseHome> {
     ));
   }
 
+
+  Future<void> addWeightEntry() async {
+    final controller = TextEditingController();
+    final latest = prefs.getStringList('riseon_weight_log') ?? <String>[];
+    if (latest.isNotEmpty) controller.text = latest.last.split('|').last;
+    final value = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Log your weight'),
+      content: TextField(controller: controller, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Weight in kg', suffixText: 'kg')),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Save weight'))],
+    ));
+    final kg = double.tryParse(value ?? '');
+    if (kg == null || kg < 20 || kg > 400) { controller.dispose(); return; }
+    final logs = prefs.getStringList('riseon_weight_log') ?? <String>[];
+    logs.removeWhere((entry) => entry.startsWith('${dateKey()}|'));
+    logs.add('${dateKey()}|${kg.toStringAsFixed(1)}');
+    logs.sort((a,b) => a.split('|').first.compareTo(b.split('|').first));
+    await prefs.setStringList('riseon_weight_log', logs);
+    if (mounted) setState(() {});
+    controller.dispose();
+  }
+
+  Widget weightTrackerCard() {
+    final logs = prefs.getStringList('riseon_weight_log') ?? <String>[];
+    final entries = logs.map((e) {
+      final parts = e.split('|');
+      return parts.length == 2 ? MapEntry(parts[0], double.tryParse(parts[1]) ?? 0) : const MapEntry('', 0.0);
+    }).where((e) => e.key.isNotEmpty && e.value > 0).toList();
+    final first = entries.isEmpty ? null : entries.first.value;
+    final last = entries.isEmpty ? null : entries.last.value;
+    final change = first == null || last == null ? null : last - first;
+    return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [const Icon(Icons.monitor_weight_outlined, color: coral), const SizedBox(width: 8), const Expanded(child: Text('Weight trend', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink))), TextButton.icon(onPressed: addWeightEntry, icon: const Icon(Icons.add, size: 17), label: const Text('Log'))]),
+      const Text('Track your body-weight trend over time. Measurements stay on this device.', style: TextStyle(fontSize: 11, color: Color(0xFF777D92))),
+      const SizedBox(height: 12),
+      if (entries.isEmpty) const Text('Add your first measurement to start a personal trend chart.', style: TextStyle(fontSize: 13, color: ink))
+      else Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Text('${last!.toStringAsFixed(1)} kg', style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: ink)), const SizedBox(width: 10), if (change != null) Text('${change > 0 ? '+' : ''}${change.toStringAsFixed(1)} kg since first log', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: change <= 0 ? teal : coral))]),
+        const SizedBox(height: 12),
+        SizedBox(height: 115, child: CustomPaint(size: const Size(double.infinity, 115), painter: WeightTrendPainter(entries.map((e) => e.value).toList()))),
+        const SizedBox(height: 5),
+        Text('${entries.first.key}  →  ${entries.last.key} · ${entries.length} logged measurement${entries.length == 1 ? '' : 's'}', style: const TextStyle(fontSize: 10, color: Color(0xFF777D92))),
+      ]),
+    ]));
+  }
+
   Widget insightsPage() {
     final week = List<int>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
@@ -670,6 +738,7 @@ class _RiseHomeState extends State<RiseHome> {
         : (weekRates.fold<double>(0, (a, b) => a + b) / daysWithLogs * 100).round();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader('Insights', 'See your progress, stay motivated.'),
+      weightTrackerCard(),
       Container(
         margin: const EdgeInsets.only(bottom: 14), padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF30476D), Color(0xFF6079A0), Color(0xFF4E8B83)]), borderRadius: BorderRadius.circular(25), boxShadow: [BoxShadow(color: const Color(0xFF30476D).withOpacity(.16), blurRadius: 18, offset: const Offset(0, 7))]),
