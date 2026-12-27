@@ -257,18 +257,32 @@ class _RiseHomeState extends State<RiseHome> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader('Your Journey', 'A bigger, healthier, happier you.'),
       Container(height: 142, margin: const EdgeInsets.only(bottom: 16), padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF28375D), Color(0xFF6574CD), Color(0xFFE98B78)]), borderRadius: BorderRadius.circular(25)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [const Text('YOUR NEXT CHAPTER', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)), const SizedBox(height: 8), const Text('Small steps become a life transformed.', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)), const SizedBox(height: 10), Row(children: [Icon(Icons.flag_rounded, color: Colors.white70), const SizedBox(width: 8), const Text('Reset  →  Growth  →  Transformation', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600))])]),
-      ...List.generate(3, (i) => appCard(Row(children: [
-        Icon(icons[i], size: 30, color: colors[i]),
-        const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(titles[i], style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: ink)),
-          const SizedBox(height: 6),
-          Text(descriptions[i], style: TextStyle(color: ink.withOpacity(.7))),
-          const SizedBox(height: 12),
-          ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: i == 0 ? .29 : 0, color: colors[i], backgroundColor: const Color(0xFFE8E5E8), minHeight: 7)),
-        ])),
-        Icon(i == 0 ? Icons.flag : Icons.lock_outline, color: colors[i]),
-      ]))),
+      ...List.generate(3, (i) {
+        return appCard(
+          Row(
+            children: [
+              Icon(icons[i], size: 30, color: colors[i]),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(titles[i], style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: ink)),
+                    const SizedBox(height: 6),
+                    Text(descriptions[i], style: TextStyle(color: ink.withOpacity(.7))),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(value: i == 0 ? .29 : 0, color: colors[i], backgroundColor: const Color(0xFFE8E5E8), minHeight: 7),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(i == 0 ? Icons.flag : Icons.lock_outline, color: colors[i]),
+            ],
+          ),
+        );
+      }),
     ]);
   }
 
