@@ -341,7 +341,7 @@ class _RiseHomeState extends State<RiseHome> {
         throw const FormatException('Invalid weight history');
       }
       final historyToValidate = data['dailyHistory'];
-      if (historyToValidate != null && historyToValidate is! Map throw const FormatException('Invalid daily history');
+      if (historyToValidate != null && historyToValidate is! Map) throw const FormatException('Invalid daily history');
       if (historyToValidate is Map) {
         for (final entry in historyToValidate.entries) {
           final key = entry.key.toString(), value = entry.value;
@@ -748,7 +748,7 @@ class _RiseHomeState extends State<RiseHome> {
     await prefs.setInt('riseon_reminder_minutes', minutes);
     await prefs.setBool('riseon_reminder_enabled', true);
     const details = NotificationDetails(android: AndroidNotificationDetails('riseon_daily', 'RISEON Daily Check-in', channelDescription: 'A gentle daily reminder to complete your habits and reflection', importance: Importance.defaultImportance, priority: Priority.defaultPriority));
-    await riseNotifications.zonedSchedule(101, 'Your RISEON moment 🌅', 'Take a minute to check in, celebrate progress and choose your next small step.', tz.TZDateTime.from(scheduled, tz.local), details, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, matchDateTimeComponents: DateTimeComponents.time);
+    await riseNotifications.zonedSchedule(101, 'Your RISEON moment 🌅', 'Take a minute to check in, celebrate progress and choose your next small step.', tz.TZDateTime.from(scheduled, tz.local), details, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime, matchDateTimeComponents: DateTimeComponents.time);
     if (mounted) setState(() {});
   }
 
@@ -764,7 +764,7 @@ class _RiseHomeState extends State<RiseHome> {
       var scheduled = DateTime(now.year, now.month, now.day, minutes ~/ 60, minutes % 60);
       if (!scheduled.isAfter(now)) scheduled = scheduled.add(const Duration(days: 1));
       const details = NotificationDetails(android: AndroidNotificationDetails('riseon_daily', 'RISEON Daily Check-in', channelDescription: 'A gentle daily reminder to complete your habits and reflection', importance: Importance.defaultImportance, priority: Priority.defaultPriority));
-      await riseNotifications.zonedSchedule(101, 'Your RISEON moment 🌅', 'Take a minute to check in, celebrate progress and choose your next small step.', tz.TZDateTime.from(scheduled, tz.local), details, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, matchDateTimeComponents: DateTimeComponents.time);
+      await riseNotifications.zonedSchedule(101, 'Your RISEON moment 🌅', 'Take a minute to check in, celebrate progress and choose your next small step.', tz.TZDateTime.from(scheduled, tz.local), details, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime, matchDateTimeComponents: DateTimeComponents.time);
       await prefs.setBool('riseon_reminder_enabled', true);
     }
     if (mounted) setState(() {});
