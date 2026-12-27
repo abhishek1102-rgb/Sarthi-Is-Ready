@@ -273,6 +273,8 @@ class _RiseHomeState extends State<RiseHome> {
   }
 
   int get journeyDay => DateTime.now().difference(DateTime(journeyStart.year, journeyStart.month, journeyStart.day)).inDays + 1;
+  String journeyDateLabel(DateTime date) => '${_monthShort(date.month)} ${date.day}, ${date.year}';
+  String _monthShort(int month) => const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][month - 1];
   String get journeyPhase => journeyDay <= 90 ? 'RESET' : journeyDay <= 365 ? 'GROWTH & MASTERY' : 'LIFE TRANSFORMATION';
   int get phaseDay => journeyDay <= 90 ? journeyDay : journeyDay <= 365 ? journeyDay - 90 : journeyDay - 365;
   int get phaseLength => journeyDay <= 90 ? 90 : journeyDay <= 365 ? 275 : 730;
@@ -362,6 +364,8 @@ class _RiseHomeState extends State<RiseHome> {
           Text(descriptions[i], style: TextStyle(fontSize: 12, height: 1.25, color: ink.withOpacity(.72))),
           const SizedBox(height: 11),
           ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progressValues[i].toDouble(), color: colors[i], backgroundColor: const Color(0xFFE8E5E8), minHeight: 8)),
+          const SizedBox(height: 8),
+          Row(children: [const Icon(Icons.calendar_month_rounded, size: 14, color: Color(0xFF7C8294)), const SizedBox(width: 5), Expanded(child: Text(' ${['Day 1–90', 'Day 91–365', 'Day 366–1,095'][i]}  ·  ${journeyDateLabel(journeyStart.add(Duration(days: [0, 90, 365][i])))} – ${journeyDateLabel(journeyStart.add(Duration(days: [89, 364, 1094][i])))}', style: TextStyle(fontSize: 10, color: ink.withOpacity(.62), fontWeight: FontWeight.w600)))])
         ])),
         const SizedBox(width: 9),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
