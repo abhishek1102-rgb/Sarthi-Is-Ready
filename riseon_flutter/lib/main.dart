@@ -99,7 +99,6 @@ class _RiseMascotState extends State<RiseMascot> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(animation: Listenable.merge([floatMotion, celebrate]), builder: (context, child) {
     final bob = sin(floatMotion.value * pi) * 5;
-    final pop = 1 + sin(celebrate.value * pi) * .13;
     return Container(
       height: 198, margin: const EdgeInsets.only(bottom: 14), clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE8D5), Color(0xFFFFC49B), Color(0xFFF2A07D)]), border: Border.all(color: const Color(0xFFF5D8C8)), boxShadow: [BoxShadow(color: const Color(0xFFB67A63).withOpacity(.13), blurRadius: 19, offset: const Offset(0, 7))]),
