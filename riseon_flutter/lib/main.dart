@@ -83,6 +83,7 @@ class _RiseHomeState extends State<RiseHome> {
   int mood = 2;
   bool loaded = false;
   late SharedPreferences prefs;
+  DateTime journeyStart = DateTime.now();
   final journal = TextEditingController();
   final goals = ['Health & fitness', 'Career & growth', 'Finance & business', 'Family & happiness', 'Spirituality & peace'];
   List<bool> goalChecks = List<bool>.filled(5, false);
@@ -104,6 +105,9 @@ class _RiseHomeState extends State<RiseHome> {
   Future<void> loadData() async {
     prefs = await SharedPreferences.getInstance();
     habits = prefs.getStringList('riseon_habits') ?? habits;
+    final storedStart = prefs.getString('riseon_journey_start');
+    if (storedStart != null) journeyStart = DateTime.tryParse(storedStart) ?? DateTime.now();
+    else { journeyStart = DateTime.now(); await prefs.setString('riseon_journey_start', dateKey(journeyStart)); }
     final saved = prefs.getStringList('riseon_done_${dateKey()}');
     final savedGoals = prefs.getStringList('riseon_goal_checks');
     if (!mounted) return;
@@ -210,11 +214,17 @@ class _RiseHomeState extends State<RiseHome> {
     ]));
   }
 
+  int get journeyDay => DateTime.now().difference(DateTime(journeyStart.year, journeyStart.month, journeyStart.day)).inDays + 1;
+  String get journeyPhase => journeyDay <= 90 ? 'RESET' : journeyDay <= 365 ? 'GROWTH & MASTERY' : 'LIFE TRANSFORMATION';
+  int get phaseDay => journeyDay <= 90 ? journeyDay : journeyDay <= 365 ? journeyDay - 90 : journeyDay - 365;
+  int get phaseLength => journeyDay <= 90 ? 90 : journeyDay <= 365 ? 275 : 730;
+
   Widget todayPage() {
     final hour = DateTime.now().hour;
     final greeting = hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening ✨';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader(greeting, 'Small steps. A stronger you.', gradient: true),
+      appCard(Row(children: [const Icon(Icons.route_rounded, color: Color(0xFF6574CD)), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$journeyPhase  ·  DAY $journeyDay', style: const TextStyle(fontWeight: FontWeight.w900, color: ink, letterSpacing: .6)), const SizedBox(height: 3), Text('Your journey is yours. Every restart is progress.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65)))])), TextButton(onPressed: () => setState(() => tab = 2), child: const Text('Roadmap'))])),
       RiseMascot(progress: habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round()),
       progressCard(),
       Row(children: [
@@ -251,6 +261,8 @@ class _RiseHomeState extends State<RiseHome> {
 
   Widget journeyPage() {
     final titles = ['Reset · Days 1–90', 'Growth & Mastery · Days 91–365', 'Life Transformation · Days 366–1,095'];
+    final current = journeyDay <= 90 ? 0 : journeyDay <= 365 ? 1 : 2;
+    final progressValues = [journeyDay.clamp(0, 90) / 90, ((journeyDay - 90).clamp(0, 275)) / 275, ((journeyDay - 365).clamp(0, 730)) / 730];
     final descriptions = ['Build consistency, energy and core habits.', 'Improve fitness, productivity, skills and financial discipline.', 'Create a stronger, successful and balanced life.'];
     const icons = [Icons.flag, Icons.spa, Icons.emoji_events];
     const colors = [teal, Color(0xFFFFA044), coral];
@@ -271,12 +283,12 @@ class _RiseHomeState extends State<RiseHome> {
                   const SizedBox(height: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(value: i == 0 ? .29 : 0, color: colors[i], backgroundColor: const Color(0xFFE8E5E8), minHeight: 7),
+                    child: LinearProgressIndicator(value: progressValues[i].toDouble(), color: colors[i], backgroundColor: const Color(0xFFE8E5E8), minHeight: 7),
                   ),
                 ],
               ),
             ),
-            Icon(i == 0 ? Icons.flag : Icons.lock_outline, color: colors[i]),
+            Icon(i == current ? Icons.flag_rounded : i < current ? Icons.check_circle_rounded : Icons.lock_outline, color: colors[i]),
           ],
         ),
       ));
@@ -315,6 +327,7 @@ class _RiseHomeState extends State<RiseHome> {
             ],
           ),
         ),
+        appCard(Row(children: [const Icon(Icons.celebration_outlined, color: coral), const SizedBox(width: 10), Expanded(child: Text('You are on Day $journeyDay. The goal is growth, not perfection. Missed days never erase your progress.', style: const TextStyle(color: ink, fontWeight: FontWeight.w600)))]), color: const Color(0xFFFFF0EE)),
         ...cards,
       ],
     );
