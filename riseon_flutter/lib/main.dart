@@ -65,7 +65,7 @@ class _RiseMascotState extends State<RiseMascot> with SingleTickerProviderStateM
           const SizedBox(height: 5),
           AnimatedSwitcher(duration: const Duration(milliseconds: 350), child: Text(cheer == 1 ? 'You’ve got this! 💪' : cheer == 2 ? 'One step at a time 🌈' : widget.progress == 0 ? 'Ready when you are!' : widget.progress >= 100 ? 'You are glowing! ✨' : 'Look at you, rising! 🌟', key: ValueKey(cheer), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900))),
           const SizedBox(height: 5),
-          AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(cheer == 0 ? (widget.progress == 0 ? 'Let’s make today count. Tap me!' : 'You have completed ${widget.progress}% of today.') : 'Your Rise Buddy is cheering for you!', key: ValueKey('line$cheer'), style: const TextStyle(color: Colors.white, fontSize: 12)),
+          AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(cheer == 0 ? (widget.progress == 0 ? 'Let’s make today count. Tap me!' : 'You have completed ${widget.progress}% of today.') : 'Your Rise Buddy is cheering for you!', key: ValueKey('line$cheer'), style: const TextStyle(color: Colors.white, fontSize: 12))),
         ])),
       ]),
     ));
@@ -382,7 +382,7 @@ class _RiseHomeState extends State<RiseHome> {
           const SizedBox(height: 4), Text(active == 0 ? 'Start with one area you want to grow.' : 'Your growth begins with a clear intention.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65))),
         ])),
         SizedBox(width: 54, height: 54, child: Stack(alignment: Alignment.center, children: [CircularProgressIndicator(value: active / 5, strokeWidth: 6, color: teal, backgroundColor: const Color(0xFFE9DDE0)), Text('$active/5', style: const TextStyle(fontWeight: FontWeight.w900, color: ink))])),
-      ], color: const Color(0xFFFFF0EE))),
+      ]), color: const Color(0xFFFFF0EE)),
       const Padding(padding: EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text('Choose your life areas', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: ink))),
       ...List.generate(goals.length, goalTile),
       appCard(const Row(children: [Icon(Icons.lightbulb_outline, color: Color(0xFFFFA044)), SizedBox(width: 10), Expanded(child: Text('You don’t need to change everything at once. Choose one area, define your reason, and take one small step.', style: TextStyle(color: ink, fontWeight: FontWeight.w600)))]), color: const Color(0xFFFFF7E8)),
