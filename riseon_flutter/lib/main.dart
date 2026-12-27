@@ -562,17 +562,17 @@ class _RiseHomeState extends State<RiseHome> {
         duration: const Duration(milliseconds: 250),
         child: SingleChildScrollView(key: ValueKey(tab), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), child: tab == 0 ? todayPage() : otherPage()),
       )),
-      bottomNavigationBar: NavigationBar(
-        height: 72,
-        selectedIndex: tab,
-        onDestinationSelected: (value) => setState(() => tab = value),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home, color: coral), label: 'Today'),
-          NavigationDestination(icon: Icon(Icons.check_box_outlined), selectedIcon: Icon(Icons.check_box, color: coral), label: 'Habits'),
-          NavigationDestination(icon: Icon(Icons.landscape_outlined), selectedIcon: Icon(Icons.landscape, color: coral), label: 'Journey'),
-          NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart, color: coral), label: 'Insights'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person, color: coral), label: 'You'),
-        ],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(color: Colors.white, border: const Border(top: BorderSide(color: Color(0xFFF0E7E7), width: .8)), boxShadow: [BoxShadow(color: const Color(0xFF59444A).withOpacity(.05), blurRadius: 14, offset: const Offset(0, -4))]),
+        child: SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(7, 8, 7, 5), child: Row(children: List.generate(5, (i) {
+          const icons = [Icons.home_rounded, Icons.check_box_rounded, Icons.landscape_rounded, Icons.bar_chart_rounded, Icons.person_rounded];
+          const labels = ['Today', 'Habits', 'Journey', 'Insights', 'You'];
+          final selected = tab == i;
+          return Expanded(child: InkWell(borderRadius: BorderRadius.circular(18), onTap: () => setState(() => tab = i), child: AnimatedContainer(duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic, margin: const EdgeInsets.symmetric(horizontal: 2), padding: const EdgeInsets.symmetric(vertical: 7), decoration: BoxDecoration(color: selected ? const Color(0xFFFFE8E3) : Colors.transparent, borderRadius: BorderRadius.circular(17)), child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icons[i], size: 22, color: selected ? coral : const Color(0xFF686575)),
+            const SizedBox(height: 3), Text(labels[i], style: TextStyle(fontSize: 10, fontWeight: selected ? FontWeight.w900 : FontWeight.w500, color: selected ? coral : const Color(0xFF686575))),
+          ]))));
+        })))),
       ),
     );
   }
