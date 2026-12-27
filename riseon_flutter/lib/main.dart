@@ -590,6 +590,30 @@ class _RiseHomeState extends State<RiseHome> {
     ]),
   );
 
+  Future<void> showHistoryDay(DateTime day) async {
+    final key = dateKey(day);
+    final values = prefs.getStringList('riseon_done_$key');
+    if (values == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No check-in was saved for this day.')));
+      return;
+    }
+    final count = prefs.getInt('riseon_habit_count_$key') ?? values.length;
+    final completed = values.where((v) => v == '1').length;
+    final savedMood = prefs.getInt('riseon_mood_$key');
+    final savedNote = prefs.getString('riseon_note_$key') ?? '';
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: Text('Your day · ${journeyDateLabel(day)}'),
+      content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text('$completed of $count habits completed', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+        const SizedBox(height: 12),
+        ...List.generate(min(count, values.length), (i) => ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(values[i] == '1' ? Icons.check_circle : Icons.radio_button_unchecked, color: values[i] == '1' ? teal : ink.withOpacity(.3)), title: Text(i < habits.length ? habits[i] : 'Habit ${i + 1}'))),
+        if (savedMood != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Mood: ${['Great 😄','Good 🙂','Okay 😐','Tired 😓','Stressed 😣'][savedMood.clamp(0,4)]}', style: const TextStyle(fontWeight: FontWeight.w700))),
+        if (savedNote.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Reflection\n$savedNote')),
+      ])),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+    ));
+  }
+
   Widget insightsPage() {
     final week = List<int>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
@@ -620,6 +644,19 @@ class _RiseHomeState extends State<RiseHome> {
     final quarterPercent = completionForRange(90);
     final lifetimeDays = prefs.getKeys().where((k) => k.startsWith('riseon_done_')).length;
     final lifetimePercent = completionForRange(max(1, DateTime.now().difference(journeyStart).inDays + 1));
+    var currentStreak = 0;
+    for (var i = 0; i < 1095; i++) {
+      final day = DateTime.now().subtract(Duration(days: i));
+      final values = prefs.getStringList('riseon_done_${dateKey(day)}');
+      if (values == null) {
+        if (i == 0) continue;
+        break;
+      }
+      final denominator = prefs.getInt('riseon_habit_count_${dateKey(day)}') ?? values.length;
+      if (denominator > 0 && values.where((v) => v == '1').length >= denominator) currentStreak++;
+      else break;
+    }
+    final heatDays = List<DateTime>.generate(30, (i) => DateTime.now().subtract(Duration(days: 29 - i)));
     final weekRates = List<double>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
       final values = prefs.getStringList('riseon_done_${dateKey(day)}');
@@ -670,7 +707,24 @@ class _RiseHomeState extends State<RiseHome> {
         const SizedBox(height: 8),
         Text('$lifetimeDays saved check-in days found in your local history.', style: TextStyle(fontSize: 11, color: ink.withOpacity(.55))),
       ])),
+      appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Row(children: [Icon(Icons.grid_view_rounded, color: Color(0xFF6574CD)), SizedBox(width: 8), Text('30-Day Consistency Map', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink))]),
+        const SizedBox(height: 5),
+        Text('Tap a day to revisit your check-in, habits, mood and reflection.', style: TextStyle(fontSize: 11, color: ink.withOpacity(.6))),
+        const SizedBox(height: 13),
+        GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 7, mainAxisSpacing: 7, crossAxisSpacing: 7, children: heatDays.map((day) {
+          final values = prefs.getStringList('riseon_done_${dateKey(day)}');
+          final denominator = prefs.getInt('riseon_habit_count_${dateKey(day)}') ?? (values?.length ?? 0);
+          final ratio = values == null || denominator == 0 ? 0.0 : (values.where((v) => v == '1').length / denominator).clamp(0.0, 1.0);
+          final shade = values == null ? const Color(0xFFECE8EC) : ratio >= .99 ? teal : ratio >= .6 ? const Color(0xFF8BCDB5) : ratio > 0 ? const Color(0xFFFFC27D) : const Color(0xFFE9A3A3);
+          return InkWell(onTap: () => showHistoryDay(day), borderRadius: BorderRadius.circular(9), child: Container(decoration: BoxDecoration(color: shade, borderRadius: BorderRadius.circular(9), border: Border.all(color: day.day == DateTime.now().day ? coral : Colors.transparent, width: 1.5)), child: Center(child: Text('${day.day}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: values == null ? ink.withOpacity(.45) : ink)))));
+        }).toList()),
+        const SizedBox(height: 9),
+        Row(children: [Container(width: 9,height: 9,decoration:BoxDecoration(color:const Color(0xFFECE8EC),borderRadius:BorderRadius.circular(3))),const SizedBox(width:4),const Text('No log',style:TextStyle(fontSize:9)),const SizedBox(width:10),Container(width:9,height:9,decoration:BoxDecoration(color:const Color(0xFFFFC27D),borderRadius:BorderRadius.circular(3))),const SizedBox(width:4),const Text('Partial',style:TextStyle(fontSize:9)),const SizedBox(width:10),Container(width:9,height:9,decoration:BoxDecoration(color:teal,borderRadius:BorderRadius.circular(3))),const SizedBox(width:4),const Text('All done',style:TextStyle(fontSize:9))]),
+      ])),
       Row(children: [
+        Expanded(child: appCard(Column(children: [const Icon(Icons.local_fire_department_rounded, color: coral), const Text('Current streak'), Text('$currentStreak days', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: coral))]))),
+        const SizedBox(width: 10),
         Expanded(child: appCard(Column(children: [const Icon(Icons.calendar_month, color: teal), const Text('Active Days'), Text('$active / 7', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: teal))]))),
         const SizedBox(width: 10),
         Expanded(child: appCard(Column(children: [const Icon(Icons.track_changes, color: coral), const Text('Weekly Completion'), Text('$percent%', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: teal))]))),
