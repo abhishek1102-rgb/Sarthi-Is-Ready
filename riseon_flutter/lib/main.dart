@@ -418,6 +418,10 @@ class _RiseHomeState extends State<RiseHome> {
       final values = prefs.getStringList('riseon_done_${dateKey(day)}');
       return values == null ? 0 : values.where((v) => v == '1').length;
     });
+    final loggedDays = List<bool>.generate(7, (i) {
+      final day = DateTime.now().subtract(Duration(days: 6 - i));
+      return prefs.getStringList('riseon_done_${dateKey(day)}') != null;
+    });
     final active = week.where((v) => v > 0).length;
     final total = week.fold<int>(0, (a, b) => a + b);
     final weekRates = List<double>.generate(7, (i) {
@@ -426,19 +430,24 @@ class _RiseHomeState extends State<RiseHome> {
       if (values == null || values.isEmpty) return 0.0;
       return values.where((v) => v == '1').length / values.length;
     });
-    final percent = (weekRates.fold<double>(0, (a, b) => a + b) / 7 * 100).round();
+    final daysWithLogs = loggedDays.where((v) => v).length;
+    final percent = daysWithLogs == 0
+        ? 0
+        : (weekRates.fold<double>(0, (a, b) => a + b) / daysWithLogs * 100).round();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader('Insights', 'See your progress, stay motivated.'),
       appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Row(children: [Icon(Icons.bar_chart, color: Color(0xFFFFA044)), SizedBox(width: 8), Text('Weekly Habit Completion', style: TextStyle(fontWeight: FontWeight.w900, color: ink))]),
+        const SizedBox(height: 5),
+        Text(daysWithLogs == 0 ? 'Complete a habit to start your weekly trend.' : 'Average across $daysWithLogs logged day${daysWithLogs == 1 ? '' : 's'} · unlogged days are excluded.', style: TextStyle(fontSize: 11, color: ink.withOpacity(.6))),
         const SizedBox(height: 18),
         SizedBox(height: 150, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(7, (i) {
           final ratio = weekRates[i];
           final day = DateTime.now().subtract(Duration(days: 6 - i));
           return Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-            Text('${(ratio * 100).round()}%', style: const TextStyle(fontSize: 10, color: ink)),
+            Text(loggedDays[i] ? '${(ratio * 100).round()}%' : '—', style: const TextStyle(fontSize: 10, color: ink)),
             const SizedBox(height: 5),
-            Container(height: 110 * ratio, margin: const EdgeInsets.symmetric(horizontal: 4), decoration: BoxDecoration(color: teal, borderRadius: BorderRadius.circular(9))),
+            Container(height: loggedDays[i] ? (110 * ratio).clamp(3.0, 110.0) : 3, margin: const EdgeInsets.symmetric(horizontal: 4), decoration: BoxDecoration(color: loggedDays[i] ? teal : const Color(0xFFE5E1E6), borderRadius: BorderRadius.circular(9))),
             const SizedBox(height: 7),
             Text(['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1], style: const TextStyle(fontSize: 11)),
           ]));
