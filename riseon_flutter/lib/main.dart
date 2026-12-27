@@ -219,6 +219,32 @@ class _RiseHomeState extends State<RiseHome> {
   int get phaseDay => journeyDay <= 90 ? journeyDay : journeyDay <= 365 ? journeyDay - 90 : journeyDay - 365;
   int get phaseLength => journeyDay <= 90 ? 90 : journeyDay <= 365 ? 275 : 730;
 
+  Future<void> quickReset() async {
+    final nextAction = TextEditingController();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Row(children: [Icon(Icons.spa_rounded, color: Color(0xFF6574CD)), SizedBox(width: 8), Text('A gentle reset')]),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Pause for a moment. Relax your shoulders. Breathe in slowly for 4 counts, and breathe out for 6. Repeat three times.'),
+          const SizedBox(height: 16),
+          const Text('You do not have to solve everything right now.', style: TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          TextField(controller: nextAction, decoration: const InputDecoration(labelText: 'One tiny next step', hintText: 'Something I can do in 2 minutes')),
+        ])),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')), FilledButton(onPressed: () async {
+          if (nextAction.text.trim().isNotEmpty) {
+            await prefs.setString('riseon_reset_action_\u0024{dateKey()}', nextAction.text.trim());
+          }
+          if (mounted) setState(() {});
+          Navigator.pop(ctx);
+        }, child: const Text('I can do this'))],
+      ),
+    );
+    nextAction.dispose();
+  }
+
   Widget todayPage() {
     final hour = DateTime.now().hour;
     final greeting = hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening ✨';
@@ -226,6 +252,7 @@ class _RiseHomeState extends State<RiseHome> {
       appHeader(greeting, 'Small steps. A stronger you.', gradient: true),
       appCard(Row(children: [const Icon(Icons.route_rounded, color: Color(0xFF6574CD)), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$journeyPhase  ·  DAY $journeyDay', style: const TextStyle(fontWeight: FontWeight.w900, color: ink, letterSpacing: .6)), const SizedBox(height: 3), Text('Your journey is yours. Every restart is progress.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65)))])), TextButton(onPressed: () => setState(() => tab = 2), child: const Text('Roadmap'))])),
       RiseMascot(progress: habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round()),
+      appCard(Row(children: [Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF6574CD).withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.spa_rounded, color: Color(0xFF6574CD))), const SizedBox(width: 12), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Feeling overwhelmed?', style: TextStyle(fontWeight: FontWeight.w900, color: ink)), SizedBox(height: 3), Text('Take a 60-second reset, then choose one tiny step.', style: TextStyle(fontSize: 12, color: Color(0xFF777D92)))])), FilledButton(onPressed: quickReset, child: const Text('Reset'))])),
       progressCard(),
       Row(children: [
         const Text('Your daily habits', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: ink)),
