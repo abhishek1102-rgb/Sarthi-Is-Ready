@@ -125,6 +125,56 @@ class _RiseHomeState extends State<RiseHome> {
     await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
   }
 
+  Future<void> editHabit(int index) async {
+    final controller = TextEditingController(text: habits[index]);
+    final value = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Edit habit'),
+      content: TextField(controller: controller, autofocus: true, decoration: const InputDecoration(labelText: 'Habit name')),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Save'))],
+    ));
+    if (value == null || value.isEmpty) { controller.dispose(); return; }
+    setState(() => habits[index] = value);
+    await prefs.setStringList('riseon_habits', habits);
+    controller.dispose();
+  }
+
+  Future<void> removeHabit(int index) async {
+    final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Remove this habit?'),
+      content: const Text('This removes it from your active routine. Past daily logs are kept.'),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Remove'))],
+    ));
+    if (confirm != true) return;
+    setState(() { habits.removeAt(index); done.removeAt(index); });
+    await prefs.setStringList('riseon_habits', habits);
+    await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
+  }
+
+  Future<void> exportBackup() async {
+    final payload = <String, dynamic>{
+      'app': 'RISEON',
+      'exportedAt': DateTime.now().toIso8601String(),
+      'habits': habits,
+      'journeyStart': dateKey(journeyStart),
+      'goals': goals,
+      'goalChecks': goalChecks.map((v) => v ? 1 : 0).toList(),
+      'todayDone': done.map((v) => v ? 1 : 0).toList(),
+      'todayMood': mood,
+      'todayJournal': journal.text,
+      'goalDetails': List.generate(goals.length, (i) => {
+        'why': prefs.getString('riseon_goal_why_$i') ?? '',
+        'target': prefs.getString('riseon_goal_target_$i') ?? '',
+        'action': prefs.getString('riseon_goal_action_$i') ?? '',
+      }),
+    };
+    final jsonText = const JsonEncoder.withIndent('  ').convert(payload);
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Your RISEON backup'),
+      content: SizedBox(width: double.maxFinite, child: SingleChildScrollView(child: SelectableText(jsonText))),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done'))],
+    ));
+  }
+
   Future<void> addHabit() async {
     final controller = TextEditingController();
     final value = await showDialog<String>(
@@ -211,6 +261,7 @@ class _RiseHomeState extends State<RiseHome> {
         AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(done[index] ? '✓ Completed today — well done!' : 'Small steps, steady progress', key: ValueKey(done[index]), style: TextStyle(fontSize: 12, color: done[index] ? teal : ink.withOpacity(.55), fontWeight: done[index] ? FontWeight.w700 : FontWeight.normal))),
       ])),
       Checkbox(value: done[index], activeColor: teal, onChanged: (v) => saveHabit(index, v ?? false)),
+      PopupMenuButton<String>(onSelected: (choice) { if (choice == 'edit') editHabit(index); if (choice == 'remove') removeHabit(index); }, itemBuilder: (ctx) => const [PopupMenuItem(value: 'edit', child: Text('Edit habit')), PopupMenuItem(value: 'remove', child: Text('Remove habit'))]),
     ]));
   }
 
@@ -473,6 +524,14 @@ class _RiseHomeState extends State<RiseHome> {
       ]), color: const Color(0xFFFFF0EE)),
       const Padding(padding: EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text('Choose your life areas', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: ink))),
       ...List.generate(goals.length, goalTile),
+      appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Your data & preferences', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: ink)),
+        const SizedBox(height: 5),
+        const Text('RISEON keeps your routine and reflections on this device. Save a backup regularly.', style: TextStyle(fontSize: 12, color: Color(0xFF777D92))),
+        const SizedBox(height: 10),
+        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.download_rounded, color: teal), title: const Text('View / copy my backup'), subtitle: const Text('JSON export of habits, goals and today’s log'), onTap: exportBackup),
+        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.notifications_none_rounded, color: Color(0xFF6574CD)), title: const Text('Reminder preferences'), subtitle: const Text('Reminders are not enabled in this version')),
+      ])),
       appCard(const Row(children: [Icon(Icons.lightbulb_outline, color: Color(0xFFFFA044)), SizedBox(width: 10), Expanded(child: Text('You don’t need to change everything at once. Choose one area, define your reason, and take one small step.', style: TextStyle(color: ink, fontWeight: FontWeight.w600)))]), color: const Color(0xFFFFF7E8)),
     ]);
   }
