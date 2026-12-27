@@ -167,7 +167,7 @@ class _RiseHomeState extends State<RiseHome> {
         'action': prefs.getString('riseon_goal_action_$i') ?? '',
       }),
     };
-    final jsonText = const JsonEncoder.withIndent('  ').convert(payload);
+    final jsonText = JsonEncoder.withIndent('  ').convert(payload);
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Your RISEON backup'),
       content: SizedBox(width: double.maxFinite, child: SingleChildScrollView(child: SelectableText(jsonText))),
