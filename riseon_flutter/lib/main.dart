@@ -835,7 +835,7 @@ class _RiseHomeState extends State<RiseHome> {
       else Row(children: [
         SizedBox(width: 105, height: 105, child: CustomPaint(painter: HabitDonutPainter(names.values.toList(), names.keys.map((k) => colors[k]!).toList()))),
         const SizedBox(width: 14),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: names.entries.map((e) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [Container(width: 9, height: 9, decoration: BoxDecoration(color: colors[e.key], shape: BoxShape.circle)), const SizedBox(width: 7), Expanded(child: Text(e.key, style: const TextStyle(fontSize: 11, color: ink))), Text('${e.value}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: ink))])).toList())),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: names.entries.map((e) { return Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [Container(width: 9, height: 9, decoration: BoxDecoration(color: colors[e.key], shape: BoxShape.circle)), const SizedBox(width: 7), Expanded(child: Text(e.key, style: const TextStyle(fontSize: 11, color: ink))), Text('${e.value}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: ink))])); }).toList())),
       ]),
     ]));
   }
