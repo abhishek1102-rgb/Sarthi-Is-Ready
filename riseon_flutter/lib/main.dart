@@ -98,7 +98,7 @@ class _RiseHomeState extends State<RiseHome> {
   late SharedPreferences prefs;
   DateTime journeyStart = DateTime.now();
   final journal = TextEditingController();
-  final goals = ['Health & fitness', 'Career & growth', 'Finance & business', 'Family & happiness', 'Spirituality & peace'];
+  final goals = ['Health & Fitness', 'Career & Growth', 'Finance & Business', 'Family & Happiness', 'Inner Growth & Peace'];
   List<bool> goalChecks = List<bool>.filled(5, false);
   List<String> habits = [
     'Morning routine (meditation / prayer)',
@@ -263,7 +263,7 @@ class _RiseHomeState extends State<RiseHome> {
       AnimatedContainer(duration: const Duration(milliseconds: 300), width: 46, height: 46, decoration: BoxDecoration(color: colors[index % colors.length].withOpacity(done[index] ? .22 : .12), borderRadius: BorderRadius.circular(15)), child: Icon(icons[index % icons.length], color: colors[index % colors.length])),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(habits[index], style: const TextStyle(fontWeight: FontWeight.w800, color: ink, decoration: TextDecoration.none)),
+        Text(habits[index], style: TextStyle(fontWeight: FontWeight.w800, color: ink, decoration: TextDecoration.none, fontSize: 14, height: 1.15)),
         const SizedBox(height: 3),
         AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(done[index] ? '✓ Completed today — well done!' : 'Small steps, steady progress', key: ValueKey(done[index]), style: TextStyle(fontSize: 12, color: done[index] ? teal : ink.withOpacity(.55), fontWeight: done[index] ? FontWeight.w700 : FontWeight.normal))),
       ])),
