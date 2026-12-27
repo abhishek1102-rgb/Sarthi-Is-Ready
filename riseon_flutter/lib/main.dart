@@ -293,9 +293,56 @@ class _RiseHomeState extends State<RiseHome> {
     ));
     if (raw == null || raw.isEmpty) { controller.dispose(); return; }
     try {
-      final data = jsonDecode(raw) as Map<String, dynamic>;
-      if (data['app'] != 'RISEON' || data['habits'] is! List) throw const FormatException('Not a RISEON backup');
-      final restoredHabits = (data['habits'] as List).map((e) => e.toString()).toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic> || decoded['app'] != 'RISEON' || decoded['habits'] is! List) {
+        throw const FormatException('Not a RISEON backup');
+      }
+      final data = decoded;
+      // Validate the complete backup before touching local preferences, so a malformed
+      // or partial JSON cannot leave the user's current data half-restored.
+      final rawHabits = data['habits'] as List;
+      if (rawHabits.isEmpty || rawHabits.any((v) => v is! String || v.trim().isEmpty) || rawHabits.length > 100) {
+        throw const FormatException('Invalid habits list');
+      }
+      if (data['journeyStart'] != null &&
+          (data['journeyStart'] is! String || DateTime.tryParse(data['journeyStart'] as String) == null)) {
+        throw const FormatException('Invalid journey start date');
+      }
+      if (data['goalChecks'] != null &&
+          (data['goalChecks'] is! List || (data['goalChecks'] as List).length != goals.length ||
+           (data['goalChecks'] as List).any((v) => v != 0 && v != 1 && v != false && v != true))) {
+        throw const FormatException('Invalid life area selections');
+      }
+      if (data['weightLog'] != null &&
+          (data['weightLog'] is! List || (data['weightLog'] as List).any((v) => v is! String || !v.contains(':')))) {
+        throw const FormatException('Invalid weight history');
+      }
+      final history = data['dailyHistory'];
+      if (history != null && history is! Map) throw const FormatException('Invalid daily history');
+      if (history is Map) {
+        for (final entry in history.entries) {
+          final key = entry.key.toString(), value = entry.value;
+          if (key.startsWith('riseon_done_')) {
+            if (value is! List || value.any((v) => v != '0' && v != '1')) throw const FormatException('Invalid habit log');
+          } else if (key.startsWith('riseon_habit_count_') || key.startsWith('riseon_mood_')) {
+            if (value is! int || value < 0 || (key.startsWith('riseon_mood_') && value > 4)) throw const FormatException('Invalid daily metric');
+          } else if (key.startsWith('riseon_note_')) {
+            if (value is! String) throw const FormatException('Invalid daily reflection');
+          } else {
+            throw const FormatException('Unexpected history key');
+          }
+          final suffix = key.substring(key.lastIndexOf('_') + 1);
+          if (!key.startsWith('riseon_habit_count_') && int.tryParse(suffix) == null) {
+            throw const FormatException('Invalid history date key');
+          }
+        }
+      }
+      final details = data['goalDetails'];
+      if (details != null && (details is! List || details.length > goals.length ||
+          details.any((v) => v is! Map || ['why', 'target', 'action'].any((k) => v[k] != null && v[k] is! String)))) {
+        throw const FormatException('Invalid goal details');
+      }
+      final restoredHabits = rawHabits.map((e) => (e as String).trim()).toList();
       await prefs.setStringList('riseon_habits', restoredHabits);
       if (data['journeyStart'] is String) await prefs.setString('riseon_journey_start', data['journeyStart']);
       if (data['goalChecks'] is List) await prefs.setStringList('riseon_goal_checks', (data['goalChecks'] as List).map((v) => v == 1 || v == true ? '1' : '0').toList());
