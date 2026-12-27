@@ -59,7 +59,7 @@ class _RiseMascotState extends State<RiseMascot> with SingleTickerProviderStateM
     final lift = 5 * motion.value;
     return GestureDetector(onTap: () => setState(() => cheer = (cheer + 1) % 3), child: Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF28375D), Color(0xFF6574CD), Color(0xFFE98B78)]), borderRadius: BorderRadius.circular(26)),
+      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE7D4), Color(0xFFFFC39A), Color(0xFFF5A17E)]), borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0xFFF5D8C8)), boxShadow: [BoxShadow(color: const Color(0xFFB67A63).withOpacity(.12), blurRadius: 18, offset: const Offset(0, 7))]),
       child: Row(children: [
         Transform.translate(offset: Offset(0, -lift), child: Container(
           width: 82, height: 82,
@@ -74,11 +74,11 @@ class _RiseMascotState extends State<RiseMascot> with SingleTickerProviderStateM
         )),
         const SizedBox(width: 15),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('MEET YOUR RISE BUDDY', style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+          const Text('RISE BUDDY', style: TextStyle(color: Color(0xFFB94B43), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
           const SizedBox(height: 5),
-          AnimatedSwitcher(duration: const Duration(milliseconds: 350), child: Text(cheer == 1 ? 'You’ve got this! 💪' : cheer == 2 ? 'One step at a time 🌈' : widget.progress == 0 ? 'Ready when you are!' : widget.progress >= 100 ? 'You are glowing! ✨' : 'Look at you, rising! 🌟', key: ValueKey(cheer), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900))),
+          AnimatedSwitcher(duration: const Duration(milliseconds: 350), child: Text(cheer == 1 ? 'You’ve got this! 💪' : cheer == 2 ? 'One step at a time 🌈' : widget.progress == 0 ? 'Ready when you are!' : widget.progress >= 100 ? 'You are glowing! ✨' : 'Look at you, rising! 🌟', key: ValueKey(cheer), style: const TextStyle(color: Color(0xFF352A42), fontSize: 17, fontWeight: FontWeight.w900))),
           const SizedBox(height: 5),
-          AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(cheer == 0 ? (widget.progress == 0 ? 'Let’s make today count. Tap me!' : 'You have completed ${widget.progress}% of today.') : 'Your Rise Buddy is cheering for you!', key: ValueKey('line$cheer'), style: const TextStyle(color: Colors.white, fontSize: 12))),
+          AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(cheer == 0 ? (widget.progress == 0 ? 'Let’s make today count. Tap me!' : 'You have completed ${widget.progress}% of today.') : 'Your Rise Buddy is cheering for you!', key: ValueKey('line$cheer'), style: const TextStyle(color: Color(0xFF57434B), fontSize: 12))),
         ])),
       ]),
     ));
