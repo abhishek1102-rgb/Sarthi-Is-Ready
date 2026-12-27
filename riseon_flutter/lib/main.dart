@@ -662,6 +662,7 @@ class _RiseHomeState extends State<RiseHome> {
     final initial = TimeOfDay(hour: currentMinutes ~/ 60, minute: currentMinutes % 60);
     final picked = await showTimePicker(context: context, initialTime: initial, helpText: 'Choose your daily RISEON check-in time');
     if (picked == null) return;
+    await riseNotifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
     final minutes = picked.hour * 60 + picked.minute;
     final next = DateTime.now();
     var scheduled = DateTime(next.year, next.month, next.day, picked.hour, picked.minute);
@@ -679,6 +680,7 @@ class _RiseHomeState extends State<RiseHome> {
       await riseNotifications.cancel(101);
       await prefs.setBool('riseon_reminder_enabled', false);
     } else {
+      await riseNotifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
       final minutes = prefs.getInt('riseon_reminder_minutes') ?? (20 * 60);
       final now = DateTime.now();
       var scheduled = DateTime(now.year, now.month, now.day, minutes ~/ 60, minutes % 60);
