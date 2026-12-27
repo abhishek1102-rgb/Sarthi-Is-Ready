@@ -245,6 +245,49 @@ class _RiseHomeState extends State<RiseHome> {
     ));
   }
 
+  Future<void> importBackup() async {
+    final controller = TextEditingController();
+    final raw = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Restore RISEON backup'),
+      content: SizedBox(width: double.maxFinite, child: TextField(controller: controller, maxLines: 12, decoration: const InputDecoration(hintText: 'Paste the full backup JSON here', border: OutlineInputBorder()))),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Restore'))],
+    ));
+    if (raw == null || raw.isEmpty) { controller.dispose(); return; }
+    try {
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      if (data['app'] != 'RISEON' || data['habits'] is! List) throw const FormatException('Not a RISEON backup');
+      final restoredHabits = (data['habits'] as List).map((e) => e.toString()).toList();
+      await prefs.setStringList('riseon_habits', restoredHabits);
+      if (data['journeyStart'] is String) await prefs.setString('riseon_journey_start', data['journeyStart']);
+      if (data['goalChecks'] is List) await prefs.setStringList('riseon_goal_checks', (data['goalChecks'] as List).map((v) => v == 1 || v == true ? '1' : '0').toList());
+      final history = data['dailyHistory'];
+      if (history is Map) {
+        for (final entry in history.entries) {
+          final key = entry.key.toString(), value = entry.value;
+          if (value is List && key.startsWith('riseon_done_')) await prefs.setStringList(key, value.map((v) => v.toString()).toList());
+          else if (value is int && (key.startsWith('riseon_habit_count_') || key.startsWith('riseon_mood_'))) await prefs.setInt(key, value);
+          else if (value is String && key.startsWith('riseon_note_')) await prefs.setString(key, value);
+        }
+      }
+      final details = data['goalDetails'];
+      if (details is List) {
+        for (var i = 0; i < details.length && i < goals.length; i++) {
+          if (details[i] is Map) {
+            final item = details[i] as Map;
+            await prefs.setString('riseon_goal_why_$i', (item['why'] ?? '').toString());
+            await prefs.setString('riseon_goal_target_$i', (item['target'] ?? '').toString());
+            await prefs.setString('riseon_goal_action_$i', (item['action'] ?? '').toString());
+          }
+        }
+      }
+      await loadData();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Backup restored. Your saved journey is back.')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Restore failed: please paste a valid RISEON JSON backup.')));
+    }
+    controller.dispose();
+  }
+
   Future<void> addHabit() async {
     final controller = TextEditingController();
     final value = await showDialog<String>(
@@ -704,7 +747,7 @@ class _RiseHomeState extends State<RiseHome> {
         const SizedBox(height: 5),
         const Text('RISEON keeps your routine and reflections on this device. Save a backup regularly.', style: TextStyle(fontSize: 12, color: Color(0xFF777D92))),
         const SizedBox(height: 10),
-        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.download_rounded, color: teal), title: const Text('View / copy my backup'), subtitle: const Text('JSON export of habits, goals and today’s log'), onTap: exportBackup),
+        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.download_rounded, color: teal), title: const Text('View / copy my backup'), subtitle: const Text('JSON export of habits, goals and saved history'), onTap: exportBackup),\n        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.restore_rounded, color: coral), title: const Text('Restore from backup'), subtitle: const Text('Paste a previously copied RISEON JSON backup'), onTap: importBackup),
         ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.notifications_none_rounded, color: Color(0xFF6574CD)), title: const Text('Reminder preferences'), subtitle: const Text('Reminders are not enabled in this version')),
       ])),
       appCard(const Row(children: [Icon(Icons.lightbulb_outline, color: Color(0xFFFFA044)), SizedBox(width: 10), Expanded(child: Text('You don’t need to change everything at once. Choose one area, define your reason, and take one small step.', style: TextStyle(color: ink, fontWeight: FontWeight.w600)))]), color: const Color(0xFFFFF7E8)),
