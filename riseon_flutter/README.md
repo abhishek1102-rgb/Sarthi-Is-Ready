@@ -1,18 +1,18 @@
-# RISEON 2.0 — Flutter foundation
+# RISEON 2.1 — Flutter transformation companion
 
 Free-first Flutter Android app for personal consistency and transformation.
 
-## Starter features
-- Material 3 five-tab navigation and RISEON color system
+## Current app features
+- Material 3 five-tab navigation (Today, Habits, Journey, Insights, You/Life Areas) and RISEON warm ivory/coral/navy color system
 - Daily progress hero and checklist
 - Local daily habit completion persistence using SharedPreferences
-- Daily log keyed by local date; current checklist loads independently for each date
+- Daily log keyed by local date; per-day checklist history is retained independently
 - Journey phases and starter insights/goals screens
-- Mood check-in and daily reflection journal saved locally by date
-- Goal checklist saved and restored across app launches
-- Add and save user-defined daily habits
-- Seven-day local completion totals and simple visual weekly trend
-- Goal categories spanning health, career, finance, family and spirituality
+- Mood check-in, daily reflection journal, weight logs and trend chart saved locally by date
+- Goal checklist and journey start date saved across app launches
+- Add, edit and remove user-defined daily habits
+- 7-day completion chart, 30-day consistency heatmap, active-day/streak stats, habit category mix and mood trend
+- Goal areas spanning health, career, finance, family and inner growth, with intention / target / next action
 
 ## Build APK with GitHub Actions
 Push changes to `riseon-from-scratch` affecting `riseon_flutter/**`, or run manually:
