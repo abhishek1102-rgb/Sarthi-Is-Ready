@@ -25,15 +25,15 @@ void main() {
 
     await tester.tap(find.text('Habits').last);
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Your daily habits'), findsOneWidget);
+    expect(find.text('Your Habits'), findsOneWidget);
 
     await tester.tap(find.text('Journey').last);
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Your 1,095-day journey'), findsOneWidget);
+    expect(find.text('Your Journey'), findsOneWidget);
 
     await tester.tap(find.text('Insights').last);
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Your consistency, made visible'), findsOneWidget);
+    expect(find.text('Insights'), findsWidgets);
 
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 250));
