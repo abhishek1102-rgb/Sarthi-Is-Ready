@@ -420,14 +420,20 @@ class _RiseHomeState extends State<RiseHome> {
     });
     final active = week.where((v) => v > 0).length;
     final total = week.fold<int>(0, (a, b) => a + b);
-    final percent = habits.isEmpty ? 0 : (total / (habits.length * 7) * 100).round();
+    final weekRates = List<double>.generate(7, (i) {
+      final day = DateTime.now().subtract(Duration(days: 6 - i));
+      final values = prefs.getStringList('riseon_done_${dateKey(day)}');
+      if (values == null || values.isEmpty) return 0.0;
+      return values.where((v) => v == '1').length / values.length;
+    });
+    final percent = (weekRates.fold<double>(0, (a, b) => a + b) / 7 * 100).round();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader('Insights', 'See your progress, stay motivated.'),
       appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Row(children: [Icon(Icons.bar_chart, color: Color(0xFFFFA044)), SizedBox(width: 8), Text('Weekly Habit Completion', style: TextStyle(fontWeight: FontWeight.w900, color: ink))]),
         const SizedBox(height: 18),
         SizedBox(height: 150, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(7, (i) {
-          final ratio = habits.isEmpty ? 0.0 : week[i] / habits.length;
+          final ratio = weekRates[i];
           final day = DateTime.now().subtract(Duration(days: 6 - i));
           return Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
             Text('${(ratio * 100).round()}%', style: const TextStyle(fontSize: 10, color: ink)),
