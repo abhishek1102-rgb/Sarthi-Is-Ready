@@ -308,9 +308,7 @@ class _RiseHomeState extends State<RiseHome> {
     final greeting = hour < 12 ? 'Good Morning, Abhishek! ☀️' : hour < 17 ? 'Good Afternoon, Abhishek! 🌤️' : 'Good Evening, Abhishek! ✨';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader(greeting, 'A new day to move closer to your best self.', gradient: true),
-      appCard(Row(children: [Container(width: 44, height: 44, decoration: BoxDecoration(color: const Color(0xFFEAF6F0), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.flag_rounded, color: Color(0xFF249C78))), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$journeyPhase  ·  DAY $journeyDay', style: const TextStyle(fontWeight: FontWeight.w900, color: ink, letterSpacing: .4)), const SizedBox(height: 4), Text('Every restart is progress. Keep moving forward.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65)))])), IconButton(onPressed: () => setState(() => tab = 2), icon: const Icon(Icons.arrow_forward_rounded, color: coral))])),
       RiseMascot(progress: habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round()),
-      appCard(Row(children: [Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF6574CD).withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.spa_rounded, color: Color(0xFF6574CD))), const SizedBox(width: 12), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Feeling overwhelmed?', style: TextStyle(fontWeight: FontWeight.w900, color: ink)), SizedBox(height: 3), Text('Take a 60-second reset, then choose one tiny step.', style: TextStyle(fontSize: 12, color: Color(0xFF777D92)))])), FilledButton(onPressed: quickReset, child: const Text('Reset'))])),
       progressCard(),
       Row(children: [
         const Text('Today’s Habits', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -.4, color: ink)),
@@ -318,6 +316,7 @@ class _RiseHomeState extends State<RiseHome> {
         TextButton(onPressed: () => setState(() => tab = 1), child: const Text('See all')),
       ]),
       ...List.generate(habits.length, habitTile),
+      appCard(Row(children: [Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF6574CD).withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.spa_rounded, color: Color(0xFF6574CD))), const SizedBox(width: 12), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Feeling overwhelmed?', style: TextStyle(fontWeight: FontWeight.w900, color: ink)), SizedBox(height: 3), Text('Take a 60-second reset, then choose one tiny step.', style: TextStyle(fontSize: 12, color: Color(0xFF777D92)))])), FilledButton(onPressed: quickReset, child: const Text('Reset'))])),
       appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('How’s your mood today?', style: TextStyle(fontWeight: FontWeight.w900, color: ink)),
         const SizedBox(height: 12),
