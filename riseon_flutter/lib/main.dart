@@ -260,9 +260,9 @@ class _RiseHomeState extends State<RiseHome> {
         Expanded(child: appCard(Column(children: [const Icon(Icons.track_changes, color: coral), const Text('Weekly Completion'), Text('$percent%', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: teal))]))),
       ]),
       appCard(Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-        Column(children: [const Text('🔥', style: TextStyle(fontSize: 25)), const Text('Streak'), const Text('Keep going', style: TextStyle(fontWeight: FontWeight.bold))]),
-        Column(children: [const Icon(Icons.insights, color: Color(0xFF6574CD), size: 27), const Text('30-day avg'), const Text('Build consistency', style: TextStyle(fontWeight: FontWeight.bold))]),
-        Column(children: [const Icon(Icons.emoji_events, color: Color(0xFFFFA044), size: 27), const Text('Goals done'), Text('${goalChecks.where((v) => v).length}', style: const TextStyle(fontWeight: FontWeight.bold))]),
+        Column(children: [const Icon(Icons.check_circle_outline, color: teal, size: 27), const Text('Habits logged'), Text('$total', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: teal))]),
+        Column(children: [const Icon(Icons.calendar_today, color: Color(0xFF6574CD), size: 27), const Text('Active days'), Text('$active / 7', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: ink))]),
+        Column(children: [const Icon(Icons.flag_outlined, color: Color(0xFFFFA044), size: 27), const Text('Focus areas'), Text('${goalChecks.where((v) => v).length}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: ink))]),
       ])),
     ]);
   }
