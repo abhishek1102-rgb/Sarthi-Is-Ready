@@ -3,7 +3,22 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-void main() => runApp(const RiseOnApp());
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+final riseNotifications = FlutterLocalNotificationsPlugin();
+Future<void> initRiseNotifications() async {
+  tzdata.initializeTimeZones();
+  tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
+  const settings = InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher'));
+  await riseNotifications.initialize(settings);
+}
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initRiseNotifications();
+  runApp(const RiseOnApp());
+}
 
 const coral = Color(0xFFE85B5B);
 const teal = Color(0xFF20A879);
@@ -640,6 +655,41 @@ class _RiseHomeState extends State<RiseHome> {
   }
 
 
+
+  Future<void> configureReminder() async {
+    final enabled = prefs.getBool('riseon_reminder_enabled') ?? false;
+    final currentMinutes = prefs.getInt('riseon_reminder_minutes') ?? (20 * 60);
+    final initial = TimeOfDay(hour: currentMinutes ~/ 60, minute: currentMinutes % 60);
+    final picked = await showTimePicker(context: context, initialTime: initial, helpText: 'Choose your daily RISEON check-in time');
+    if (picked == null) return;
+    final minutes = picked.hour * 60 + picked.minute;
+    final next = DateTime.now();
+    var scheduled = DateTime(next.year, next.month, next.day, picked.hour, picked.minute);
+    if (!scheduled.isAfter(next)) scheduled = scheduled.add(const Duration(days: 1));
+    await prefs.setInt('riseon_reminder_minutes', minutes);
+    await prefs.setBool('riseon_reminder_enabled', !enabled || true);
+    const details = NotificationDetails(android: AndroidNotificationDetails('riseon_daily', 'RISEON Daily Check-in', channelDescription: 'A gentle daily reminder to complete your habits and reflection', importance: Importance.defaultImportance, priority: Priority.defaultPriority));
+    await riseNotifications.zonedSchedule(101, 'Your RISEON moment 🌅', 'Take a minute to check in, celebrate progress and choose your next small step.', tz.TZDateTime.from(scheduled, tz.local), details, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, matchDateTimeComponents: DateTimeComponents.time);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> toggleReminder() async {
+    final enabled = prefs.getBool('riseon_reminder_enabled') ?? false;
+    if (enabled) {
+      await riseNotifications.cancel(101);
+      await prefs.setBool('riseon_reminder_enabled', false);
+    } else {
+      final minutes = prefs.getInt('riseon_reminder_minutes') ?? (20 * 60);
+      final now = DateTime.now();
+      var scheduled = DateTime(now.year, now.month, now.day, minutes ~/ 60, minutes % 60);
+      if (!scheduled.isAfter(now)) scheduled = scheduled.add(const Duration(days: 1));
+      const details = NotificationDetails(android: AndroidNotificationDetails('riseon_daily', 'RISEON Daily Check-in', channelDescription: 'A gentle daily reminder to complete your habits and reflection', importance: Importance.defaultImportance, priority: Priority.defaultPriority));
+      await riseNotifications.zonedSchedule(101, 'Your RISEON moment 🌅', 'Take a minute to check in, celebrate progress and choose your next small step.', tz.TZDateTime.from(scheduled, tz.local), details, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, matchDateTimeComponents: DateTimeComponents.time);
+      await prefs.setBool('riseon_reminder_enabled', true);
+    }
+    if (mounted) setState(() {});
+  }
+
   Future<void> addWeightEntry() async {
     final controller = TextEditingController();
     final latest = prefs.getStringList('riseon_weight_log') ?? <String>[];
@@ -914,7 +964,7 @@ class _RiseHomeState extends State<RiseHome> {
         const SizedBox(height: 10),
         ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.download_rounded, color: teal), title: const Text('View / copy my backup'), subtitle: const Text('JSON export of habits, goals and saved history'), onTap: exportBackup),
         ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.restore_rounded, color: coral), title: const Text('Restore from backup'), subtitle: const Text('Paste a previously copied RISEON JSON backup'), onTap: importBackup),
-        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.notifications_none_rounded, color: Color(0xFF6574CD)), title: const Text('Reminder preferences'), subtitle: const Text('Reminders are not enabled in this version')),
+        ListTile(contentPadding: EdgeInsets.zero, leading: Icon((prefs.getBool('riseon_reminder_enabled') ?? false) ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: const Color(0xFF6574CD)), title: const Text('Daily check-in reminder'), subtitle: Text((prefs.getBool('riseon_reminder_enabled') ?? false) ? 'Scheduled daily · tap to change time' : 'Not scheduled · tap to choose a time'), onTap: configureReminder, trailing: Switch(value: prefs.getBool('riseon_reminder_enabled') ?? false, onChanged: (_) => toggleReminder())),
       ])),
       appCard(const Row(children: [Icon(Icons.lightbulb_outline, color: Color(0xFFFFA044)), SizedBox(width: 10), Expanded(child: Text('You don’t need to change everything at once. Choose one area, define your reason, and take one small step.', style: TextStyle(color: ink, fontWeight: FontWeight.w600)))]), color: const Color(0xFFFFF7E8)),
     ]);
