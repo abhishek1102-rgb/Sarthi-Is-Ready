@@ -11,7 +11,7 @@ void main() {
 
   testWidgets('RISEON dashboard renders its core daily experience', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.text('RISEON'), findsWidgets);
     expect(find.text('Today'), findsWidgets);
@@ -21,22 +21,22 @@ void main() {
 
   testWidgets('bottom navigation opens habits, journey, insights and life areas', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 250));
 
     await tester.tap(find.text('Habits').last);
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Your daily habits'), findsOneWidget);
 
     await tester.tap(find.text('Journey').last);
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Your 1,095-day journey'), findsOneWidget);
 
     await tester.tap(find.text('Insights').last);
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Your consistency, made visible'), findsOneWidget);
 
     await tester.tap(find.text('You').last);
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Life Areas'), findsOneWidget);
   });
 }
