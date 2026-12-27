@@ -80,7 +80,8 @@ class _RiseMascotState extends State<RiseMascot> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(covariant RiseMascot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.progress >= 100 && oldWidget.progress < 100) celebrate.forward(from: 0);\n    if (widget.progress > oldWidget.progress && widget.progress < 100) floatMotion.forward(from: 0);
+    if (widget.progress >= 100 && oldWidget.progress < 100) celebrate.forward(from: 0);
+    if (widget.progress > oldWidget.progress && widget.progress < 100) floatMotion.forward(from: 0);
     if (widget.journeyDay != oldWidget.journeyDay && widget.journeyDay % 30 == 0) celebrate.forward(from: 0);
   }
   @override
@@ -450,7 +451,13 @@ class _RiseHomeState extends State<RiseHome> {
             Positioned(right: 25, bottom: 20, child: Icon(Icons.hiking_rounded, color: Colors.white, size: 55)),
           ]),
         ),
-        appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n          Row(children: [const Icon(Icons.auto_awesome_rounded, color: coral), const SizedBox(width: 8), Text('CURRENT CHAPTER  ·  $journeyPhase', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: ink, letterSpacing: .5))]),\n          const SizedBox(height: 8), Text('Day $journeyDay of 1,095  ·  Phase day $phaseDay of $phaseLength', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: ink)),\n          const SizedBox(height: 5), const Text('The 90-day Reset is your launchpad—not the finish line. Keep building through Growth & Mastery and into Life Transformation. Missed days never erase your progress.', style: TextStyle(fontSize: 12, height: 1.35, color: Color(0xFF777D92), fontWeight: FontWeight.w600)),\n          const SizedBox(height: 12), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: (journeyDay.clamp(0, 1095) / 1095).toDouble(), minHeight: 9, backgroundColor: const Color(0xFFE8E2E8), valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD79C4C)))),\n          const SizedBox(height: 5), Text('${((journeyDay.clamp(0, 1095) / 1095) * 100).round()}% of your 3-year journey', style: const TextStyle(fontSize: 11, color: Color(0xFF777D92), fontWeight: FontWeight.w700)),\n        ]), color: const Color(0xFFFFF0EE)),
+        appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [const Icon(Icons.auto_awesome_rounded, color: coral), const SizedBox(width: 8), Text('CURRENT CHAPTER  ·  $journeyPhase', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: ink, letterSpacing: .5))]),
+          const SizedBox(height: 8), Text('Day $journeyDay of 1,095  ·  Phase day $phaseDay of $phaseLength', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: ink)),
+          const SizedBox(height: 5), const Text('The 90-day Reset is your launchpad—not the finish line. Keep building through Growth & Mastery and into Life Transformation. Missed days never erase your progress.', style: TextStyle(fontSize: 12, height: 1.35, color: Color(0xFF777D92), fontWeight: FontWeight.w600)),
+          const SizedBox(height: 12), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: (journeyDay.clamp(0, 1095) / 1095).toDouble(), minHeight: 9, backgroundColor: const Color(0xFFE8E2E8), valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD79C4C)))),
+          const SizedBox(height: 5), Text('${((journeyDay.clamp(0, 1095) / 1095) * 100).round()}% of your 3-year journey', style: const TextStyle(fontSize: 11, color: Color(0xFF777D92), fontWeight: FontWeight.w700)),
+        ]), color: const Color(0xFFFFF0EE)),
         ...cards,
         resetCalendarCard(),
       ],
@@ -683,7 +690,8 @@ class _RiseHomeState extends State<RiseHome> {
         decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF342C49), Color(0xFF625A83), Color(0xFF9A7791)]), borderRadius: BorderRadius.circular(25), boxShadow: [BoxShadow(color: const Color(0xFF342C49).withOpacity(.15), blurRadius: 18, offset: const Offset(0, 7))]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Row(children: [Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD89B), size: 21), SizedBox(width: 8), Text('YOUR PERSONAL RISE', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
-          const SizedBox(height: 13), const Text('Become who you\'re\nmeant to be.', style: TextStyle(color: Colors.white, fontSize: 26, height: 1.12, fontWeight: FontWeight.w900, letterSpacing: -.6)),
+          const SizedBox(height: 13), const Text('Become who you\'re
+meant to be.', style: TextStyle(color: Colors.white, fontSize: 26, height: 1.12, fontWeight: FontWeight.w900, letterSpacing: -.6)),
           const SizedBox(height: 10), Text('Day $journeyDay of your journey · progress over perfection', style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: 15), Row(children: [
             Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14)), child: Text('$active life areas', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))),
