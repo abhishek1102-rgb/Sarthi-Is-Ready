@@ -198,13 +198,13 @@ class _RiseHomeState extends State<RiseHome> {
   Widget habitTile(int index) {
     const icons = [Icons.self_improvement, Icons.directions_walk, Icons.restaurant, Icons.menu_book, Icons.edit_note];
     const colors = [Color(0xFF8D65CF), teal, Color(0xFFFFA044), Color(0xFF3299DB), coral];
-    return appCard(Row(children: [
-      Container(width: 46, height: 46, decoration: BoxDecoration(color: colors[index % colors.length].withOpacity(.12), borderRadius: BorderRadius.circular(15)), child: Icon(icons[index % icons.length], color: colors[index % colors.length])),
+    return AnimatedContainer(duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic, width: double.infinity, margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: done[index] ? const Color(0xFFEAF8F1) : Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: done[index] ? teal.withOpacity(.35) : const Color(0xFFEDE7E9))), child: Row(children: [
+      AnimatedContainer(duration: const Duration(milliseconds: 300), width: 46, height: 46, decoration: BoxDecoration(color: colors[index % colors.length].withOpacity(done[index] ? .22 : .12), borderRadius: BorderRadius.circular(15)), child: Icon(icons[index % icons.length], color: colors[index % colors.length])),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(habits[index], style: TextStyle(fontWeight: FontWeight.w800, color: ink, decoration: TextDecoration.none)),
+        Text(habits[index], style: const TextStyle(fontWeight: FontWeight.w800, color: ink, decoration: TextDecoration.none)),
         const SizedBox(height: 3),
-        Text(done[index] ? 'Completed today' : 'Small steps, steady progress', style: TextStyle(fontSize: 12, color: ink.withOpacity(.55))),
+        AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(done[index] ? '✓ Completed today — well done!' : 'Small steps, steady progress', key: ValueKey(done[index]), style: TextStyle(fontSize: 12, color: done[index] ? teal : ink.withOpacity(.55), fontWeight: done[index] ? FontWeight.w700 : FontWeight.normal))),
       ])),
       Checkbox(value: done[index], activeColor: teal, onChanged: (v) => saveHabit(index, v ?? false)),
     ]));
