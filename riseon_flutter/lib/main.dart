@@ -253,6 +253,7 @@ class _RiseHomeState extends State<RiseHome> {
       'todayDone': done.map((v) => v ? 1 : 0).toList(),
       'todayMood': mood,
       'todayJournal': journal.text,
+      'weightLog': prefs.getStringList('riseon_weight_log') ?? <String>[],
       'dailyHistory': {for (final key in prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_'))) key: prefs.get(key)},
       'goalDetails': List.generate(goals.length, (i) => {
         'why': prefs.getString('riseon_goal_why_$i') ?? '',
@@ -283,6 +284,7 @@ class _RiseHomeState extends State<RiseHome> {
       await prefs.setStringList('riseon_habits', restoredHabits);
       if (data['journeyStart'] is String) await prefs.setString('riseon_journey_start', data['journeyStart']);
       if (data['goalChecks'] is List) await prefs.setStringList('riseon_goal_checks', (data['goalChecks'] as List).map((v) => v == 1 || v == true ? '1' : '0').toList());
+      if (data['weightLog'] is List) await prefs.setStringList('riseon_weight_log', (data['weightLog'] as List).map((v) => v.toString()).toList());
       final history = data['dailyHistory'];
       if (history is Map) {
         for (final entry in history.entries) {
