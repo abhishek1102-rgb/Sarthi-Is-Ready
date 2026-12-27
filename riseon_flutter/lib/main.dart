@@ -337,7 +337,7 @@ class _RiseHomeState extends State<RiseHome> {
         throw const FormatException('Invalid life area selections');
       }
       if (data['weightLog'] != null &&
-          (data['weightLog'] is! List || (data['weightLog'] as List).any((v) => v is! String || v.split('|').length != 2 || DateTime.tryParse(v.split('|')[0]) == null || double.tryParse(v.split('|')[1]) == null))) {
+          (data['weightLog'] is! List || (data['weightLog'] as List).any((v) => v is! String || v.split('|').length != 2 || DateTime.tryParse(v.split('|')[0]) == null || double.tryParse(v.split('|')[1]) == null || double.tryParse(v.split('|')[1])! < 20 || double.tryParse(v.split('|')[1])! > 400))) {
         throw const FormatException('Invalid weight history');
       }
       final history = data['dailyHistory'];
