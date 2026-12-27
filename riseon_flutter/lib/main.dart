@@ -159,7 +159,7 @@ class _RiseHomeState extends State<RiseHome> {
       Container(width: 46, height: 46, decoration: BoxDecoration(color: colors[index % colors.length].withOpacity(.12), borderRadius: BorderRadius.circular(15)), child: Icon(icons[index % icons.length], color: colors[index % colors.length])),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(habits[index], style: TextStyle(fontWeight: FontWeight.w800, color: ink, decoration: done[index] ? TextDecoration.lineThrough : null)),
+        Text(habits[index], style: TextStyle(fontWeight: FontWeight.w800, color: ink, decoration: TextDecoration.none)),
         const SizedBox(height: 3),
         Text(done[index] ? 'Completed today' : 'Small steps, steady progress', style: TextStyle(fontSize: 12, color: ink.withOpacity(.55))),
       ])),
@@ -212,7 +212,7 @@ class _RiseHomeState extends State<RiseHome> {
     const colors = [teal, Color(0xFFFFA044), coral];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader('Your Journey', 'A bigger, healthier, happier you.'),
-      Container(height: 145, margin: const EdgeInsets.only(bottom: 16), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF9BC8D6), Color(0xFF7B9EB6), Color(0xFFFFC18C)]), borderRadius: BorderRadius.circular(25)), child: const Center(child: Icon(Icons.landscape_rounded, size: 90, color: Colors.white))),
+      Container(height: 142, margin: const EdgeInsets.only(bottom: 16), padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF28375D), Color(0xFF6574CD), Color(0xFFE98B78)]), borderRadius: BorderRadius.circular(25)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [const Text('YOUR NEXT CHAPTER', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)), const SizedBox(height: 8), const Text('Small steps become a life transformed.', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)), const SizedBox(height: 10), Row(children: [Icon(Icons.flag_rounded, color: Colors.white70), const SizedBox(width: 8), const Text('Reset  →  Growth  →  Transformation', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600))])]),
       ...List.generate(3, (i) => appCard(Row(children: [
         Icon(icons[i], size: 30, color: colors[i]),
         const SizedBox(width: 12),
