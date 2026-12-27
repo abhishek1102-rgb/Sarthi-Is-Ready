@@ -65,6 +65,29 @@ class JourneyMountainPainter extends CustomPainter {
 }
 
 
+class HabitDonutPainter extends CustomPainter {
+  final List<int> values;
+  final List<Color> colors;
+  HabitDonutPainter(this.values, this.colors);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = values.fold<int>(0, (a, b) => a + b);
+    if (total == 0) return;
+    final rect = Offset.zero & size;
+    var start = -pi / 2;
+    for (var i = 0; i < values.length; i++) {
+      final sweep = values[i] / total * 2 * pi;
+      final paint = Paint()..color = colors[i % colors.length]..style = PaintingStyle.stroke..strokeWidth = 17..strokeCap = StrokeCap.round;
+      canvas.drawArc(rect.deflate(10), start, max(0, sweep - .025), false, paint);
+      start += sweep;
+    }
+    final center = Paint()..color = const Color(0xFF18233B);
+    canvas.drawCircle(Offset(size.width / 2, size.height / 2), 2.5, center);
+  }
+  @override
+  bool shouldRepaint(covariant HabitDonutPainter oldDelegate) => oldDelegate.values != values || oldDelegate.colors != colors;
+}
+
 class WeightTrendPainter extends CustomPainter {
   final List<double> values;
   WeightTrendPainter(this.values);
@@ -783,6 +806,55 @@ class _RiseHomeState extends State<RiseHome> {
     ]));
   }
 
+  Widget habitCategoryInsightsCard() {
+    final names = <String, int>{};
+    for (final habit in habits) {
+      final lower = habit.toLowerCase();
+      final category = lower.contains('workout') || lower.contains('walk') || lower.contains('exercise') || lower.contains('fitness') ? 'Movement'
+          : lower.contains('meal') || lower.contains('food') || lower.contains('water') || lower.contains('nutrition') ? 'Nutrition'
+          : lower.contains('meditat') || lower.contains('prayer') || lower.contains('spirit') || lower.contains('breath') ? 'Inner Growth'
+          : lower.contains('read') || lower.contains('learn') || lower.contains('study') || lower.contains('skill') ? 'Learning'
+          : lower.contains('journal') || lower.contains('gratitude') || lower.contains('reflect') ? 'Reflection'
+          : 'Daily Foundations';
+      names[category] = (names[category] ?? 0) + 1;
+    }
+    final colors = <String, Color>{'Movement': coral, 'Nutrition': teal, 'Inner Growth': const Color(0xFF8D65CF), 'Learning': const Color(0xFF3299DB), 'Reflection': const Color(0xFFFFA044), 'Daily Foundations': const Color(0xFF6574CD)};
+    return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Row(children: [Icon(Icons.donut_large_rounded, color: Color(0xFF8D65CF)), SizedBox(width: 8), Text('Habit Mix', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink))]),
+      const SizedBox(height: 5), const Text('A simple category view of your current routine', style: TextStyle(fontSize: 11, color: Color(0xFF777D92))),
+      const SizedBox(height: 14),
+      if (names.isEmpty) const Text('Add habits to see your routine mix.')
+      else Row(children: [
+        SizedBox(width: 105, height: 105, child: CustomPaint(painter: HabitDonutPainter(names.values.toList(), names.keys.map((k) => colors[k]!).toList()))),
+        const SizedBox(width: 14),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: names.entries.map((e) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [Container(width: 9, height: 9, decoration: BoxDecoration(color: colors[e.key], shape: BoxShape.circle)), const SizedBox(width: 7), Expanded(child: Text(e.key, style: const TextStyle(fontSize: 11, color: ink))), Text('${e.value}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: ink))])).toList())),
+      ]),
+    ]));
+  }
+
+  Widget moodInsightsCard() {
+    final counts = List<int>.filled(5, 0);
+    var logged = 0;
+    for (var i = 0; i < 30; i++) {
+      final moodValue = prefs.getInt('riseon_mood_${dateKey(DateTime.now().subtract(Duration(days: i)))}');
+      if (moodValue != null && moodValue >= 0 && moodValue < 5) { counts[moodValue]++; logged++; }
+    }
+    const faces = ['😄 Great', '🙂 Good', '😐 Okay', '😓 Tired', '😣 Stressed'];
+    const moodColors = [teal, Color(0xFF55A6A0), Color(0xFF6574CD), Color(0xFFFFA044), coral];
+    return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Row(children: [Icon(Icons.mood_rounded, color: coral), SizedBox(width: 8), Text('Mood Check-in · 30 Days', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink))]),
+      const SizedBox(height: 5), const Text('Your saved mood entries, grouped by how you felt', style: TextStyle(fontSize: 11, color: Color(0xFF777D92))),
+      const SizedBox(height: 12),
+      if (logged == 0) const Text('Log a mood on Today to begin seeing your monthly pattern.', style: TextStyle(fontSize: 12, color: ink))
+      else ...List.generate(5, (i) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [
+        SizedBox(width: 88, child: Text(faces[i], style: const TextStyle(fontSize: 11, color: ink))),
+        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: counts[i] / logged, minHeight: 10, color: moodColors[i], backgroundColor: const Color(0xFFECE7EC)))),
+        SizedBox(width: 30, child: Text('${counts[i]}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: ink))),
+      ]))),
+      if (logged > 0) Text('$logged mood check-ins saved in the last 30 days · this is a personal reflection tool, not a diagnosis.', style: const TextStyle(fontSize: 10, color: Color(0xFF777D92))),
+    ]));
+  }
+
   Widget insightsPage() {
     final week = List<int>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
@@ -850,6 +922,8 @@ class _RiseHomeState extends State<RiseHome> {
           const SizedBox(height: 7), Text(daysWithLogs == 0 ? 'Your first check-in starts your progress story.' : 'Based on $daysWithLogs saved day${daysWithLogs == 1 ? '' : 's'} · unlogged days excluded.', style: const TextStyle(fontSize: 11, color: Colors.white70)),
         ]),
       ),
+      habitCategoryInsightsCard(),
+      moodInsightsCard(),
       appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Row(children: [Icon(Icons.bar_chart_rounded, color: Color(0xFFFFA044)), SizedBox(width: 8), Text('Weekly Habit Completion', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: ink))]),
         const SizedBox(height: 5), Text('Your daily rhythm over the last seven days', style: TextStyle(fontSize: 11, color: ink.withOpacity(.6))),
