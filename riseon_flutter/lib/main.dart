@@ -14,6 +14,18 @@ String dateKey([DateTime? date]) {
   return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
 
+class JourneyMountainPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final back = Paint()..color = const Color(0xFF8495A7).withOpacity(.8), mid = Paint()..color = const Color(0xFF526A82), front = Paint()..color = const Color(0xFF344B63);
+    Path p = Path()..moveTo(0, size.height * .72)..lineTo(size.width * .28, size.height * .12)..lineTo(size.width * .48, size.height * .68)..lineTo(size.width * .7, size.height * .25)..lineTo(size.width, size.height * .72)..lineTo(size.width, size.height)..lineTo(0, size.height)..close(); canvas.drawPath(p, back);
+    p = Path()..moveTo(0, size.height * .82)..lineTo(size.width * .42, size.height * .38)..lineTo(size.width * .63, size.height * .78)..lineTo(size.width * .82, size.height * .32)..lineTo(size.width, size.height * .7)..lineTo(size.width, size.height)..lineTo(0, size.height)..close(); canvas.drawPath(p, mid);
+    p = Path()..moveTo(0, size.height * .9)..lineTo(size.width * .32, size.height * .62)..lineTo(size.width * .57, size.height * .86)..lineTo(size.width * .78, size.height * .55)..lineTo(size.width, size.height * .82)..lineTo(size.width, size.height)..lineTo(0, size.height)..close(); canvas.drawPath(p, front);
+  }
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class RiseOnApp extends StatelessWidget {
   const RiseOnApp({super.key});
   @override
@@ -366,34 +378,18 @@ class _RiseHomeState extends State<RiseHome> {
       children: [
         appHeader('Your Journey', 'A bigger, healthier, happier you.'),
         Container(
-          height: 142,
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF28375D), Color(0xFF6574CD), Color(0xFFE98B78)],
-            ),
-            borderRadius: BorderRadius.circular(25),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text('YOUR NEXT CHAPTER', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-              const SizedBox(height: 8),
-              const Text('Small steps become a life transformed.', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Icon(Icons.flag_rounded, color: Colors.white70),
-                  const SizedBox(width: 8),
-                  const Text('Reset  →  Growth  →  Transformation', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ],
-          ),
+          height: 205, margin: const EdgeInsets.only(bottom: 18), clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(27), boxShadow: [BoxShadow(color: const Color(0xFF9A7B78).withOpacity(.16), blurRadius: 18, offset: const Offset(0, 8))], gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE3C8), Color(0xFFFFB77F), Color(0xFF657E9D), Color(0xFF354B68)])),
+          child: Stack(children: [
+            Positioned(right: 26, top: 22, child: Container(width: 58, height: 58, decoration: BoxDecoration(color: const Color(0xFFFFF0B6).withOpacity(.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: const Color(0xFFFFE9A1).withOpacity(.5), blurRadius: 24)]))),
+            Positioned(bottom: -12, left: -15, right: -15, height: 100, child: CustomPaint(painter: JourneyMountainPainter())),
+            Padding(padding: const EdgeInsets.fromLTRB(22, 22, 115, 20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Text('YOUR NEXT CHAPTER', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.8)),
+              const SizedBox(height: 9), const Text('Small steps become a life transformed.', style: TextStyle(color: Colors.white, fontSize: 23, height: 1.12, fontWeight: FontWeight.w900, shadows: [Shadow(color: Colors.black26, blurRadius: 8)])),
+              const SizedBox(height: 10), const Text('Keep rising. Your future is built today.', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+            ])),
+            Positioned(right: 25, bottom: 20, child: Icon(Icons.hiking_rounded, color: Colors.white, size: 55)),
+          ]),
         ),
         appCard(Row(children: [const Icon(Icons.celebration_outlined, color: coral), const SizedBox(width: 10), Expanded(child: Text('You are on Day $journeyDay. The goal is growth, not perfection. Missed days never erase your progress.', style: const TextStyle(color: ink, fontWeight: FontWeight.w600)))]), color: const Color(0xFFFFF0EE)),
         ...cards,
