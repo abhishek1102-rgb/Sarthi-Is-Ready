@@ -542,6 +542,19 @@ class _RiseHomeState extends State<RiseHome> {
       ]), color: const Color(0xFFFFF0EE)),
       const Padding(padding: EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text('Choose your life areas', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: ink))),
       ...List.generate(goals.length, goalTile),
+      Container(
+        width: double.infinity, margin: const EdgeInsets.only(bottom: 14), padding: const EdgeInsets.all(19),
+        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF342C49), Color(0xFF625A83), Color(0xFF9A7791)]), borderRadius: BorderRadius.circular(25), boxShadow: [BoxShadow(color: const Color(0xFF342C49).withOpacity(.15), blurRadius: 18, offset: const Offset(0, 7))]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD89B), size: 21), SizedBox(width: 8), Text('YOUR PERSONAL RISE', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
+          const SizedBox(height: 13), const Text('Become who you\'re\nmeant to be.', style: TextStyle(color: Colors.white, fontSize: 26, height: 1.12, fontWeight: FontWeight.w900, letterSpacing: -.6)),
+          const SizedBox(height: 10), Text('Day $journeyDay of your journey · progress over perfection', style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 15), Row(children: [
+            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14)), child: Text('$active life areas', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))),
+            const SizedBox(width: 8), Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14)), child: Text('${done.where((v) => v).length}/${habits.length} habits today', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))),
+          ]),
+        ]),
+      ),
       appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('Your data & preferences', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: ink)),
         const SizedBox(height: 5),
