@@ -267,28 +267,81 @@ class _RiseHomeState extends State<RiseHome> {
     ]);
   }
 
+  final goalDescriptions = ['Build energy, strength and a healthier rhythm.','Grow skills, impact and professional confidence.','Create financial stability and explore ventures.','Make more time for connection and family happiness.','Strengthen inner calm, purpose and spiritual practice.'];
+  final goalIcons = [Icons.favorite_rounded, Icons.rocket_launch_rounded, Icons.account_balance_wallet_rounded, Icons.family_restroom_rounded, Icons.self_improvement_rounded];
+  final goalColors = [coral, const Color(0xFF6574CD), teal, const Color(0xFFE69A3A), const Color(0xFF8D65CF)];
+
+  Future<void> editGoal(int i) async {
+    final why = TextEditingController(text: prefs.getString('riseon_goal_why_$i') ?? '');
+    final target = TextEditingController(text: prefs.getString('riseon_goal_target_$i') ?? '');
+    final action = TextEditingController(text: prefs.getString('riseon_goal_action_$i') ?? '');
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: Text('Make ${goals[i]} personal'),
+      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: why, maxLines: 2, decoration: const InputDecoration(labelText: 'Why does this matter to me?')),
+        TextField(controller: target, decoration: const InputDecoration(labelText: 'Milestone / target')),
+        TextField(controller: action, maxLines: 2, decoration: const InputDecoration(labelText: 'My next small action')),
+      ])),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () async {
+        await prefs.setString('riseon_goal_why_$i', why.text.trim());
+        await prefs.setString('riseon_goal_target_$i', target.text.trim());
+        await prefs.setString('riseon_goal_action_$i', action.text.trim());
+        if (mounted) setState(() {});
+        Navigator.pop(ctx);
+      }, child: const Text('Save intention'))],
+    ));
+    why.dispose(); target.dispose(); action.dispose();
+  }
+
+  Widget goalTile(int i) {
+    final selected = goalChecks[i], color = goalColors[i];
+    final why = prefs.getString('riseon_goal_why_$i') ?? '';
+    final target = prefs.getString('riseon_goal_target_$i') ?? '';
+    final action = prefs.getString('riseon_goal_action_$i') ?? '';
+    return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Container(width: 44, height: 44, decoration: BoxDecoration(color: color.withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: Icon(goalIcons[i], color: color)),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(goals[i], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink)),
+          const SizedBox(height: 4), Text(goalDescriptions[i], style: TextStyle(fontSize: 12, color: ink.withOpacity(.65))),
+        ])),
+        Switch(value: selected, activeColor: teal, onChanged: (v) async {
+          setState(() => goalChecks[i] = v);
+          await prefs.setStringList('riseon_goal_checks', goalChecks.map((x) => x ? '1' : '0').toList());
+        }),
+      ]),
+      if (selected && (why.isNotEmpty || target.isNotEmpty || action.isNotEmpty)) ...[
+        if (why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('MY WHY · $why', style: const TextStyle(fontSize: 12, color: ink, fontWeight: FontWeight.w600))),
+        if (target.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('MILESTONE · $target', style: const TextStyle(fontSize: 12, color: ink))),
+        if (action.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('NEXT STEP · $action', style: const TextStyle(fontSize: 12, color: teal, fontWeight: FontWeight.w700))),
+      ],
+      Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => editGoal(i), icon: const Icon(Icons.edit_note, size: 18), label: Text(why.isEmpty && target.isEmpty && action.isEmpty ? 'Add your intention' : 'Edit intention'))),
+    ]));
+  }
+
   Widget otherPage() {
-    if (tab == 1) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        appHeader('Habits', 'Build your own routine'),
-        Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: addHabit, icon: const Icon(Icons.add), label: const Text('Add Habit'))),
-        ...List.generate(habits.length, habitTile),
-      ]);
-    }
+    if (tab == 1) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      appHeader('Habits', 'Build your own routine'),
+      Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: addHabit, icon: const Icon(Icons.add), label: const Text('Add Habit'))),
+      ...List.generate(habits.length, habitTile),
+    ]);
     if (tab == 2) return journeyPage();
     if (tab == 3) return insightsPage();
+    final active = goalChecks.where((v) => v).length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      appHeader('Your goals', 'Make growth part of every day.'),
-      ...List.generate(goals.length, (i) => appCard(CheckboxListTile(
-        value: goalChecks[i],
-        onChanged: (v) async {
-          setState(() => goalChecks[i] = v ?? false);
-          await prefs.setStringList('riseon_goal_checks', goalChecks.map((x) => x ? '1' : '0').toList());
-        },
-        title: Text(goals[i], style: const TextStyle(fontWeight: FontWeight.w800, color: ink)),
-        subtitle: const Text('Personal growth focus'),
-        secondary: const Icon(Icons.stars, color: Color(0xFFFFA044)),
-      ))),
+      appHeader('Your direction', 'Choose what matters. Make it personal.'),
+      appCard(Row(children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('LIFE AREAS IN FOCUS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1, color: ink)),
+          const SizedBox(height: 6), Text('$active of 5 selected', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: ink)),
+          const SizedBox(height: 4), Text(active == 0 ? 'Start with one area you want to grow.' : 'Your growth begins with a clear intention.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65))),
+        ])),
+        SizedBox(width: 54, height: 54, child: Stack(alignment: Alignment.center, children: [CircularProgressIndicator(value: active / 5, strokeWidth: 6, color: teal, backgroundColor: const Color(0xFFE9DDE0)), Text('$active/5', style: const TextStyle(fontWeight: FontWeight.w900, color: ink))])),
+      ], color: const Color(0xFFFFF0EE))),
+      const Padding(padding: EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text('Choose your life areas', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: ink))),
+      ...List.generate(goals.length, goalTile),
+      appCard(const Row(children: [Icon(Icons.lightbulb_outline, color: Color(0xFFFFA044)), SizedBox(width: 10), Expanded(child: Text('You don’t need to change everything at once. Choose one area, define your reason, and take one small step.', style: TextStyle(color: ink, fontWeight: FontWeight.w600)))]), color: const Color(0xFFFFF7E8)),
     ]);
   }
 
