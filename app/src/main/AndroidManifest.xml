@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="Sarthi Is Ready"
+        android:label="RISEON"
+        android:icon="@drawable/ic_riseon"
         android:allowBackup="true"
         android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true">
