@@ -18,10 +18,32 @@ String dateKey([DateTime? date]) {
 class JourneyMountainPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final back = Paint()..color = const Color(0xFF8495A7).withOpacity(.8), mid = Paint()..color = const Color(0xFF526A82), front = Paint()..color = const Color(0xFF344B63);
-    Path p = Path()..moveTo(0, size.height * .72)..lineTo(size.width * .28, size.height * .12)..lineTo(size.width * .48, size.height * .68)..lineTo(size.width * .7, size.height * .25)..lineTo(size.width, size.height * .72)..lineTo(size.width, size.height)..lineTo(0, size.height)..close(); canvas.drawPath(p, back);
-    p = Path()..moveTo(0, size.height * .82)..lineTo(size.width * .42, size.height * .38)..lineTo(size.width * .63, size.height * .78)..lineTo(size.width * .82, size.height * .32)..lineTo(size.width, size.height * .7)..lineTo(size.width, size.height)..lineTo(0, size.height)..close(); canvas.drawPath(p, mid);
-    p = Path()..moveTo(0, size.height * .9)..lineTo(size.width * .32, size.height * .62)..lineTo(size.width * .57, size.height * .86)..lineTo(size.width * .78, size.height * .55)..lineTo(size.width, size.height * .82)..lineTo(size.width, size.height)..lineTo(0, size.height)..close(); canvas.drawPath(p, front);
+    final sky = Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF6D87A5), Color(0xFFFAAE79), Color(0xFFFFD99C)]).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, sky);
+    final sun = Paint()..color = const Color(0xFFFFE5A3).withOpacity(.95);
+    canvas.drawCircle(Offset(size.width*.76,size.height*.12), size.height*.12, sun);
+    final far = Paint()..color = const Color(0xFF9BA9B2).withOpacity(.85);
+    final mid = Paint()..color = const Color(0xFF647D91);
+    final near = Paint()..color = const Color(0xFF354F65);
+    Path p = Path()..moveTo(0,size.height*.7)..lineTo(size.width*.18,size.height*.24)..lineTo(size.width*.34,size.height*.58)..lineTo(size.width*.53,size.height*.12)..lineTo(size.width*.78,size.height*.66)..lineTo(size.width,size.height*.3)..lineTo(size.width,size.height)..lineTo(0,size.height)..close();
+    canvas.drawPath(p,far);
+    p = Path()..moveTo(0,size.height*.82)..lineTo(size.width*.32,size.height*.42)..lineTo(size.width*.48,size.height*.7)..lineTo(size.width*.73,size.height*.28)..lineTo(size.width,size.height*.73)..lineTo(size.width,size.height)..lineTo(0,size.height)..close();
+    canvas.drawPath(p,mid);
+    p = Path()..moveTo(0,size.height*.9)..lineTo(size.width*.28,size.height*.66)..lineTo(size.width*.48,size.height*.78)..lineTo(size.width*.72,size.height*.51)..lineTo(size.width,size.height*.83)..lineTo(size.width,size.height)..lineTo(0,size.height)..close();
+    canvas.drawPath(p,near);
+    // Warm summit trail, flag and a small hiker silhouette on the ridge.
+    final trail = Paint()..color = const Color(0xFFFFD39B)..strokeWidth=3..strokeCap=StrokeCap.round;
+    canvas.drawLine(Offset(size.width*.66,size.height*.8),Offset(size.width*.79,size.height*.55),trail);
+    final person = Paint()..color = const Color(0xFF24364A)..strokeWidth=5..strokeCap=StrokeCap.round;
+    final hx=size.width*.79, hy=size.height*.53;
+    canvas.drawCircle(Offset(hx,hy-size.height*.055),size.height*.027,person);
+    canvas.drawLine(Offset(hx,hy),Offset(hx-size.width*.015,hy+size.height*.1),person);
+    canvas.drawLine(Offset(hx,hy+size.height*.025),Offset(hx+size.width*.045,hy+size.height*.08),person);
+    canvas.drawLine(Offset(hx-size.width*.015,hy+size.height*.1),Offset(hx-size.width*.04,hy+size.height*.17),person);
+    canvas.drawLine(Offset(hx-size.width*.015,hy+size.height*.1),Offset(hx+size.width*.035,hy+size.height*.16),person);
+    final flag=Paint()..color=const Color(0xFFE85B5B);
+    canvas.drawLine(Offset(size.width*.86,size.height*.32),Offset(size.width*.86,size.height*.48),Paint()..color=const Color(0xFF354F65)..strokeWidth=2);
+    canvas.drawPath(Path()..moveTo(size.width*.86,size.height*.32)..lineTo(size.width*.94,size.height*.35)..lineTo(size.width*.86,size.height*.4)..close(),flag);
   }
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
