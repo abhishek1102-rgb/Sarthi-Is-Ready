@@ -743,7 +743,7 @@ class _RiseHomeState extends State<RiseHome> {
     var scheduled = DateTime(next.year, next.month, next.day, picked.hour, picked.minute);
     if (!scheduled.isAfter(next)) scheduled = scheduled.add(const Duration(days: 1));
     await prefs.setInt('riseon_reminder_minutes', minutes);
-    await prefs.setBool('riseon_reminder_enabled', !enabled || true);
+    await prefs.setBool('riseon_reminder_enabled', true);
     const details = NotificationDetails(android: AndroidNotificationDetails('riseon_daily', 'RISEON Daily Check-in', channelDescription: 'A gentle daily reminder to complete your habits and reflection', importance: Importance.defaultImportance, priority: Priority.defaultPriority));
     await riseNotifications.zonedSchedule(101, 'Your RISEON moment 🌅', 'Take a minute to check in, celebrate progress and choose your next small step.', tz.TZDateTime.from(scheduled, tz.local), details, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, matchDateTimeComponents: DateTimeComponents.time);
     if (mounted) setState(() {});
