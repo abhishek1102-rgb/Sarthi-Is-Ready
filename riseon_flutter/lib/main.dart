@@ -459,6 +459,7 @@ class _RiseHomeState extends State<RiseHome> {
           const SizedBox(height: 5), Text('${((journeyDay.clamp(0, 1095) / 1095) * 100).round()}% of your 3-year journey', style: const TextStyle(fontSize: 11, color: Color(0xFF777D92), fontWeight: FontWeight.w700)),
         ]), color: const Color(0xFFFFF0EE)),
         ...cards,
+        milestoneRoadmapCard(),
         resetCalendarCard(),
       ],
     );
