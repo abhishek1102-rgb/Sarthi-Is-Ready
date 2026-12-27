@@ -241,7 +241,7 @@ class _RiseHomeState extends State<RiseHome> {
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Your RISEON backup'),
       content: SizedBox(width: double.maxFinite, child: SingleChildScrollView(child: SelectableText(jsonText))),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done')), FilledButton.icon(onPressed: () async { await Clipboard.setData(ClipboardData(text: jsonText)); if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Backup JSON copied to clipboard.'))); }, icon: const Icon(Icons.copy_rounded), label: const Text('Copy backup'))],
     ));
   }
 
@@ -581,6 +581,15 @@ class _RiseHomeState extends State<RiseHome> {
     ]));
   }
 
+  Widget _rangeMetric(String label, String value, Color color) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 3),
+    child: Column(children: [
+      Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 9, letterSpacing: .5, fontWeight: FontWeight.w900, color: ink.withOpacity(.55))),
+      const SizedBox(height: 6),
+      Text(value, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: color)),
+    ]),
+  );
+
   Widget insightsPage() {
     final week = List<int>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
@@ -593,6 +602,24 @@ class _RiseHomeState extends State<RiseHome> {
     });
     final active = loggedDays.where((v) => v).length;
     final total = week.fold<int>(0, (a, b) => a + b);
+    int completionForRange(int days) {
+      var completed = 0;
+      var possible = 0;
+      for (var i = 0; i < days; i++) {
+        final day = DateTime.now().subtract(Duration(days: i));
+        final values = prefs.getStringList('riseon_done_${dateKey(day)}');
+        if (values == null) continue;
+        final denominator = prefs.getInt('riseon_habit_count_${dateKey(day)}') ?? values.length;
+        if (denominator <= 0) continue;
+        completed += values.where((v) => v == '1').length;
+        possible += denominator;
+      }
+      return possible == 0 ? 0 : (completed / possible * 100).round();
+    }
+    final monthPercent = completionForRange(30);
+    final quarterPercent = completionForRange(90);
+    final lifetimeDays = prefs.getKeys().where((k) => k.startsWith('riseon_done_')).length;
+    final lifetimePercent = completionForRange(max(1, DateTime.now().difference(journeyStart).inDays + 1));
     final weekRates = List<double>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
       final values = prefs.getStringList('riseon_done_${dateKey(day)}');
@@ -629,6 +656,19 @@ class _RiseHomeState extends State<RiseHome> {
             const SizedBox(height: 8), Text(['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1], style: TextStyle(fontSize: 11, fontWeight: day.day == DateTime.now().day ? FontWeight.w900 : FontWeight.w500, color: ink)),
           ]));
         }))),
+      ])),
+      appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Beyond this week', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink)),
+        const SizedBox(height: 5),
+        Text('Longer-range consistency, calculated from saved check-ins only.', style: TextStyle(fontSize: 11, color: ink.withOpacity(.6))),
+        const SizedBox(height: 14),
+        Row(children: [
+          Expanded(child: _rangeMetric('30 DAYS', '$monthPercent%', coral)),
+          Expanded(child: _rangeMetric('90 DAYS', '$quarterPercent%', teal)),
+          Expanded(child: _rangeMetric('YOUR JOURNEY', '$lifetimePercent%', const Color(0xFF6574CD))),
+        ]),
+        const SizedBox(height: 8),
+        Text('$lifetimeDays saved check-in days found in your local history.', style: TextStyle(fontSize: 11, color: ink.withOpacity(.55))),
       ])),
       Row(children: [
         Expanded(child: appCard(Column(children: [const Icon(Icons.calendar_month, color: teal), const Text('Active Days'), Text('$active / 7', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: teal))]))),
