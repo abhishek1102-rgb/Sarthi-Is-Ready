@@ -305,9 +305,9 @@ class _RiseHomeState extends State<RiseHome> {
 
   Widget todayPage() {
     final hour = DateTime.now().hour;
-    final greeting = hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening ✨';
+    final greeting = hour < 12 ? 'Good Morning, Abhishek! ☀️' : hour < 17 ? 'Good Afternoon, Abhishek! 🌤️' : 'Good Evening, Abhishek! ✨';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      appHeader(greeting, 'Small steps. A stronger you.', gradient: true),
+      appHeader(greeting, 'A new day to move closer to your best self.', gradient: true),
       appCard(Row(children: [Container(width: 44, height: 44, decoration: BoxDecoration(color: const Color(0xFFEAF6F0), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.flag_rounded, color: Color(0xFF249C78))), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$journeyPhase  ·  DAY $journeyDay', style: const TextStyle(fontWeight: FontWeight.w900, color: ink, letterSpacing: .4)), const SizedBox(height: 4), Text('Every restart is progress. Keep moving forward.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65)))])), IconButton(onPressed: () => setState(() => tab = 2), icon: const Icon(Icons.arrow_forward_rounded, color: coral))])),
       RiseMascot(progress: habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round()),
       appCard(Row(children: [Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF6574CD).withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.spa_rounded, color: Color(0xFF6574CD))), const SizedBox(width: 12), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Feeling overwhelmed?', style: TextStyle(fontWeight: FontWeight.w900, color: ink)), SizedBox(height: 3), Text('Take a 60-second reset, then choose one tiny step.', style: TextStyle(fontSize: 12, color: Color(0xFF777D92)))])), FilledButton(onPressed: quickReset, child: const Text('Reset'))])),
@@ -490,11 +490,11 @@ class _RiseHomeState extends State<RiseHome> {
     final action = prefs.getString('riseon_goal_action_$i') ?? '';
     return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Container(width: 44, height: 44, decoration: BoxDecoration(color: color.withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: Icon(goalIcons[i], color: color)),
-        const SizedBox(width: 12),
+        Container(width: 48, height: 48, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withOpacity(.18), color.withOpacity(.08)]), borderRadius: BorderRadius.circular(16), border: Border.all(color: color.withOpacity(.12))), child: Icon(goalIcons[i], color: color, size: 25)),
+        const SizedBox(width: 13),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(goals[i], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink)),
-          const SizedBox(height: 4), Text(goalDescriptions[i], style: TextStyle(fontSize: 12, color: ink.withOpacity(.65))),
+          Text(goals[i], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink, letterSpacing: -.2)),
+          const SizedBox(height: 4), Text(goalDescriptions[i], style: TextStyle(fontSize: 12, height: 1.25, color: ink.withOpacity(.65))),
         ])),
         Switch(value: selected, activeColor: teal, onChanged: (v) async {
           setState(() => goalChecks[i] = v);
