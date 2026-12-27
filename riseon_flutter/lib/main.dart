@@ -76,11 +76,11 @@ class RiseMascot extends StatefulWidget {
 class _RiseMascotState extends State<RiseMascot> with TickerProviderStateMixin {
   int cheer = 0;
   late final AnimationController floatMotion = AnimationController(vsync: this, duration: const Duration(milliseconds: 2100))..repeat(reverse: true);
-  late final AnimationController celebrate = AnimationController(vsync: this, duration: const Duration(milliseconds: 850));
+  late final AnimationController celebrate = AnimationController(vsync: this, duration: const Duration(milliseconds: 850))..value = 1;
   @override
   void didUpdateWidget(covariant RiseMascot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.progress >= 100 && oldWidget.progress < 100) celebrate.forward(from: 0);
+    if (widget.progress >= 100 && oldWidget.progress < 100) celebrate.forward(from: 0);\n    if (widget.progress > oldWidget.progress && widget.progress < 100) floatMotion.forward(from: 0);
     if (widget.journeyDay != oldWidget.journeyDay && widget.journeyDay % 30 == 0) celebrate.forward(from: 0);
   }
   @override
@@ -403,10 +403,10 @@ class _RiseHomeState extends State<RiseHome> {
   }
 
   Widget journeyPage() {
-    final titles = ['Reset · Days 1–90', 'Growth & Mastery · Days 91–365', 'Life Transformation · Days 366–1,095'];
+    final titles = ['PHASE 1  ·  RESET  ·  90 DAYS', 'PHASE 2  ·  GROWTH & MASTERY  ·  275 DAYS', 'PHASE 3  ·  LIFE TRANSFORMATION  ·  730 DAYS'];
     final current = journeyDay <= 90 ? 0 : journeyDay <= 365 ? 1 : 2;
     final progressValues = [journeyDay.clamp(0, 90) / 90, ((journeyDay - 90).clamp(0, 275)) / 275, ((journeyDay - 365).clamp(0, 730)) / 730];
-    final descriptions = ['Build consistency, energy and core habits.', 'Improve fitness, productivity, skills and financial discipline.', 'Create a stronger, successful and balanced life.'];
+    final descriptions = ['Build discipline, establish routines, break unhealthy patterns and create a strong foundation.', 'Turn consistency into measurable growth across health, career, finances, spirituality and lifestyle.', 'Build lasting health, financial growth, career success, emotional stability, relationships and purpose.'];
     const icons = [Icons.flag, Icons.spa, Icons.emoji_events];
     const colors = [teal, Color(0xFFFFA044), coral];
     final cards = <Widget>[];
@@ -416,7 +416,7 @@ class _RiseHomeState extends State<RiseHome> {
         Container(width: 48, height: 48, decoration: BoxDecoration(color: colors[i].withOpacity(.13), borderRadius: BorderRadius.circular(16)), child: Icon(icons[i], size: 26, color: colors[i])),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(titles[i], style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: ink, letterSpacing: -.25)),
+          Text(titles[i], style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: ink, letterSpacing: -.25)),
           const SizedBox(height: 5),
           Text(descriptions[i], style: TextStyle(fontSize: 12, height: 1.25, color: ink.withOpacity(.72))),
           const SizedBox(height: 11),
@@ -435,7 +435,7 @@ class _RiseHomeState extends State<RiseHome> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        appHeader('Your Journey', 'A bigger, healthier, happier you.'),
+        appHeader('Your Journey', '1,095 days. Three phases. A life transformed.'),
         Container(
           height: 205, margin: const EdgeInsets.only(bottom: 18), clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(27), boxShadow: [BoxShadow(color: const Color(0xFF9A7B78).withOpacity(.16), blurRadius: 18, offset: const Offset(0, 8))], gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE3C8), Color(0xFFFFB77F), Color(0xFF657E9D), Color(0xFF354B68)])),
@@ -450,11 +450,55 @@ class _RiseHomeState extends State<RiseHome> {
             Positioned(right: 25, bottom: 20, child: Icon(Icons.hiking_rounded, color: Colors.white, size: 55)),
           ]),
         ),
-        appCard(Row(children: [const Icon(Icons.celebration_outlined, color: coral), const SizedBox(width: 10), Expanded(child: Text('You are on Day $journeyDay. The goal is growth, not perfection. Missed days never erase your progress.', style: const TextStyle(color: ink, fontWeight: FontWeight.w600)))]), color: const Color(0xFFFFF0EE)),
+        appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n          Row(children: [const Icon(Icons.auto_awesome_rounded, color: coral), const SizedBox(width: 8), Text('CURRENT CHAPTER  ·  $journeyPhase', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: ink, letterSpacing: .5))]),\n          const SizedBox(height: 8), Text('Day $journeyDay of 1,095  ·  Phase day $phaseDay of $phaseLength', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: ink)),\n          const SizedBox(height: 5), const Text('The 90-day Reset is your launchpad—not the finish line. Keep building through Growth & Mastery and into Life Transformation. Missed days never erase your progress.', style: TextStyle(fontSize: 12, height: 1.35, color: Color(0xFF777D92), fontWeight: FontWeight.w600)),\n          const SizedBox(height: 12), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: (journeyDay.clamp(0, 1095) / 1095).toDouble(), minHeight: 9, backgroundColor: const Color(0xFFE8E2E8), valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD79C4C)))),\n          const SizedBox(height: 5), Text('${((journeyDay.clamp(0, 1095) / 1095) * 100).round()}% of your 3-year journey', style: const TextStyle(fontSize: 11, color: Color(0xFF777D92), fontWeight: FontWeight.w700)),\n        ]), color: const Color(0xFFFFF0EE)),
         ...cards,
         resetCalendarCard(),
       ],
     );
+  }
+
+  Widget milestoneRoadmapCard() {
+    const milestones = [
+      {'day': 30, 'title': 'Consistency takes root', 'detail': 'Notice your triggers, protect your routines and celebrate showing up.'},
+      {'day': 60, 'title': 'Build your rhythm', 'detail': 'Strengthen repeatable habits and start seeing early lifestyle shifts.'},
+      {'day': 90, 'title': 'Reset complete · Foundation built', 'detail': 'Review your baseline, wins and lessons. Set measurable Growth & Mastery targets.'},
+      {'day': 180, 'title': 'Growth becomes measurable', 'detail': 'Track progress in fitness, skills, money habits and personal wellbeing.'},
+      {'day': 270, 'title': 'Master your systems', 'detail': 'Make routines resilient to travel, pressure and imperfect weeks.'},
+      {'day': 365, 'title': 'One year of growth', 'detail': 'Review outcomes across life areas and design your next-year strategy.'},
+      {'day': 540, 'title': 'Transformation compounds', 'detail': 'Build deeper capability, stronger relationships and lasting healthy systems.'},
+      {'day': 730, 'title': 'Two-year milestone', 'detail': 'Measure meaningful changes and refine your purpose-led priorities.'},
+      {'day': 1095, 'title': 'Life Transformation · 3 years', 'detail': 'Celebrate the long arc: health, career, finances, relationships, peace and purpose.'},
+    ];
+    return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Row(children: [Icon(Icons.flag_circle_rounded, color: Color(0xFFD79C4C)), SizedBox(width: 9), Expanded(child: Text('THE 3-YEAR MILESTONE MAP', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: ink)))]),
+      const SizedBox(height: 5),
+      Text('A long-term path with meaningful checkpoints—not just a habit streak.', style: TextStyle(fontSize: 11, color: ink.withOpacity(.65))),
+      const SizedBox(height: 12),
+      ...milestones.map((m) {
+        final d = m['day'] as int;
+        final reached = journeyDay >= d;
+        final active = journeyDay < d && (d == 30 || journeyDay >= (milestones[milestones.indexOf(m)-1]['day'] as int));
+        final phase = d <= 90 ? 'RESET' : d <= 365 ? 'GROWTH' : 'TRANSFORMATION';
+        return Container(
+          margin: const EdgeInsets.only(bottom: 9),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: reached ? const Color(0xFFEAF5EF) : active ? const Color(0xFFFFF3E3) : const Color(0xFFF6F3F6), borderRadius: BorderRadius.circular(16), border: Border.all(color: reached ? teal.withOpacity(.22) : active ? const Color(0xFFD79C4C).withOpacity(.3) : const Color(0xFFEDE7EC))),
+          child: Row(children: [
+            Container(width: 35, height: 35, decoration: BoxDecoration(color: reached ? teal.withOpacity(.12) : const Color(0xFFD79C4C).withOpacity(.12), borderRadius: BorderRadius.circular(12)), child: Icon(reached ? Icons.check_rounded : Icons.flag_rounded, color: reached ? teal : const Color(0xFFD79C4C), size: 19)),
+            const SizedBox(width: 10),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('DAY $d  ·  $phase', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: reached ? teal : const Color(0xFF9C7338), letterSpacing: .5)),
+              const SizedBox(height: 3),
+              Text(m['title'] as String, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: ink)),
+              const SizedBox(height: 3),
+              Text(m['detail'] as String, style: TextStyle(fontSize: 10, height: 1.25, color: ink.withOpacity(.68))),
+            ])),
+            const SizedBox(width: 5),
+            Text(reached ? 'DONE' : 'UP NEXT', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: reached ? teal : const Color(0xFF9C7338))),
+          ]),
+        );
+      }),
+    ]));
   }
 
   Widget resetCalendarCard() {
