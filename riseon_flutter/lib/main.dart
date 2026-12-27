@@ -226,9 +226,14 @@ class _RiseHomeState extends State<RiseHome> {
 
   Widget appCard(Widget child, {Color color = Colors.white}) => Container(
         width: double.infinity,
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFEDE7E9))),
+        margin: const EdgeInsets.only(bottom: 13),
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFF0E7E7), width: .8),
+          boxShadow: [BoxShadow(color: const Color(0xFF59444A).withOpacity(.045), blurRadius: 16, offset: const Offset(0, 5))],
+        ),
         child: child,
       );
 
@@ -303,12 +308,12 @@ class _RiseHomeState extends State<RiseHome> {
     final greeting = hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening ✨';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader(greeting, 'Small steps. A stronger you.', gradient: true),
-      appCard(Row(children: [const Icon(Icons.route_rounded, color: Color(0xFF6574CD)), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$journeyPhase  ·  DAY $journeyDay', style: const TextStyle(fontWeight: FontWeight.w900, color: ink, letterSpacing: .6)), const SizedBox(height: 3), Text('Your journey is yours. Every restart is progress.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65)))])), TextButton(onPressed: () => setState(() => tab = 2), child: const Text('Roadmap'))])),
+      appCard(Row(children: [Container(width: 44, height: 44, decoration: BoxDecoration(color: const Color(0xFFEAF6F0), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.flag_rounded, color: Color(0xFF249C78))), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$journeyPhase  ·  DAY $journeyDay', style: const TextStyle(fontWeight: FontWeight.w900, color: ink, letterSpacing: .4)), const SizedBox(height: 4), Text('Every restart is progress. Keep moving forward.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65)))])), IconButton(onPressed: () => setState(() => tab = 2), icon: const Icon(Icons.arrow_forward_rounded, color: coral))])),
       RiseMascot(progress: habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round()),
       appCard(Row(children: [Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF6574CD).withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.spa_rounded, color: Color(0xFF6574CD))), const SizedBox(width: 12), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Feeling overwhelmed?', style: TextStyle(fontWeight: FontWeight.w900, color: ink)), SizedBox(height: 3), Text('Take a 60-second reset, then choose one tiny step.', style: TextStyle(fontSize: 12, color: Color(0xFF777D92)))])), FilledButton(onPressed: quickReset, child: const Text('Reset'))])),
       progressCard(),
       Row(children: [
-        const Text('Your daily habits', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: ink)),
+        const Text('Today’s Habits', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -.4, color: ink)),
         const Spacer(),
         TextButton(onPressed: () => setState(() => tab = 1), child: const Text('See all')),
       ]),
