@@ -235,7 +235,7 @@ class _RiseHomeState extends State<RiseHome> {
         ])),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')), FilledButton(onPressed: () async {
           if (nextAction.text.trim().isNotEmpty) {
-            await prefs.setString('riseon_reset_action_\u0024{dateKey()}', nextAction.text.trim());
+            await prefs.setString('riseon_reset_action_${dateKey()}', nextAction.text.trim());
           }
           if (mounted) setState(() {});
           Navigator.pop(ctx);
