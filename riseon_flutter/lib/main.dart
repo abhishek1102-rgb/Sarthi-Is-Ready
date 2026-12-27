@@ -353,30 +353,24 @@ class _RiseHomeState extends State<RiseHome> {
     const colors = [teal, Color(0xFFFFA044), coral];
     final cards = <Widget>[];
     for (var i = 0; i < 3; i++) {
-      cards.add(appCard(
-        Row(
-          children: [
-            Icon(icons[i], size: 30, color: colors[i]),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(titles[i], style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: ink)),
-                  const SizedBox(height: 6),
-                  Text(descriptions[i], style: TextStyle(color: ink.withOpacity(.7))),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(value: progressValues[i].toDouble(), color: colors[i], backgroundColor: const Color(0xFFE8E5E8), minHeight: 7),
-                  ),
-                ],
-              ),
-            ),
-            Icon(i == current ? Icons.flag_rounded : i < current ? Icons.check_circle_rounded : Icons.lock_outline, color: colors[i]),
-          ],
-        ),
-      ));
+      final stageProgress = (progressValues[i] * 100).round();
+      cards.add(appCard(Row(children: [
+        Container(width: 48, height: 48, decoration: BoxDecoration(color: colors[i].withOpacity(.13), borderRadius: BorderRadius.circular(16)), child: Icon(icons[i], size: 26, color: colors[i])),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(titles[i], style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: ink, letterSpacing: -.25)),
+          const SizedBox(height: 5),
+          Text(descriptions[i], style: TextStyle(fontSize: 12, height: 1.25, color: ink.withOpacity(.72))),
+          const SizedBox(height: 11),
+          ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progressValues[i].toDouble(), color: colors[i], backgroundColor: const Color(0xFFE8E5E8), minHeight: 8)),
+        ])),
+        const SizedBox(width: 9),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text('$stageProgress%', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: ink)),
+          const SizedBox(height: 5),
+          Icon(i == current ? Icons.arrow_forward_ios_rounded : i < current ? Icons.check_circle_rounded : Icons.lock_outline_rounded, size: 17, color: i == current ? coral : colors[i]),
+        ]),
+      ])));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -511,8 +505,20 @@ class _RiseHomeState extends State<RiseHome> {
 
   Widget otherPage() {
     if (tab == 1) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      appHeader('Habits', 'Build your own routine'),
-      Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: addHabit, icon: const Icon(Icons.add), label: const Text('Add Habit'))),
+      appHeader('Your Habits', 'Small actions. Powerful change.'),
+      appCard(Row(children: [
+        Container(width: 45, height: 45, decoration: BoxDecoration(color: const Color(0xFFEAF6F0), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.checklist_rounded, color: Color(0xFF249C78), size: 25)),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${done.where((v) => v).length} of ${habits.length} completed', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: ink)),
+          const SizedBox(height: 3), Text('Your daily foundation', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65))),
+        ])),
+        SizedBox(width: 52, height: 52, child: Stack(alignment: Alignment.center, children: [
+          CircularProgressIndicator(value: habits.isEmpty ? 0 : done.where((v) => v).length / habits.length, strokeWidth: 6, color: teal, backgroundColor: const Color(0xFFE9DDE0)),
+          Text('${habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round()}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: ink)),
+        ])),
+      ]), color: const Color(0xFFFFF0EE)),
+      Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: addHabit, icon: const Icon(Icons.add_rounded), label: const Text('Add Habit'))),
       ...List.generate(habits.length, habitTile),
     ]);
     if (tab == 2) return journeyPage();
