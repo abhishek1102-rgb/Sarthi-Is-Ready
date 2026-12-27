@@ -227,6 +227,7 @@ class _RiseHomeState extends State<RiseHome> {
       'todayDone': done.map((v) => v ? 1 : 0).toList(),
       'todayMood': mood,
       'todayJournal': journal.text,
+      'dailyHistory': {for (final key in prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_'))) key: prefs.get(key)},
       'goalDetails': List.generate(goals.length, (i) => {
         'why': prefs.getString('riseon_goal_why_$i') ?? '',
         'target': prefs.getString('riseon_goal_target_$i') ?? '',
