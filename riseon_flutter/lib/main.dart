@@ -371,6 +371,10 @@ class _RiseHomeState extends State<RiseHome> {
         throw const FormatException('Invalid goal details');
       }
       final restoredHabits = rawHabits.map((e) => (e as String).trim()).toList();
+      // A validated restore replaces the complete RISEON data set, not just
+      // the keys present in the backup; remove stale local records first.
+      final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start').toList();
+      for (final key in oldKeys) { await prefs.remove(key); }
       await prefs.setStringList('riseon_habits', restoredHabits);
       if (data['journeyStart'] is String) await prefs.setString('riseon_journey_start', data['journeyStart']);
       if (data['goalChecks'] is List) await prefs.setStringList('riseon_goal_checks', (data['goalChecks'] as List).map((v) => v == 1 || v == true ? '1' : '0').toList());
