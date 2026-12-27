@@ -16,7 +16,14 @@ Future<void> initRiseNotifications() async {
 }
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initRiseNotifications();
+  // Notifications are optional at startup. A plugin/timezone failure must never
+  // prevent Flutter from mounting the main app (which otherwise shows a blank screen).
+  try {
+    await initRiseNotifications();
+  } catch (error, stackTrace) {
+    debugPrint('RISEON notification initialization failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
   runApp(const RiseOnApp());
 }
 
