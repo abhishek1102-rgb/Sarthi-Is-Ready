@@ -198,27 +198,16 @@ class _RiseHomeState extends State<RiseHome> {
   }
 
   Widget appHeader(String title, String subtitle, {bool gradient = false}) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-      decoration: BoxDecoration(
-        gradient: gradient ? const LinearGradient(colors: [Color(0xFF3D416B), Color(0xFFED916C), Color(0xFFFFC07C)]) : null,
-        color: gradient ? null : Colors.white,
-        borderRadius: BorderRadius.circular(24),
-      ),
+    return Container(width: double.infinity, margin: const EdgeInsets.only(bottom: 18), padding: const EdgeInsets.fromLTRB(2, 5, 2, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Container(width: 38, height: 38, decoration: BoxDecoration(color: coral, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.wb_twilight, color: Colors.white)),
-          const SizedBox(width: 10),
-          const Text('RISEON', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 1.3, color: ink)),
-          const Spacer(),
-          IconButton(onPressed: () => setState(() => tab = 4), icon: const Icon(Icons.person_outline)),
+          Container(width: 42, height: 42, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFE95A58), Color(0xFFFF947A)], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(14), boxShadow: [BoxShadow(color: coral.withOpacity(.22), blurRadius: 12, offset: const Offset(0, 5))]), child: const Icon(Icons.wb_twilight_rounded, color: Colors.white, size: 25)),
+          const SizedBox(width: 11), const Text('RISEON', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, letterSpacing: -.5, color: ink)), const Spacer(),
+          IconButton(onPressed: () => setState(() => tab = 4), icon: const Icon(Icons.notifications_none_rounded, color: ink)),
+          Container(width: 38, height: 38, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFEDE4E4))), child: IconButton(padding: EdgeInsets.zero, onPressed: () => setState(() => tab = 4), icon: const Icon(Icons.person_outline_rounded, color: ink, size: 21))),
         ]),
-        const SizedBox(height: 16),
-        Text(title, style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: gradient ? Colors.white : ink)),
-        const SizedBox(height: 5),
-        Text(subtitle, style: TextStyle(fontSize: 14, color: gradient ? Colors.white70 : ink.withOpacity(.65))),
+        const SizedBox(height: 19), Text(title, style: const TextStyle(fontSize: 29, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.7, color: ink)),
+        const SizedBox(height: 6), Text(subtitle, style: TextStyle(fontSize: 15, color: ink.withOpacity(.72))),
       ]),
     );
   }
