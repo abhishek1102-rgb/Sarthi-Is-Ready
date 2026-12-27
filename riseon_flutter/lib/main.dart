@@ -67,47 +67,54 @@ class RiseOnApp extends StatelessWidget {
 
 class RiseMascot extends StatefulWidget {
   final int progress;
-  const RiseMascot({super.key, required this.progress});
+  final int journeyDay;
+  const RiseMascot({super.key, required this.progress, required this.journeyDay});
   @override
   State<RiseMascot> createState() => _RiseMascotState();
 }
 
-class _RiseMascotState extends State<RiseMascot> with SingleTickerProviderStateMixin {
+class _RiseMascotState extends State<RiseMascot> with TickerProviderStateMixin {
   int cheer = 0;
-  late final AnimationController motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat(reverse: true);
+  late final AnimationController floatMotion = AnimationController(vsync: this, duration: const Duration(milliseconds: 2100))..repeat(reverse: true);
+  late final AnimationController celebrate = AnimationController(vsync: this, duration: const Duration(milliseconds: 850));
   @override
-  void dispose() { motion.dispose(); super.dispose(); }
+  void didUpdateWidget(covariant RiseMascot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.progress >= 100 && oldWidget.progress < 100) celebrate.forward(from: 0);
+    if (widget.journeyDay != oldWidget.journeyDay && widget.journeyDay % 30 == 0) celebrate.forward(from: 0);
+  }
+  @override
+  void dispose() { floatMotion.dispose(); celebrate.dispose(); super.dispose(); }
+
+  String get message {
+    if (widget.progress >= 100) return 'You did it! Today’s promises kept. I’m so proud of you! 🎉';
+    if (widget.progress >= 75) return 'Look at you—almost there! One last little step. 🌟';
+    if (widget.progress >= 40) return 'You’re building momentum. Keep that beautiful streak going! 💪';
+    if (widget.progress > 0) return 'A great start! Every small promise to yourself matters.';
+    if (widget.journeyDay == 1) return 'Day one! A fresh start, and I’m right here with you. 🌱';
+    if (widget.journeyDay % 30 == 0) return 'Another milestone on your journey! Look how far you’ve come. 🏔️';
+    return const ['Ready to rise? Let’s make today count! ✨','Small steps become amazing changes. Shall we begin? 🌈','No pressure, no perfection—just one kind step for yourself.'][cheer % 3];
+  }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(animation: motion, builder: (context, child) {
-    final bob = sin(motion.value * pi) * 3.5;
-    final lines = ['Keep going! You’re building a stronger, healthier you. 💪', 'Every small step counts. I’m cheering for you! 🌟', 'You’ve got this—rise a little every day!'];
-    return GestureDetector(
-      onTap: () => setState(() => cheer = (cheer + 1) % lines.length),
-      child: Container(
-        height: 188, margin: const EdgeInsets.only(bottom: 14), clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(25),
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE7D4), Color(0xFFFFC39A), Color(0xFFF5A17E)]),
-          border: Border.all(color: const Color(0xFFF5D8C8)),
-          boxShadow: [BoxShadow(color: const Color(0xFFB67A63).withOpacity(.12), blurRadius: 18, offset: const Offset(0, 7))],
-        ),
-        child: Stack(children: [
-          Positioned(left: -18, bottom: -35, child: Container(width: 180, height: 100, decoration: BoxDecoration(color: const Color(0xFFDAA16E).withOpacity(.25), borderRadius: BorderRadius.circular(100)))),
-          Positioned(right: -12, bottom: -20, child: Container(width: 175, height: 115, decoration: BoxDecoration(color: const Color(0xFFB78A69).withOpacity(.24), borderRadius: BorderRadius.circular(100)))),
-          Positioned(left: 14, bottom: 10, child: Transform.translate(offset: Offset(0, -bob), child: SizedBox(width: 152, height: 166, child: CustomPaint(painter: RiseHikerPainter())))),
-          Positioned(left: 135, top: 20, right: 12, child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: const Color(0xFFFFF8EA), borderRadius: const BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20), bottomLeft: Radius.circular(20), bottomRight: Radius.circular(5)), boxShadow: [BoxShadow(color: const Color(0xFF8B5D48).withOpacity(.12), blurRadius: 10, offset: const Offset(0, 3))]),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Rise Buddy', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFB94B43))),
-              const SizedBox(height: 5),
-              Text(widget.progress >= 100 ? 'Amazing! You showed up for yourself today. 🎉' : widget.progress > 0 ? lines[cheer] : 'Ready to rise? Let’s make today count! ✨', style: const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF352A42))),
-            ]),
-          )),
-          Positioned(right: 20, bottom: 12, child: Text('Tap to cheer me on', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: const Color(0xFF774E43).withOpacity(.7)))),
-        ]),
-      ),
+  Widget build(BuildContext context) => AnimatedBuilder(animation: Listenable.merge([floatMotion, celebrate]), builder: (context, child) {
+    final bob = sin(floatMotion.value * pi) * 5;
+    final pop = 1 + sin(celebrate.value * pi) * .13;
+    return Container(
+      height: 198, margin: const EdgeInsets.only(bottom: 14), clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE8D5), Color(0xFFFFC49B), Color(0xFFF2A07D)]), border: Border.all(color: const Color(0xFFF5D8C8)), boxShadow: [BoxShadow(color: const Color(0xFFB67A63).withOpacity(.13), blurRadius: 19, offset: const Offset(0, 7))]),
+      child: Stack(children: [
+        Positioned(left: -20,bottom:-35,child:Container(width:190,height:110,decoration:BoxDecoration(color:const Color(0xFFDAA16E).withOpacity(.22),borderRadius:BorderRadius.circular(100)))),
+        Positioned(right:-20,bottom:-40,child:Container(width:200,height:120,decoration:BoxDecoration(color:const Color(0xFFB78A69).withOpacity(.2),borderRadius:BorderRadius.circular(100)))),
+        Positioned(left: 2,bottom: 4,child: Transform.translate(offset:Offset(0,-bob),child:ScaleTransition(scale:celebrate, child: SizedBox(width:158,height:180,child:CustomPaint(painter:RiseHikerPainter()))))),
+        Positioned(left: 137,top: 17,right: 12,child:GestureDetector(onTap:()=>setState(()=>cheer++),child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:12),decoration:BoxDecoration(color:const Color(0xFFFFF9EF),borderRadius:const BorderRadius.only(topLeft:Radius.circular(20),topRight:Radius.circular(20),bottomLeft:Radius.circular(20),bottomRight:Radius.circular(5)),boxShadow:[BoxShadow(color:const Color(0xFF8B5D48).withOpacity(.12),blurRadius:10,offset:const Offset(0,3))]),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          const Text('RISE BUDDY',style:TextStyle(fontSize:11,fontWeight:FontWeight.w900,color:Color(0xFFB94B43),letterSpacing:.8)),
+          const SizedBox(height:6),
+          AnimatedSwitcher(duration:const Duration(milliseconds:380),transitionBuilder:(child,animation)=>FadeTransition(opacity:animation,child:SlideTransition(position:Tween<Offset>(begin:const Offset(0,.12),end:Offset.zero).animate(animation),child:child)),child:Text(message,key:ValueKey(message),style:const TextStyle(fontSize:13,height:1.22,fontWeight:FontWeight.w800,color:Color(0xFF352A42)))),
+          const SizedBox(height:5),const Text('Tap my bubble for a cheer ✨',style:TextStyle(fontSize:9,color:Color(0xFF8B6D5D)))
+        ])))),
+        if(widget.progress>=100) ...List.generate(10,(i)=>Positioned(left:15.0+i*13,top:8+(i%3)*10,child:FadeTransition(opacity:celebrate,child:Text(['✦','✨','•'][i%3],style:TextStyle(color:[Color(0xFFE85B5B),Color(0xFFFFD66B),Color(0xFF6B9D80)][i%3],fontSize:12+(i%3)*3))))),
+      ]),
     );
   });
 }
@@ -115,35 +122,21 @@ class _RiseMascotState extends State<RiseMascot> with SingleTickerProviderStateM
 class RiseHikerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()..style = PaintingStyle.fill;
-    // Backpack silhouette, hiking clothes and boots; custom vector artwork keeps the mascot crisp at every screen size.
-    p.color = const Color(0xFF354A62);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.28,size.height*.43,size.width*.42,size.height*.34), const Radius.circular(22)), p);
-    p.color = const Color(0xFFCB7049);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.18,size.height*.40,size.width*.24,size.height*.35), const Radius.circular(18)), p);
-    p.color = const Color(0xFF293B52);
-    canvas.drawCircle(Offset(size.width*.51,size.height*.25), size.width*.16, p);
-    p.color = const Color(0xFFFFD0A0);
-    canvas.drawCircle(Offset(size.width*.52,size.height*.27), size.width*.125, p);
-    p.color = const Color(0xFF382D32);
-    canvas.drawArc(Rect.fromCircle(center: Offset(size.width*.52,size.height*.18), radius: size.width*.14), pi, pi, true, p);
-    p.color = const Color(0xFFB94B43);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.35,size.height*.37,size.width*.32,size.height*.16), const Radius.circular(14)), p);
-    p.color = const Color(0xFFFFD0A0);
-    canvas.drawLine(Offset(size.width*.35,size.height*.51),Offset(size.width*.22,size.height*.66),p..strokeWidth=11..strokeCap=StrokeCap.round);
-    canvas.drawLine(Offset(size.width*.64,size.height*.51),Offset(size.width*.77,size.height*.64),p..strokeWidth=11..strokeCap=StrokeCap.round);
-    p.color = const Color(0xFF3C536B);
-    canvas.drawLine(Offset(size.width*.42,size.height*.72),Offset(size.width*.36,size.height*.91),p..strokeWidth=15..strokeCap=StrokeCap.round);
-    canvas.drawLine(Offset(size.width*.59,size.height*.72),Offset(size.width*.68,size.height*.89),p..strokeWidth=15..strokeCap=StrokeCap.round);
-    p.color = const Color(0xFF293B52);
-    canvas.drawLine(Offset(size.width*.32,size.height*.92),Offset(size.width*.43,size.height*.92),p..strokeWidth=12..strokeCap=StrokeCap.round);
-    canvas.drawLine(Offset(size.width*.65,size.height*.90),Offset(size.width*.77,size.height*.90),p..strokeWidth=12..strokeCap=StrokeCap.round);
-    p.color = const Color(0xFF6D9A69);
-    canvas.drawCircle(Offset(size.width*.82,size.height*.15), size.width*.035, p);
-    canvas.drawCircle(Offset(size.width*.15,size.height*.24), size.width*.025, p);
+    final p=Paint()..style=PaintingStyle.fill;
+    // Warm-skinned cheerful hiking boy with cap, backpack, trail clothes and friendly facial features.
+    p.color=const Color(0xFFCB7049);canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.22,size.height*.40,size.width*.27,size.height*.37),const Radius.circular(20)),p);
+    p.color=const Color(0xFF354A62);canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.35,size.height*.43,size.width*.32,size.height*.33),const Radius.circular(20)),p);
+    p.color=const Color(0xFFFFD0A0);canvas.drawCircle(Offset(size.width*.52,size.height*.27),size.width*.15,p);
+    p.color=const Color(0xFF293B52);canvas.drawArc(Rect.fromCircle(center:Offset(size.width*.52,size.height*.20),radius:size.width*.15),pi,pi,true,p);canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.37,size.height*.18,size.width*.32,size.height*.05),const Radius.circular(8)),p);
+    p.color=const Color(0xFF352A42);canvas.drawCircle(Offset(size.width*.47,size.height*.27),size.width*.018,p);canvas.drawCircle(Offset(size.width*.57,size.height*.27),size.width*.018,p);
+    p.color=const Color(0xFFB94B43);p.strokeWidth=2.5;p.strokeCap=StrokeCap.round;canvas.drawArc(Rect.fromLTWH(size.width*.46,size.height*.29,size.width*.12,size.height*.07),0,pi,false,p);
+    p.color=const Color(0xFFFFD0A0);p.strokeWidth=11;canvas.drawLine(Offset(size.width*.36,size.height*.52),Offset(size.width*.21,size.height*.66),p);canvas.drawLine(Offset(size.width*.64,size.height*.52),Offset(size.width*.77,size.height*.62),p);
+    p.color=const Color(0xFF3C536B);p.strokeWidth=15;canvas.drawLine(Offset(size.width*.43,size.height*.72),Offset(size.width*.36,size.height*.91),p);canvas.drawLine(Offset(size.width*.59,size.height*.72),Offset(size.width*.68,size.height*.89),p);
+    p.color=const Color(0xFF293B52);p.strokeWidth=12;canvas.drawLine(Offset(size.width*.32,size.height*.92),Offset(size.width*.43,size.height*.92),p);canvas.drawLine(Offset(size.width*.65,size.height*.90),Offset(size.width*.77,size.height*.90),p);
+    p.color=const Color(0xFF6D9A69);canvas.drawCircle(Offset(size.width*.79,size.height*.15),size.width*.035,p);
   }
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
 
 class RiseHome extends StatefulWidget {
@@ -371,7 +364,7 @@ class _RiseHomeState extends State<RiseHome> {
     final greeting = hour < 12 ? 'Good Morning, Abhishek! ☀️' : hour < 17 ? 'Good Afternoon, Abhishek! 🌤️' : 'Good Evening, Abhishek! ✨';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader(greeting, 'A new day to move closer to your best self.', gradient: true),
-      RiseMascot(progress: habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round()),
+      RiseMascot(progress: habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round(), journeyDay: journeyDay),
       progressCard(),
       Row(children: [
         const Text('Today’s Habits', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -.4, color: ink)),
