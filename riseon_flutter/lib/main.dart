@@ -337,7 +337,7 @@ class _RiseHomeState extends State<RiseHome> {
         throw const FormatException('Invalid life area selections');
       }
       if (data['weightLog'] != null &&
-          (data['weightLog'] is! List || (data['weightLog'] as List).any((v) => v is! String || !v.contains(':')))) {
+          (data['weightLog'] is! List || (data['weightLog'] as List).any((v) => v is! String || v.split('|').length != 2 || DateTime.tryParse(v.split('|')[0]) == null || double.tryParse(v.split('|')[1]) == null))) {
         throw const FormatException('Invalid weight history');
       }
       final history = data['dailyHistory'];
@@ -345,6 +345,11 @@ class _RiseHomeState extends State<RiseHome> {
       if (history is Map) {
         for (final entry in history.entries) {
           final key = entry.key.toString(), value = entry.value;
+          final datePart = key.startsWith('riseon_done_') ? key.substring('riseon_done_'.length)
+              : key.startsWith('riseon_habit_count_') ? key.substring('riseon_habit_count_'.length)
+              : key.startsWith('riseon_mood_') ? key.substring('riseon_mood_'.length)
+              : key.startsWith('riseon_note_') ? key.substring('riseon_note_'.length) : '';
+          if (datePart.isEmpty || DateTime.tryParse(datePart) == null) throw const FormatException('Invalid history date');
           if (key.startsWith('riseon_done_')) {
             if (value is! List || value.any((v) => v != '0' && v != '1')) throw const FormatException('Invalid habit log');
           } else if (key.startsWith('riseon_habit_count_') || key.startsWith('riseon_mood_')) {
