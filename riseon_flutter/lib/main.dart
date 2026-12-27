@@ -189,6 +189,7 @@ class _RiseHomeState extends State<RiseHome> {
   Future<void> saveHabit(int index, bool value) async {
     setState(() => done[index] = value);
     await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
+    await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
   }
 
   Future<void> editHabit(int index) async {
@@ -214,6 +215,7 @@ class _RiseHomeState extends State<RiseHome> {
     setState(() { habits.removeAt(index); done.removeAt(index); });
     await prefs.setStringList('riseon_habits', habits);
     await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
+    await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
   }
 
   Future<void> exportBackup() async {
@@ -261,6 +263,7 @@ class _RiseHomeState extends State<RiseHome> {
       done.add(false);
     });
     await prefs.setStringList('riseon_habits', habits);
+    await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
   }
 
   Widget appHeader(String title, String subtitle, {bool gradient = false}) {
@@ -449,8 +452,38 @@ class _RiseHomeState extends State<RiseHome> {
         ),
         appCard(Row(children: [const Icon(Icons.celebration_outlined, color: coral), const SizedBox(width: 10), Expanded(child: Text('You are on Day $journeyDay. The goal is growth, not perfection. Missed days never erase your progress.', style: const TextStyle(color: ink, fontWeight: FontWeight.w600)))]), color: const Color(0xFFFFF0EE)),
         ...cards,
+        resetCalendarCard(),
       ],
     );
+  }
+
+  Widget resetCalendarCard() {
+    final start = DateTime(journeyStart.year, journeyStart.month, journeyStart.day);
+    final today = DateTime.now();
+    final offset = (start.weekday - DateTime.monday) % 7;
+    final dates = List<DateTime>.generate(90, (i) => start.add(Duration(days: i)));
+    return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Row(children: [Icon(Icons.calendar_month_rounded, color: coral), SizedBox(width: 9), Expanded(child: Text('90-Day Reset Calendar', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: ink)))]),
+      const SizedBox(height: 5),
+      Text('${journeyDateLabel(start)} – ${journeyDateLabel(start.add(const Duration(days: 89)))} · real dates, one day at a time', style: TextStyle(fontSize: 11, color: ink.withOpacity(.65))),
+      const SizedBox(height: 14),
+      Row(children: ['M','T','W','T','F','S','S'].map((d) => Expanded(child: Center(child: Text(d, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF7C8294))))).toList()),
+      const SizedBox(height: 8),
+      GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: offset + 90, gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, mainAxisSpacing: 5, crossAxisSpacing: 5, childAspectRatio: .88), itemBuilder: (context, index) {
+        if (index < offset) return const SizedBox.shrink();
+        final day = dates[index - offset];
+        final key = dateKey(day);
+        final log = prefs.getStringList('riseon_done_$key');
+        final completed = log != null && log.any((v) => v == '1');
+        final isToday = dateKey(day) == dateKey(today);
+        final future = day.isAfter(DateTime(today.year, today.month, today.day));
+        final bg = isToday ? coral : completed ? const Color(0xFFE1F4EC) : future ? const Color(0xFFF4F1F4) : Colors.white;
+        final fg = isToday ? Colors.white : completed ? teal : ink.withOpacity(future ? .35 : .75);
+        return Container(decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10), border: Border.all(color: isToday ? coral : completed ? teal.withOpacity(.22) : const Color(0xFFEDE7EC), width: isToday ? 1.5 : .7)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('${day.day}', style: TextStyle(fontSize: 12, fontWeight: isToday ? FontWeight.w900 : FontWeight.w700, color: fg)), Text(completed ? '✓' : future ? '·' : '–', style: TextStyle(fontSize: 9, height: 1.2, color: fg))]));
+      }),
+      const SizedBox(height: 10),
+      const Row(children: [Icon(Icons.circle, size: 9, color: teal), SizedBox(width: 5), Text('At least one habit completed', style: TextStyle(fontSize: 10, color: Color(0xFF777D92))), SizedBox(width: 12), Icon(Icons.circle, size: 9, color: coral), SizedBox(width: 5), Text('Today', style: TextStyle(fontSize: 10, color: Color(0xFF777D92)))]),
+    ]));
   }
 
   Widget insightsPage() {
@@ -463,13 +496,14 @@ class _RiseHomeState extends State<RiseHome> {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
       return prefs.getStringList('riseon_done_${dateKey(day)}') != null;
     });
-    final active = week.where((v) => v > 0).length;
+    final active = loggedDays.where((v) => v).length;
     final total = week.fold<int>(0, (a, b) => a + b);
     final weekRates = List<double>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
       final values = prefs.getStringList('riseon_done_${dateKey(day)}');
       if (values == null || values.isEmpty) return 0.0;
-      return values.where((v) => v == '1').length / values.length;
+      final denominator = prefs.getInt('riseon_habit_count_${dateKey(day)}') ?? values.length;
+      return denominator == 0 ? 0.0 : (values.where((v) => v == '1').length / denominator).clamp(0.0, 1.0);
     });
     final daysWithLogs = loggedDays.where((v) => v).length;
     final percent = daysWithLogs == 0
