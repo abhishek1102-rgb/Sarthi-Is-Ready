@@ -71,7 +71,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     await tester.enterText(find.byType(TextField).last, 'Maya');
     await tester.tap(find.text('Save').last);
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    // The mascot has a repeating animation; pump a fixed interval instead
+    // of pumpAndSettle, which never settles and can destabilize this test.
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.textContaining('Your name · Maya'), findsOneWidget);
   });
 }
