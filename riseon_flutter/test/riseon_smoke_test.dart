@@ -73,7 +73,7 @@ void main() {
     await tester.tap(find.text('Save').last);
     // The mascot has a repeating animation; pump a fixed interval instead
     // of pumpAndSettle, which never settles and can destabilize this test.
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 1000));
     expect(find.textContaining('Your name · Jane'), findsOneWidget);
   });
 }
