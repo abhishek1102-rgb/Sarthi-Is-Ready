@@ -176,8 +176,8 @@ class _RiseMascotState extends State<RiseMascot> with TickerProviderStateMixin {
       child: Stack(children: [
         Positioned(left: -20,bottom:-35,child:Container(width:190,height:110,decoration:BoxDecoration(color:const Color(0xFFDAA16E).withOpacity(.22),borderRadius:BorderRadius.circular(100)))),
         Positioned(right:-20,bottom:-40,child:Container(width:200,height:120,decoration:BoxDecoration(color:const Color(0xFFB78A69).withOpacity(.2),borderRadius:BorderRadius.circular(100)))),
-        Positioned(left: 2,bottom: 4,child: Transform.translate(offset:Offset(0,-bob),child:ScaleTransition(scale:celebrate, child: SizedBox(width:158,height:180,child:CustomPaint(painter:RiseHikerPainter()))))),
-        Positioned(left: 137,top: 17,right: 12,child:GestureDetector(onTap:()=>setState(()=>cheer++),child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:12),decoration:BoxDecoration(color:const Color(0xFFFFF9EF),borderRadius:const BorderRadius.only(topLeft:Radius.circular(20),topRight:Radius.circular(20),bottomLeft:Radius.circular(20),bottomRight:Radius.circular(5)),boxShadow:[BoxShadow(color:const Color(0xFF8B5D48).withOpacity(.12),blurRadius:10,offset:const Offset(0,3))]),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Positioned(left: 2,bottom: 4,child: Transform.translate(offset:Offset(0,-bob),child:ScaleTransition(scale:celebrate, child: SizedBox(width:158,height:180,child:CustomPaint(painter:RiseHikerPainter(variant: cheer % 3)))))),
+        Positioned(left: 137,top: 17,right: 12,child:GestureDetector(onTap:(){ setState(()=>cheer++); celebrate.forward(from:0); },child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:12),decoration:BoxDecoration(color:const Color(0xFFFFF9EF),borderRadius:const BorderRadius.only(topLeft:Radius.circular(20),topRight:Radius.circular(20),bottomLeft:Radius.circular(20),bottomRight:Radius.circular(5)),boxShadow:[BoxShadow(color:const Color(0xFF8B5D48).withOpacity(.12),blurRadius:10,offset:const Offset(0,3))]),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           const Text('RISE BUDDY',style:TextStyle(fontSize:11,fontWeight:FontWeight.w900,color:Color(0xFFB94B43),letterSpacing:.8)),
           const SizedBox(height:6),
           AnimatedSwitcher(duration:const Duration(milliseconds:380),transitionBuilder:(child,animation)=>FadeTransition(opacity:animation,child:SlideTransition(position:Tween<Offset>(begin:const Offset(0,.12),end:Offset.zero).animate(animation),child:child)),child:Text(message,key:ValueKey(message),style:const TextStyle(fontSize:13,height:1.22,fontWeight:FontWeight.w800,color:Color(0xFF352A42)))),
@@ -190,14 +190,19 @@ class _RiseMascotState extends State<RiseMascot> with TickerProviderStateMixin {
 }
 
 class RiseHikerPainter extends CustomPainter {
+  final int variant;
+  const RiseHikerPainter({this.variant = 0});
   @override
   void paint(Canvas canvas, Size size) {
     final p=Paint()..style=PaintingStyle.fill;
     // Warm-skinned cheerful hiking boy with cap, backpack, trail clothes and friendly facial features.
-    p.color=const Color(0xFFCB7049);canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.22,size.height*.40,size.width*.27,size.height*.37),const Radius.circular(20)),p);
-    p.color=const Color(0xFF354A62);canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.35,size.height*.43,size.width*.32,size.height*.33),const Radius.circular(20)),p);
-    p.color=const Color(0xFFFFD0A0);canvas.drawCircle(Offset(size.width*.52,size.height*.27),size.width*.15,p);
-    p.color=const Color(0xFF293B52);canvas.drawArc(Rect.fromCircle(center:Offset(size.width*.52,size.height*.20),radius:size.width*.15),pi,pi,true,p);canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.37,size.height*.18,size.width*.32,size.height*.05),const Radius.circular(8)),p);
+    final backpack = variant == 1 ? const Color(0xFFD97745) : variant == 2 ? const Color(0xFF4F8C91) : const Color(0xFFCB7049);
+    final outfit = variant == 1 ? const Color(0xFFDA8A4C) : variant == 2 ? const Color(0xFF3B8290) : const Color(0xFF354A62);
+    p.color=backpack;canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.22,size.height*.40,size.width*.27,size.height*.37),const Radius.circular(20)),p);
+    p.color=outfit;canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.35,size.height*.43,size.width*.32,size.height*.33),const Radius.circular(20)),p);
+    p.color=const Color(0xFFFFD0A0);
+    if (variant == 2) { canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.37,size.height*.15,size.width*.30,size.height*.24),const Radius.circular(15)),Paint()..color=const Color(0xFFB7DCE0)); p.color=const Color(0xFF3B8290); canvas.drawLine(Offset(size.width*.52,size.height*.15),Offset(size.width*.52,size.height*.08),p); canvas.drawCircle(Offset(size.width*.52,size.height*.07),size.width*.025,Paint()..color=coral); }
+    else { canvas.drawCircle(Offset(size.width*.52,size.height*.27),size.width*.15,p); if (variant == 1) { final ear=Paint()..color=const Color(0xFFD97745); canvas.drawPath(Path()..moveTo(size.width*.39,size.height*.19)..lineTo(size.width*.42,size.height*.06)..lineTo(size.width*.49,size.height*.18)..close(),ear); canvas.drawPath(Path()..moveTo(size.width*.55,size.height*.18)..lineTo(size.width*.63,size.height*.06)..lineTo(size.width*.65,size.height*.20)..close(),ear); } else { p.color=const Color(0xFF293B52);canvas.drawArc(Rect.fromCircle(center:Offset(size.width*.52,size.height*.20),radius:size.width*.15),pi,pi,true,p);canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width*.37,size.height*.18,size.width*.32,size.height*.05),const Radius.circular(8)),p); } }
     p.color=const Color(0xFF352A42);canvas.drawCircle(Offset(size.width*.47,size.height*.27),size.width*.018,p);canvas.drawCircle(Offset(size.width*.57,size.height*.27),size.width*.018,p);
     p.color=const Color(0xFFB94B43);p.strokeWidth=2.5;p.strokeCap=StrokeCap.round;canvas.drawArc(Rect.fromLTWH(size.width*.46,size.height*.29,size.width*.12,size.height*.07),0,pi,false,p);
     p.color=const Color(0xFFFFD0A0);p.strokeWidth=11;canvas.drawLine(Offset(size.width*.36,size.height*.52),Offset(size.width*.21,size.height*.66),p);canvas.drawLine(Offset(size.width*.64,size.height*.52),Offset(size.width*.77,size.height*.62),p);
@@ -221,6 +226,7 @@ class _RiseHomeState extends State<RiseHome> {
   bool loaded = false;
   late SharedPreferences prefs;
   DateTime journeyStart = DateTime.now();
+  String userName = '';
   final journal = TextEditingController();
   final goals = ['Health & Fitness', 'Career & Growth', 'Finance & Business', 'Family & Happiness', 'Inner Growth & Peace'];
   List<bool> goalChecks = List<bool>.filled(5, false);
@@ -242,6 +248,7 @@ class _RiseHomeState extends State<RiseHome> {
   Future<void> loadData() async {
     prefs = await SharedPreferences.getInstance();
     habits = prefs.getStringList('riseon_habits') ?? habits;
+    userName = prefs.getString('riseon_user_name')?.trim() ?? '';
     final storedStart = prefs.getString('riseon_journey_start');
     if (storedStart != null) journeyStart = DateTime.tryParse(storedStart) ?? DateTime.now();
     else { journeyStart = DateTime.now(); await prefs.setString('riseon_journey_start', dateKey(journeyStart)); }
@@ -255,6 +262,43 @@ class _RiseHomeState extends State<RiseHome> {
       mood = prefs.getInt('riseon_mood_${dateKey()}') ?? 2;
       loaded = true;
     });
+  }
+
+  Future<void> editUserName() async {
+    final controller = TextEditingController(text: userName);
+    final value = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Personalize RISEON'),
+      content: TextField(controller: controller, autofocus: true, maxLength: 32, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'What should RISEON call you?', hintText: 'Your first name or nickname')),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Save'))],
+    ));
+    if (value == null) { controller.dispose(); return; }
+    userName = value;
+    await prefs.setString('riseon_user_name', userName);
+    if (mounted) setState(() {});
+    controller.dispose();
+  }
+
+  Future<void> chooseJourneyStart() async {
+    final today = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: journeyStart.isAfter(today) ? today : journeyStart,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(today.year, today.month, today.day),
+      helpText: 'Choose your RISEON journey start date',
+      confirmText: 'Set start date',
+    );
+    if (picked == null) return;
+    final normalized = DateTime(picked.year, picked.month, picked.day);
+    if (normalized == DateTime(journeyStart.year, journeyStart.month, journeyStart.day)) return;
+    final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Update journey start?'),
+      content: Text('Your journey day and phase dates will be recalculated from ${journeyDateLabel(normalized)}. Existing habit check-ins, reflections and measurements keep their original dates and are not moved or deleted.'),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep current date')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Update journey'))],
+    ));
+    if (confirm != true) return;
+    await prefs.setString('riseon_journey_start', dateKey(normalized));
+    if (mounted) setState(() => journeyStart = normalized);
   }
 
   Future<void> saveHabit(int index, bool value) async {
@@ -536,7 +580,8 @@ class _RiseHomeState extends State<RiseHome> {
 
   Widget todayPage() {
     final hour = DateTime.now().hour;
-    final greeting = hour < 12 ? 'Good Morning, Abhishek! ☀️' : hour < 17 ? 'Good Afternoon, Abhishek! 🌤️' : 'Good Evening, Abhishek! ✨';
+    final salutation = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
+    final greeting = userName.isEmpty ? '$salutation! ✨' : '$salutation, $userName! ✨';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader(greeting, 'A new day to move closer to your best self.', gradient: true),
       RiseMascot(progress: habits.isEmpty ? 0 : (done.where((v) => v).length / habits.length * 100).round(), journeyDay: journeyDay),
@@ -608,6 +653,15 @@ class _RiseHomeState extends State<RiseHome> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         appHeader('Your Journey', '1,095 days. Three phases. A life transformed.'),
+        appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [Icon(Icons.event_available_rounded, color: coral), SizedBox(width: 9), Text('JOURNEY START DATE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: ink, letterSpacing: .6))]),
+          const SizedBox(height: 7),
+          Text(journeyDateLabel(journeyStart), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: ink)),
+          const SizedBox(height: 4),
+          const Text('Change your start date any time. Habit history stays on its original dates.', style: TextStyle(fontSize: 11, color: Color(0xFF777D92))),
+          const SizedBox(height: 10),
+          Align(alignment: Alignment.centerRight, child: FilledButton.tonalIcon(onPressed: chooseJourneyStart, icon: const Icon(Icons.edit_calendar_rounded), label: const Text('Choose start date'))),
+        ]), color: const Color(0xFFFFF0EE)),
         Container(
           height: 205, margin: const EdgeInsets.only(bottom: 18), clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(27), boxShadow: [BoxShadow(color: const Color(0xFF9A7B78).withOpacity(.16), blurRadius: 18, offset: const Offset(0, 8))], gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE3C8), Color(0xFFFFB77F), Color(0xFF657E9D), Color(0xFF354B68)])),
@@ -1105,6 +1159,7 @@ class _RiseHomeState extends State<RiseHome> {
         const SizedBox(height: 5),
         const Text('RISEON keeps your routine and reflections on this device. Save a backup regularly.', style: TextStyle(fontSize: 12, color: Color(0xFF777D92))),
         const SizedBox(height: 10),
+        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.person_outline_rounded, color: coral), title: Text(userName.isEmpty ? 'Set your name' : 'Your name · $userName'), subtitle: const Text('Personalize greetings and Rise Buddy messages'), onTap: editUserName),
         ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.download_rounded, color: teal), title: const Text('View / copy my backup'), subtitle: const Text('JSON export of habits, goals and saved history'), onTap: exportBackup),
         ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.restore_rounded, color: coral), title: const Text('Restore from backup'), subtitle: const Text('Paste a previously copied RISEON JSON backup'), onTap: importBackup),
         ListTile(contentPadding: EdgeInsets.zero, leading: Icon((prefs.getBool('riseon_reminder_enabled') ?? false) ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: const Color(0xFF6574CD)), title: const Text('Daily check-in reminder'), subtitle: Text((prefs.getBool('riseon_reminder_enabled') ?? false) ? 'Scheduled daily · tap to change time' : 'Not scheduled · tap to choose a time'), onTap: configureReminder, trailing: Switch(value: prefs.getBool('riseon_reminder_enabled') ?? false, onChanged: (_) => toggleReminder())),
