@@ -271,18 +271,13 @@ class _RiseHomeState extends State<RiseHome> {
       content: TextField(controller: controller, autofocus: true, maxLength: 32, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'What should RISEON call you?', hintText: 'Your first name or nickname')),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Save'))],
     ));
-    // showDialog completes when pop is requested, before the route's exit
-    // animation has fully removed its TextField. Keep the controller alive
-    // through that transition on both Save and Cancel paths.
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-    if (value == null) {
-      controller.dispose();
-      return;
-    }
+    // The dialog route may still rebuild its TextField during the exit
+    // transition after showDialog completes. Do not dispose its controller
+    // from this caller while the route animation is active.
+    if (value == null) return;
     userName = value;
     await prefs.setString('riseon_user_name', userName);
     if (mounted) setState(() {});
-    controller.dispose();
   }
 
   Future<void> chooseJourneyStart() async {
