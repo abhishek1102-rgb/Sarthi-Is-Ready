@@ -565,9 +565,9 @@ class _RiseHomeState extends State<RiseHome> {
   Widget habitTile(int index) {
     const icons = [Icons.self_improvement, Icons.directions_walk, Icons.restaurant, Icons.menu_book, Icons.edit_note];
     const colors = [Color(0xFF8D65CF), teal, Color(0xFFFFA044), Color(0xFF3299DB), coral];
-    return AnimatedContainer(duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic, width: double.infinity, margin: const EdgeInsets.only(bottom: 11), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: done[index] ? const Color(0xFFE5F6EF) : Colors.white, borderRadius: BorderRadius.circular(23), border: Border.all(color: done[index] ? teal.withOpacity(.3) : const Color(0xFFF0E7E7)), boxShadow: [BoxShadow(color: const Color(0xFF59444A).withOpacity(.035), blurRadius: 12, offset: const Offset(0, 4))]), child: Row(children: [
-      AnimatedContainer(duration: const Duration(milliseconds: 300), width: 46, height: 46, decoration: BoxDecoration(color: colors[index % colors.length].withOpacity(done[index] ? .22 : .12), borderRadius: BorderRadius.circular(15)), child: Icon(icons[index % icons.length], color: colors[index % colors.length])),
-      const SizedBox(width: 12),
+    return AnimatedContainer(duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic, width: double.infinity, margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11), decoration: BoxDecoration(color: done[index] ? const Color(0xFFE5F6EF) : Colors.white, borderRadius: BorderRadius.circular(19), border: Border.all(color: done[index] ? teal.withOpacity(.3) : const Color(0xFFF0E7E7)), boxShadow: [BoxShadow(color: const Color(0xFF59444A).withOpacity(.035), blurRadius: 12, offset: const Offset(0, 4))]), child: Row(children: [
+      AnimatedContainer(duration: const Duration(milliseconds: 300), width: 42, height: 42, decoration: BoxDecoration(color: colors[index % colors.length].withOpacity(done[index] ? .22 : .12), borderRadius: BorderRadius.circular(15)), child: Icon(icons[index % icons.length], color: colors[index % colors.length])),
+      const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(habits[index], style: TextStyle(fontWeight: FontWeight.w800, color: ink, decoration: TextDecoration.none, fontSize: 14, height: 1.15)),
         const SizedBox(height: 3),
