@@ -67,6 +67,10 @@ void main() {
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
 
+    // Goal details are intentionally shown only for selected life areas.
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump(const Duration(milliseconds: 300));
+
     final edit = find.text('Add your intention').first;
     await tapVisible(tester, edit);
     await tester.pump(const Duration(milliseconds: 250));
