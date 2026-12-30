@@ -1103,22 +1103,25 @@ class _RiseHomeState extends State<RiseHome> {
     final why = TextEditingController(text: prefs.getString('riseon_goal_why_$i') ?? '');
     final target = TextEditingController(text: prefs.getString('riseon_goal_target_$i') ?? '');
     final action = TextEditingController(text: prefs.getString('riseon_goal_action_$i') ?? '');
+    final horizon = TextEditingController(text: prefs.getString('riseon_goal_horizon_$i') ?? '90 days');
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
       title: Text('Make ${goals[i]} personal'),
       content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(controller: why, maxLines: 2, decoration: const InputDecoration(labelText: 'Why does this matter to me?')),
+        TextField(controller: horizon, decoration: const InputDecoration(labelText: 'Time horizon (90 days / 6–12 months / 1–3 years)')),
         TextField(controller: target, decoration: const InputDecoration(labelText: 'Milestone / target')),
         TextField(controller: action, maxLines: 2, decoration: const InputDecoration(labelText: 'My next small action')),
       ])),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () async {
         await prefs.setString('riseon_goal_why_$i', why.text.trim());
+        await prefs.setString('riseon_goal_horizon_$i', horizon.text.trim());
         await prefs.setString('riseon_goal_target_$i', target.text.trim());
         await prefs.setString('riseon_goal_action_$i', action.text.trim());
         if (mounted) setState(() {});
         Navigator.pop(ctx);
       }, child: const Text('Save intention'))],
     ));
-    why.dispose(); target.dispose(); action.dispose();
+    why.dispose(); target.dispose(); action.dispose(); horizon.dispose();
   }
 
   Widget goalTile(int i) {
@@ -1126,6 +1129,7 @@ class _RiseHomeState extends State<RiseHome> {
     final why = prefs.getString('riseon_goal_why_$i') ?? '';
     final target = prefs.getString('riseon_goal_target_$i') ?? '';
     final action = prefs.getString('riseon_goal_action_$i') ?? '';
+    final horizon = prefs.getString('riseon_goal_horizon_$i') ?? '';
     return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Container(width: 48, height: 48, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withOpacity(.18), color.withOpacity(.08)]), borderRadius: BorderRadius.circular(16), border: Border.all(color: color.withOpacity(.12))), child: Icon(goalIcons[i], color: color, size: 25)),
@@ -1141,6 +1145,7 @@ class _RiseHomeState extends State<RiseHome> {
       ]),
       if (selected && (why.isNotEmpty || target.isNotEmpty || action.isNotEmpty)) ...[
         if (why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('MY WHY · $why', style: const TextStyle(fontSize: 12, color: ink, fontWeight: FontWeight.w600))),
+        if (horizon.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('HORIZON · $horizon', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color))),
         if (target.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('MILESTONE · $target', style: const TextStyle(fontSize: 12, color: ink))),
         if (action.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('NEXT STEP · $action', style: const TextStyle(fontSize: 12, color: teal, fontWeight: FontWeight.w700))),
       ],
