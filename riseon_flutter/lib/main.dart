@@ -789,11 +789,13 @@ class _RiseHomeState extends State<RiseHome> {
         final key = dateKey(day);
         final log = prefs.getStringList('riseon_done_$key');
         final completed = log != null && log.any((v) => v == '1');
+        final fullyCompleted = log != null && log.isNotEmpty && log.every((v) => v == '1');
         final isToday = dateKey(day) == dateKey(today);
         final future = day.isAfter(DateTime(today.year, today.month, today.day));
-        final bg = isToday ? coral : completed ? const Color(0xFFE1F4EC) : future ? const Color(0xFFF4F1F4) : Colors.white;
+        final bg = isToday ? coral : fullyCompleted ? const Color(0xFFD5F0E5) : completed ? const Color(0xFFEAF7F1) : future ? const Color(0xFFF4F1F4) : const Color(0xFFFFF0EE);
         final fg = isToday ? Colors.white : completed ? teal : ink.withOpacity(future ? .35 : .75);
-        return Container(decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10), border: Border.all(color: isToday ? coral : completed ? teal.withOpacity(.22) : const Color(0xFFEDE7EC), width: isToday ? 1.5 : .7)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('${day.day}', style: TextStyle(fontSize: 12, fontWeight: isToday ? FontWeight.w900 : FontWeight.w700, color: fg)), Text(completed ? '✓' : future ? '·' : '–', style: TextStyle(fontSize: 9, height: 1.2, color: fg))]));
+        final mark = fullyCompleted ? '✓' : completed ? '•' : future ? '·' : '○';
+        return Container(decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10), border: Border.all(color: isToday ? coral : completed ? teal.withOpacity(.22) : const Color(0xFFEDE7EC), width: isToday ? 1.5 : .7)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('${day.day}', style: TextStyle(fontSize: 12, fontWeight: isToday ? FontWeight.w900 : FontWeight.w700, color: fg)), Text(mark, style: TextStyle(fontSize: 9, height: 1.2, fontWeight: FontWeight.w900, color: fg))]));
       }),
       const SizedBox(height: 10),
       const Row(children: [Icon(Icons.circle, size: 9, color: teal), SizedBox(width: 5), Text('At least one habit completed', style: TextStyle(fontSize: 10, color: Color(0xFF777D92))), SizedBox(width: 12), Icon(Icons.circle, size: 9, color: coral), SizedBox(width: 5), Text('Today', style: TextStyle(fontSize: 10, color: Color(0xFF777D92)))]),
