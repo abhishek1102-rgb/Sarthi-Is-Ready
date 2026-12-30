@@ -46,6 +46,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Life Areas'), findsOneWidget);
   });
+
   testWidgets('journey date picker and data restore controls are visible', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 300));
@@ -59,21 +60,18 @@ void main() {
     expect(find.text('Restore from backup'), findsOneWidget);
   });
 
-  testWidgets('fresh install has no developer name and user can personalize greeting', (tester) async {
+  testWidgets('fresh install has no developer name and user can personalize profile', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('Abhishek'), findsNothing);
 
     await tester.tap(find.text('You').last);
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 300));
     await tapVisible(tester, find.text('Set your name'));
     await tester.pump(const Duration(milliseconds: 250));
     await tester.enterText(find.byType(TextField).last, 'Maya');
     await tester.tap(find.text('Save').last);
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Today').last);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('Maya!'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.textContaining('Your name · Maya'), findsOneWidget);
   });
-
 }
