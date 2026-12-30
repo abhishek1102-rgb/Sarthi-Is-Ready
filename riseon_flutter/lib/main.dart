@@ -743,14 +743,18 @@ class _RiseHomeState extends State<RiseHome> {
       ...milestones.map((m) {
         final d = m['day'] as int;
         final reached = journeyDay >= d;
-        final active = journeyDay < d && (d == 30 || journeyDay >= (milestones[milestones.indexOf(m)-1]['day'] as int));
+        final previousDay = m == milestones.first ? 0 : milestones[milestones.indexOf(m)-1]['day'] as int;
+        final active = !reached && journeyDay > previousDay;
+        final next = !reached && !active && journeyDay <= previousDay;
         final phase = d <= 90 ? 'RESET' : d <= 365 ? 'GROWTH' : 'TRANSFORMATION';
+        final status = reached ? 'ACHIEVED' : active ? 'IN PROGRESS' : next ? 'NEXT MILESTONE' : 'UPCOMING';
+        final statusColor = reached ? teal : active ? coral : const Color(0xFF9C7338);
         return Container(
           margin: const EdgeInsets.only(bottom: 9),
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: reached ? const Color(0xFFEAF5EF) : active ? const Color(0xFFFFF3E3) : const Color(0xFFF6F3F6), borderRadius: BorderRadius.circular(16), border: Border.all(color: reached ? teal.withOpacity(.22) : active ? const Color(0xFFD79C4C).withOpacity(.3) : const Color(0xFFEDE7EC))),
+          decoration: BoxDecoration(color: reached ? const Color(0xFFEAF5EF) : active ? const Color(0xFFFFF0EE) : next ? const Color(0xFFFFF3E3) : const Color(0xFFF6F3F6), borderRadius: BorderRadius.circular(16), border: Border.all(color: reached ? teal.withOpacity(.22) : active ? coral.withOpacity(.28) : next ? const Color(0xFFD79C4C).withOpacity(.3) : const Color(0xFFEDE7EC))),
           child: Row(children: [
-            Container(width: 35, height: 35, decoration: BoxDecoration(color: reached ? teal.withOpacity(.12) : const Color(0xFFD79C4C).withOpacity(.12), borderRadius: BorderRadius.circular(12)), child: Icon(reached ? Icons.check_rounded : Icons.flag_rounded, color: reached ? teal : const Color(0xFFD79C4C), size: 19)),
+            Container(width: 35, height: 35, decoration: BoxDecoration(color: statusColor.withOpacity(.12), borderRadius: BorderRadius.circular(12)), child: Icon(reached ? Icons.check_rounded : active ? Icons.timelapse_rounded : Icons.flag_rounded, color: statusColor, size: 19)),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('DAY $d  ·  $phase', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: reached ? teal : const Color(0xFF9C7338), letterSpacing: .5)),
@@ -760,7 +764,7 @@ class _RiseHomeState extends State<RiseHome> {
               Text(m['detail'] as String, style: TextStyle(fontSize: 10, height: 1.25, color: ink.withOpacity(.68))),
             ])),
             const SizedBox(width: 5),
-            Text(reached ? 'DONE' : 'UP NEXT', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: reached ? teal : const Color(0xFF9C7338))),
+            Text(status, style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: statusColor)),
           ]),
         );
       }),
