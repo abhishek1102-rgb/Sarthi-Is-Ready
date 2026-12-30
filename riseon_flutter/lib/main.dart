@@ -337,7 +337,6 @@ class _RiseHomeState extends State<RiseHome> {
     final payload = <String, dynamic>{
       'app': 'RISEON',
       'exportedAt': DateTime.now().toIso8601String(),
-      'userName': userName,
       'habits': habits,
       'journeyStart': dateKey(journeyStart),
       'goals': goals,
@@ -377,7 +376,6 @@ class _RiseHomeState extends State<RiseHome> {
       final data = decoded;
       // Validate the complete backup before touching local preferences, so a malformed
       // or partial JSON cannot leave the user's current data half-restored.
-      if (data['userName'] != null && (data['userName'] is! String || (data['userName'] as String).trim().length > 32)) throw const FormatException('Invalid profile name');
       final rawHabits = data['habits'] as List;
       if (rawHabits.isEmpty || rawHabits.any((v) => v is! String || v.trim().isEmpty) || rawHabits.length > 100) {
         throw const FormatException('Invalid habits list');
@@ -428,11 +426,10 @@ class _RiseHomeState extends State<RiseHome> {
       final restoredHabits = rawHabits.map((e) => (e as String).trim()).toList();
       // A validated restore replaces the complete RISEON data set, not just
       // the keys present in the backup; remove stale local records first.
-      final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start' || k == 'riseon_user_name').toList();
+      final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start').toList();
       for (final key in oldKeys) { await prefs.remove(key); }
       await prefs.setStringList('riseon_habits', restoredHabits);
       if (data['journeyStart'] is String) await prefs.setString('riseon_journey_start', data['journeyStart']);
-      if (data['userName'] is String) await prefs.setString('riseon_user_name', (data['userName'] as String).trim());
       if (data['goalChecks'] is List) await prefs.setStringList('riseon_goal_checks', (data['goalChecks'] as List).map((v) => v == 1 || v == true ? '1' : '0').toList());
       if (data['weightLog'] is List) await prefs.setStringList('riseon_weight_log', (data['weightLog'] as List).map((v) => v.toString()).toList());
       final history = data['dailyHistory'];
