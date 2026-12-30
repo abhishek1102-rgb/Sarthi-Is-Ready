@@ -30,6 +30,8 @@ void main() {
     await tester.tap(find.text('Journey').last);
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Your Journey'), findsOneWidget);
+    expect(find.text('JOURNEY START DATE'), findsOneWidget);
+    expect(find.text('Choose start date'), findsOneWidget);
 
     await tester.tap(find.text('Insights').last);
     await tester.pump(const Duration(milliseconds: 250));

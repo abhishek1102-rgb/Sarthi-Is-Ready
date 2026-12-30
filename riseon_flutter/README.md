@@ -9,7 +9,9 @@ Free-first Flutter Android app for personal consistency and transformation.
 - Daily log keyed by local date; per-day checklist history is retained independently
 - Journey phases and starter insights/goals screens
 - Mood check-in, daily reflection journal, weight logs and trend chart saved locally by date
-- Goal checklist and journey start date saved across app launches
+- Goal checklist, editable profile name, and user-selected Journey start date saved across app launches
+- Journey start-date changes recalculate phase dates while leaving daily habit logs, reflections and measurements on their original dates
+- Three tap-switchable Rise Buddy character styles with gentle floating, message transitions and milestone/complete celebration motion
 - Add, edit and remove user-defined daily habits
 - 7-day completion chart, 30-day consistency heatmap, active-day/streak stats, habit category mix and mood trend
 - Goal areas spanning health, career, finance, family and inner growth, with intention / target / next action
@@ -31,4 +33,4 @@ flutter build apk --debug
 APK: `build/app/outputs/flutter-apk/app-debug.apk`
 
 ## Honest status
-Development foundation only, not a finished production app. Daily habit checkmarks now persist locally. Habit editing/removal and reordering, goal editing, richer historical analytics, journey start-date configuration, export/backup, onboarding, accessibility QA and physical-device testing remain future work. Clearing app data or uninstalling can erase local data. Core tracking needs no paid backend/API.
+Development foundation only, not a finished production app. Daily habit checkmarks now persist locally. Habit editing/removal and reordering, goal editing, richer historical analytics, full first-run onboarding, editable habit schedules/reminders per habit, richer historical analytics, accessibility QA and physical-device testing remain future work. Profile name and Journey start date are configurable in-app; Journey date changes do not rewrite existing habit history. Clearing app data or uninstalling can erase local data. Core tracking needs no paid backend/API.
