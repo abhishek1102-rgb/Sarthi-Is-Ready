@@ -571,7 +571,7 @@ class _RiseHomeState extends State<RiseHome> {
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(habits[index], style: TextStyle(fontWeight: FontWeight.w800, color: ink, decoration: TextDecoration.none, fontSize: 14, height: 1.15)),
         const SizedBox(height: 3),
-        AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(done[index] ? '✓ Completed today — well done!' : 'Small steps, steady progress', key: ValueKey(done[index]), style: TextStyle(fontSize: 12, color: done[index] ? teal : ink.withOpacity(.55), fontWeight: done[index] ? FontWeight.w700 : FontWeight.normal))),
+        AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(done[index] ? '✓ Completed today — well done!' : 'Tap to check in', key: ValueKey(done[index]), style: TextStyle(fontSize: 12, color: done[index] ? teal : ink.withOpacity(.55), fontWeight: done[index] ? FontWeight.w700 : FontWeight.normal))),
       ])),
       Checkbox(value: done[index], activeColor: teal, onChanged: (v) => saveHabit(index, v ?? false)),
       PopupMenuButton<String>(onSelected: (choice) { if (choice == 'edit') editHabit(index); if (choice == 'remove') removeHabit(index); }, itemBuilder: (ctx) => const [PopupMenuItem(value: 'edit', child: Text('Edit habit')), PopupMenuItem(value: 'remove', child: Text('Remove habit'))]),
