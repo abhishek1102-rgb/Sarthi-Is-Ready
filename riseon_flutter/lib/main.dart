@@ -271,7 +271,14 @@ class _RiseHomeState extends State<RiseHome> {
       content: TextField(controller: controller, autofocus: true, maxLength: 32, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'What should RISEON call you?', hintText: 'Your first name or nickname')),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Save'))],
     ));
-    if (value == null) {\n      // showDialog completes as soon as pop is requested, while its exit\n      // transition still briefly rebuilds the TextField. Keep the controller\n      // alive until that route animation has finished.\n      await Future<void>.delayed(const Duration(milliseconds: 350));\n      controller.dispose();\n      return;\n    }
+    if (value == null) {
+      // showDialog completes as soon as pop is requested, while its exit
+      // transition still briefly rebuilds the TextField. Keep the controller
+      // alive until that route animation has finished.
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      controller.dispose();
+      return;
+    }
     userName = value;
     await prefs.setString('riseon_user_name', userName);
     if (mounted) setState(() {});
