@@ -211,7 +211,7 @@ class RiseHikerPainter extends CustomPainter {
     p.color=const Color(0xFF6D9A69);canvas.drawCircle(Offset(size.width*.79,size.height*.15),size.width*.035,p);
   }
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
+  bool shouldRepaint(covariant RiseHikerPainter oldDelegate) => oldDelegate.variant != variant;
 }
 
 class RiseHome extends StatefulWidget {
