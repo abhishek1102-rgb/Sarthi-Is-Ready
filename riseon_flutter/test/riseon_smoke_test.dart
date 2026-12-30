@@ -39,4 +39,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Life Areas'), findsOneWidget);
   });
+  testWidgets('fresh install has no developer name and user can personalize greeting', (tester) async {
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Abhishek'), findsNothing);
+
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Set your name'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.enterText(find.byType(TextField).last, 'Maya');
+    await tester.tap(find.text('Save').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Today').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Maya!'), findsOneWidget);
+  });
+
 }

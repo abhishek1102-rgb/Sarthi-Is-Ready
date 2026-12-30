@@ -2,49 +2,146 @@ package com.sarthi.ready
 
 import android.app.Activity
 import android.os.Bundle
-import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import android.widget.*
-import android.graphics.drawable.GradientDrawable
+import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 class MainActivity : Activity() {
- private val ink=Color.rgb(37,48,61); private val muted=Color.rgb(113,125,137); private val bg=Color.rgb(247,248,250); private val purple=Color.rgb(111,105,194)
- private val prefs by lazy { getSharedPreferences("riseon_data",Context.MODE_PRIVATE) }
- private val dateKey by lazy { LocalDate.now().toString() }
- private var page="Today"; private lateinit var content:LinearLayout; private var note:EditText?=null
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);window.statusBarColor=bg;window.navigationBarColor=bg;window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR; build()}
- override fun onPause(){note?.let{prefs.edit().putString("note_$dateKey",it.text.toString()).apply()};super.onPause()}
- private fun build(){
-  val root=LinearLayout(this).apply{orientation=1;setBackgroundColor(bg)}
-  val scroll=ScrollView(this);content=LinearLayout(this).apply{orientation=1;setPadding(dp(20),dp(18),dp(20),dp(24))};scroll.addView(content);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-  val nav=LinearLayout(this).apply{orientation=0;setPadding(dp(5),dp(7),dp(5),dp(7));setBackgroundColor(Color.WHITE)};root.addView(nav,LinearLayout.LayoutParams(-1,dp(64)));setContentView(root)
-  val tabs=listOf("Today","Routines","Journey","Insights","Goals","Coach")
-  tabs.forEach{label->val t=TextView(this).apply{text=label;textSize=11f;gravity=Gravity.CENTER;setTextColor(if(page==label)purple else muted);setPadding(dp(2),dp(8),dp(2),dp(8))};nav.addView(t,LinearLayout.LayoutParams(0,-1,1f));t.setOnClickListener{page=label;render();tabs.forEachIndexed{i,s->(nav.getChildAt(i) as TextView).setTextColor(if(s==page)purple else muted)}}}
-  render()
- }
- private fun render(){content.removeAllViews();note=null;when(page){"Today"->today();"Routines"->routines();"Journey"->journey();"Insights"->insights();"Goals"->goals();"Coach"->coach()}}
- private fun today(){
-  text(content,"RISEON  •  ${LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM"))}",12,purple,true);text(content,"Rise every day.",29,ink,true);text(content,"A little progress is still progress.",14,muted,false)
-  card(content,Color.rgb(232,231,250)){text(this,"YOUR RESET JOURNEY",11,purple,true);text(this,"Day ${prefs.getInt("day",1)} of 90",25,ink,true);text(this,"Build a life that feels better, one routine at a time.",14,muted,false);space(this,10);val p=ProgressBar(this@MainActivity,null,android.R.attr.progressBarStyleHorizontal).apply{max=90;progress=prefs.getInt("day",1).coerceIn(1,90);progressTintList=android.content.res.ColorStateList.valueOf(purple)};addView(p,LinearLayout.LayoutParams(-1,dp(8)));text(this,"TODAY'S HABIT SCORE  •  ${score()}/5",11,purple,true)}
-  heading(content,"Today's rhythm","Small wins, stacked together");listOf("Move your body","Mindful minutes","Read & learn","Eat with intention","Plan tomorrow").forEachIndexed{i,h->card(content,Color.WHITE){val cb=CheckBox(this@MainActivity).apply{text=h;textSize=15f;setTextColor(ink);isChecked=prefs.getBoolean("habit_${dateKey}_$i",false);buttonTintList=android.content.res.ColorStateList.valueOf(purple);setOnCheckedChangeListener{_,v->prefs.edit().putBoolean("habit_${dateKey}_$i",v).apply()}};addView(cb)}}
-  heading(content,"Daily note","How do you want today to feel?");note=edit("Write a thought, intention or gratitude…",prefs.getString("note_$dateKey","")?:"",3);content.addView(note);val b=button("Save today's reflection");content.addView(b);b.setOnClickListener{prefs.edit().putString("note_$dateKey",note?.text.toString()).apply();Toast.makeText(this@MainActivity,"Reflection saved 🌱",Toast.LENGTH_SHORT).show()}
- }
- private fun score()=(0..4).count{prefs.getBoolean("habit_${dateKey}_$it",false)}
- private fun routines(){heading(content,"Your routines","Make the ordinary feel intentional.");listOf("Morning reset","Movement & strength","Focus time","Evening wind-down").forEach{name->card(content,Color.WHITE){text(this,name,17,ink,true);text(this,"A repeatable routine for a steadier day.",13,muted,false);val e=edit("Add your routine steps",prefs.getString("routine_$name","")?:"",3);addView(e);val b=button("Save routine");addView(b);b.setOnClickListener{prefs.edit().putString("routine_$name",e.text.toString()).apply();Toast.makeText(this@MainActivity,"Routine saved",Toast.LENGTH_SHORT).show()}}}}
- private fun journey(){heading(content,"The bigger picture","Three chapters. One evolving you.");listOf(Triple("01 RESET","Days 1–90","Build consistency, energy and self-trust.") to Color.rgb(235,231,250),Triple("02 GROWTH & MASTERY","Days 91–365","Strengthen habits, skills and personal systems.") to Color.rgb(225,242,235),Triple("03 LIFE TRANSFORMATION","Days 366–1,095","Make your growth a way of life.") to Color.rgb(252,237,222)).forEach{(p,c)->card(content,c){text(this,p.first,11,purple,true);text(this,p.second,23,ink,true);text(this,p.third,14,muted,false)}};card(content,Color.WHITE){text(this,"Move your day forward",16,ink,true);val row=LinearLayout(this@MainActivity);val minus=button("− Day");val value=TextView(this@MainActivity).apply{text="Day ${prefs.getInt("day",1)}";gravity=Gravity.CENTER;textSize=18f;setTextColor(ink)};val plus=button("+ Day");row.addView(minus);row.addView(value,LinearLayout.LayoutParams(0,dp(48),1f));row.addView(plus);addView(row);minus.setOnClickListener{prefs.edit().putInt("day",(prefs.getInt("day",1)-1).coerceAtLeast(1)).apply();render()};plus.setOnClickListener{prefs.edit().putInt("day",(prefs.getInt("day",1)+1).coerceAtMost(1095)).apply();render()}}}
- private fun insights(){heading(content,"Your insights","Notice the progress you might overlook.");card(content,Color.rgb(232,231,250)){text(this,"TODAY'S HABIT SCORE",11,purple,true);text(this,"${score()} / 5",30,ink,true);text(this,"${score()*20}% of today's small promises completed.",14,muted,false)};card(content,Color.WHITE){text(this,"Consistency over perfection",18,ink,true);text(this,"Your entries are saved on this device. Keep showing up, even when a day is imperfect.",14,muted,false)};card(content,Color.rgb(252,237,222)){text(this,"TODAY'S MOOD",11,Color.rgb(163,109,58),true);text(this,prefs.getString("mood_$dateKey","Not checked in yet")?:"Not checked in yet",20,ink,true)};heading(content,"Your focus","A simple weekly intention");val e=edit("What matters most this week?",prefs.getString("focus","")?:"",3);content.addView(e);val b=button("Save focus");content.addView(b);b.setOnClickListener{prefs.edit().putString("focus",e.text.toString()).apply();Toast.makeText(this@MainActivity,"Focus saved",Toast.LENGTH_SHORT).show()}}
- private fun goals(){heading(content,"Goals that matter","Turn your future into small next steps.");card(content,Color.rgb(225,242,235)){text(this,"YOUR NORTH STAR",11,Color.rgb(61,132,103),true);text(this,"A healthier, happier, more intentional life.",22,ink,true);text(this,"Choose progress you can practice today.",14,muted,false)};card(content,Color.WHITE){text(this,"Your meaningful goal",17,ink,true);val g=edit("Write a goal you care about",prefs.getString("goal","")?:"",2);addView(g);text(this,"The next small action",15,ink,true);val a=edit("What is one step you can take today?",prefs.getString("goal_action","")?:"",2);addView(a);val b=button("Save my goal & next step");addView(b);b.setOnClickListener{prefs.edit().putString("goal",g.text.toString()).putString("goal_action",a.text.toString()).apply();Toast.makeText(this@MainActivity,"Goal and next step saved",Toast.LENGTH_SHORT).show()}};card(content,Color.WHITE){text(this,"Remember",17,ink,true);text(this,"A meaningful goal becomes manageable when you decide what the next tiny action is.",14,muted,false)}}
- private fun coach(){heading(content,"Your reset space","Pause. Breathe. Begin again.");card(content,Color.rgb(252,237,222)){text(this,"CHECK IN WITH YOURSELF",11,Color.rgb(163,109,58),true);text(this,"How are you arriving today?",21,ink,true);text(this,"No judgement. Just notice.",14,muted,false)};listOf("😊 Good","😌 Calm","😐 Okay","😓 Stretched","🌧 Low").forEach{m->val b=button(if(prefs.getString("mood_$dateKey","")==m)"✓  $m  •  Selected" else m);content.addView(b);b.setOnClickListener{prefs.edit().putString("mood_$dateKey",m).apply();render()}};heading(content,"One-minute reset","Try this before your next task");card(content,Color.WHITE){text(this,"1. Unclench your jaw and shoulders.\n2. Take five slow breaths.\n3. Ask: what is the next kind, useful step?\n4. Do only that.",15,ink,false)}}
- private fun edit(h:String,v:String,n:Int)=EditText(this@MainActivity).apply{hint=h;textSize=14f;minLines=n;setText(v);setTextColor(ink);setHintTextColor(muted);setPadding(dp(14),dp(12),dp(14),dp(12));background=round(Color.WHITE,18)}
- private fun heading(p:LinearLayout,t:String,s:String){space(p,20);text(p,t,22,ink,true);text(p,s,13,muted,false);space(p,10)}
- private fun text(p:LinearLayout,s:String,z:Int,c:Int,b:Boolean){val t=TextView(this@MainActivity).apply{text=s;textSize=z.toFloat();setTextColor(c);if(b)setTypeface(null,Typeface.BOLD);setPadding(0,dp(4),0,dp(4))};p.addView(t)}
- private fun card(p:LinearLayout,c:Int,f:LinearLayout.()->Unit){val v=LinearLayout(this@MainActivity).apply{orientation=1;setPadding(dp(18),dp(16),dp(18),dp(16));background=round(c,22)};v.f();val lp=LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(12);p.addView(v,lp)}
- private fun button(s:String)=TextView(this@MainActivity).apply{text=s;textSize=14f;gravity=Gravity.CENTER;setTextColor(Color.WHITE);setTypeface(null,Typeface.BOLD);setPadding(dp(14),dp(12),dp(14),dp(12));background=round(purple,14)}
- private fun round(c:Int,r:Int)=GradientDrawable().apply{setColor(c);cornerRadius=dp(r).toFloat()}
- private fun space(p:LinearLayout,h:Int){p.addView(View(this),LinearLayout.LayoutParams(1,dp(h)))}
- private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
+    private val gold = Color.rgb(224, 183, 95)
+    private val bg = Color.rgb(13, 20, 35)
+    private val panel = Color.rgb(25, 35, 54)
+    private val text = Color.rgb(245, 245, 247)
+    private val habits = listOf("Morning routine", "Exercise / movement", "Healthy meals", "Focused work", "Learning / growth", "Spiritual practice", "Evening review")
+    private lateinit var root: LinearLayout
+    private val prefs by lazy { getSharedPreferences("sarthi_data", MODE_PRIVATE) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        render()
+    }
+
+    private fun journeyStart(): LocalDate {
+        val saved = prefs.getString("start_date", null)
+        if (saved != null) return LocalDate.parse(saved)
+        val today = LocalDate.now()
+        prefs.edit().putString("start_date", today.toString()).apply()
+        return today
+    }
+
+    private fun dayNumber(): Int = (ChronoUnit.DAYS.between(journeyStart(), LocalDate.now()) + 1).toInt().coerceIn(1, 90)
+    private fun key(): String = "day_${LocalDate.now()}"
+
+    private fun savedChecks(): JSONArray {
+        val raw = prefs.getString(key(), null)
+        return if (raw == null) JSONArray() else JSONArray(raw)
+    }
+
+    private fun render() {
+        val scroll = ScrollView(this).apply { setBackgroundColor(bg) }
+        root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(22, 28, 22, 28)
+            setBackgroundColor(bg)
+        }
+        scroll.addView(root)
+        setContentView(scroll)
+
+        label("SARTHI IS READY", 14, gold, true)
+        label("Your 90-day transformation", 27, text, true)
+        label("Small promises. Kept daily. Stronger you.", 14, Color.LTGRAY, false)
+        space(20)
+
+        val day = dayNumber()
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20, 20, 20, 20)
+            setBackgroundColor(panel)
+        }
+        root.addView(card, full())
+        addLabel(card, "DAY $day OF 90", 17, gold, true)
+        addLabel(card, "${day - 1} days completed • ${90 - day} days remaining", 14, text, false)
+        space(18)
+
+        addLabel(root, "TODAY'S ROUTINE", 18, text, true)
+        addLabel(root, LocalDate.now().toString(), 13, Color.LTGRAY, false)
+        val checks = savedChecks()
+        val done = BooleanArray(habits.size) { i -> i < checks.length() && checks.optBoolean(i, false) }
+
+        habits.forEachIndexed { i, habit ->
+            val cb = CheckBox(this).apply {
+                this.text = habit
+                textSize = 16f
+              setTextColor(Color.rgb(245, 245, 247))
+                buttonTintList = android.content.res.ColorStateList.valueOf(gold)
+                isChecked = done[i]
+                setPadding(8, 8, 8, 8)
+                setOnCheckedChangeListener { _, checked ->
+                    done[i] = checked
+                    val arr = JSONArray()
+                    done.forEach { arr.put(it) }
+                    prefs.edit().putString(key(), arr.toString()).apply()
+                    updateScore()
+                }
+            }
+            root.addView(cb, full())
+        }
+
+        val score = done.count { it } * 100 / habits.size
+        val scoreView = TextView(this).apply {
+            tag = "score"
+            text = "Today's consistency: $score%"
+            textSize = 20f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(gold)
+            setPadding(0, 18, 0, 18)
+        }
+        root.addView(scoreView)
+        label("DAILY REFLECTION", 18, text, true)
+        val reflection = EditText(this).apply {
+            hint = "What went well? What will I improve tomorrow?"
+            setHintTextColor(Color.GRAY)
+           setTextColor(this@MainActivity.text)
+            textSize = 15f
+            minLines = 3
+            setPadding(14, 14, 14, 14)
+            setBackgroundColor(panel)
+            setText(prefs.getString("reflection_${LocalDate.now()}", ""))
+        }
+        root.addView(reflection, full())
+        val save = Button(this).apply {
+            this.text = "SAVE TODAY'S REFLECTION"
+            setTextColor(bg)
+            setBackgroundColor(gold)
+            setOnClickListener {
+                prefs.edit().putString("reflection_${LocalDate.now()}", reflection.text.toString()).apply()
+                Toast.makeText(this@MainActivity, "Reflection saved on this phone", Toast.LENGTH_SHORT).show()
+            }
+        }
+        root.addView(save, full())
+        space(14)
+        label("Your data is stored locally on this device.", 12, Color.LTGRAY, false)
+    }
+
+    private fun updateScore() {
+        val arr = savedChecks()
+        val score = habits.indices.count { arr.optBoolean(it, false) } * 100 / habits.size
+        root.findViewWithTag<TextView>("score")?.text = "Today's consistency: $score%"
+    }
+    private fun label(s: String, size: Int, color: Int, bold: Boolean) = addLabel(root, s, size, color, bold)
+    private fun addLabel(parent: LinearLayout, s: String, size: Int, color: Int, bold: Boolean) {
+        val v = TextView(this).apply {
+            text = s; textSize = size.toFloat(); setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, 5, 0, 5)
+        }
+        parent.addView(v, full())
+    }
+    private fun space(h: Int) { root.addView(View(this), LinearLayout.LayoutParams(1, h)) }
+    private fun full() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
 }
