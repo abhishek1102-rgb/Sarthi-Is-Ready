@@ -538,7 +538,7 @@ class _RiseHomeState extends State<RiseHome> {
           border: Border.all(color: const Color(0xFFF0E7E7), width: .8),
           boxShadow: [BoxShadow(color: const Color(0xFF59444A).withOpacity(.045), blurRadius: 16, offset: const Offset(0, 5))],
         ),
-        child: child,
+        child: Material(color: Colors.transparent, child: child),
       );
 
   Widget progressCard() {

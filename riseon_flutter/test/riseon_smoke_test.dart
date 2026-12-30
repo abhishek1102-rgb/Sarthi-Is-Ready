@@ -10,6 +10,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
   testWidgets('RISEON dashboard renders its core daily experience', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 250));
@@ -28,7 +34,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Your Habits'), findsOneWidget);
 
-    await tester.tap(find.text('Journey').last);
+    await tapVisible(tester, find.text('Journey').last);
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Your Journey'), findsOneWidget);
 
@@ -36,7 +42,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Insights'), findsWidgets);
 
-    await tester.tap(find.text('You').last);
+    await tapVisible(tester, find.text('You').last);
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Life Areas'), findsOneWidget);
   });
@@ -60,7 +66,7 @@ void main() {
 
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 250));
-    await tester.tap(find.text('Set your name'));
+    await tapVisible(tester, find.text('Set your name'));
     await tester.pump(const Duration(milliseconds: 250));
     await tester.enterText(find.byType(TextField).last, 'Maya');
     await tester.tap(find.text('Save').last);
