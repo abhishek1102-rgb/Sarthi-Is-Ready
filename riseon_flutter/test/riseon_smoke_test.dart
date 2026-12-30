@@ -60,6 +60,30 @@ void main() {
     expect(find.text('Restore from backup'), findsOneWidget);
   });
 
+
+  testWidgets('Life Area intention saves and displays a time horizon', (tester) async {
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final edit = find.text('Add your intention').first;
+    await tapVisible(tester, edit);
+    await tester.pump(const Duration(milliseconds: 250));
+
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(4));
+    await tester.enterText(fields.at(0), 'Better health and energy');
+    await tester.enterText(fields.at(1), '6–12 months');
+    await tester.enterText(fields.at(2), 'Walk 5 days a week');
+    await tester.enterText(fields.at(3), 'Walk for 20 minutes today');
+    await tester.tap(find.text('Save intention'));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('HORIZON · 6–12 months'), findsOneWidget);
+    expect(find.textContaining('MY WHY · Better health and energy'), findsOneWidget);
+  });
+
   testWidgets('fresh install has no developer name and user can personalize profile', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 300));
