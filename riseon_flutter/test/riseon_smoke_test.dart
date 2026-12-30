@@ -39,6 +39,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Life Areas'), findsOneWidget);
   });
+  testWidgets('journey date picker and data restore controls are visible', (tester) async {
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Journey').last);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('JOURNEY START DATE'), findsOneWidget);
+    expect(find.text('Choose start date'), findsOneWidget);
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Your data & preferences'), findsOneWidget);
+    expect(find.text('Restore from backup'), findsOneWidget);
+  });
+
   testWidgets('fresh install has no developer name and user can personalize greeting', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 300));

@@ -305,6 +305,7 @@ class _RiseHomeState extends State<RiseHome> {
     setState(() => done[index] = value);
     await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
     await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
+    await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
   }
 
   Future<void> editHabit(int index) async {
@@ -317,6 +318,7 @@ class _RiseHomeState extends State<RiseHome> {
     if (value == null || value.isEmpty) { controller.dispose(); return; }
     setState(() => habits[index] = value);
     await prefs.setStringList('riseon_habits', habits);
+    await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
     controller.dispose();
   }
 
@@ -331,6 +333,7 @@ class _RiseHomeState extends State<RiseHome> {
     await prefs.setStringList('riseon_habits', habits);
     await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
     await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
+    await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
   }
 
   Future<void> exportBackup() async {
@@ -345,7 +348,7 @@ class _RiseHomeState extends State<RiseHome> {
       'todayMood': mood,
       'todayJournal': journal.text,
       'weightLog': prefs.getStringList('riseon_weight_log') ?? <String>[],
-      'dailyHistory': {for (final key in prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_'))) key: prefs.get(key)},
+      'dailyHistory': {for (final key in prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_'))) key: prefs.get(key)},
       'goalDetails': List.generate(goals.length, (i) => {
         'why': prefs.getString('riseon_goal_why_$i') ?? '',
         'target': prefs.getString('riseon_goal_target_$i') ?? '',
@@ -368,6 +371,7 @@ class _RiseHomeState extends State<RiseHome> {
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Restore'))],
     ));
     if (raw == null || raw.isEmpty) { controller.dispose(); return; }
+    Map<String, Object>? beforeRestore;
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic> || decoded['app'] != 'RISEON' || decoded['habits'] is! List) {
@@ -380,9 +384,13 @@ class _RiseHomeState extends State<RiseHome> {
       if (rawHabits.isEmpty || rawHabits.any((v) => v is! String || v.trim().isEmpty) || rawHabits.length > 100) {
         throw const FormatException('Invalid habits list');
       }
-      if (data['journeyStart'] != null &&
-          (data['journeyStart'] is! String || DateTime.tryParse(data['journeyStart'] as String) == null)) {
-        throw const FormatException('Invalid journey start date');
+      if (data['journeyStart'] != null) {
+        final rawDate = data['journeyStart'];
+        final parsedDate = rawDate is String ? DateTime.tryParse(rawDate) : null;
+        final today = DateTime.now();
+        if (parsedDate == null || rawDate != dateKey(parsedDate) || parsedDate.isAfter(DateTime(today.year, today.month, today.day))) {
+          throw const FormatException('Invalid or future journey start date');
+        }
       }
       if (data['goalChecks'] != null &&
           (data['goalChecks'] is! List || (data['goalChecks'] as List).length != goals.length ||
@@ -400,11 +408,14 @@ class _RiseHomeState extends State<RiseHome> {
           final key = entry.key.toString(), value = entry.value;
           final datePart = key.startsWith('riseon_done_') ? key.substring('riseon_done_'.length)
               : key.startsWith('riseon_habit_count_') ? key.substring('riseon_habit_count_'.length)
+              : key.startsWith('riseon_habit_names_') ? key.substring('riseon_habit_names_'.length)
               : key.startsWith('riseon_mood_') ? key.substring('riseon_mood_'.length)
               : key.startsWith('riseon_note_') ? key.substring('riseon_note_'.length) : '';
           if (datePart.isEmpty || DateTime.tryParse(datePart) == null) throw const FormatException('Invalid history date');
           if (key.startsWith('riseon_done_')) {
             if (value is! List || value.any((v) => v != '0' && v != '1')) throw const FormatException('Invalid habit log');
+          } else if (key.startsWith('riseon_habit_names_')) {
+            if (value is! List || value.any((v) => v is! String || v.trim().isEmpty) || value.length > 100) throw const FormatException('Invalid habit name history');
           } else if (key.startsWith('riseon_habit_count_') || key.startsWith('riseon_mood_')) {
             if (value is! int || value < 0 || (key.startsWith('riseon_mood_') && value > 4)) throw const FormatException('Invalid daily metric');
           } else if (key.startsWith('riseon_note_')) {
@@ -423,10 +434,17 @@ class _RiseHomeState extends State<RiseHome> {
           detailsToValidate.any((v) => v is! Map || ['why', 'target', 'action'].any((k) => v[k] != null && v[k] is! String)))) {
         throw const FormatException('Invalid goal details');
       }
+      final restoreConfirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('Replace current RISEON data?'),
+        content: const Text('Restore replaces your current habits, life-area intentions, weight log and saved daily history with the backup. This cannot be undone unless you have a separate backup. Please copy your current backup first.'),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Replace & restore'))],
+      ));
+      if (restoreConfirmed != true) { controller.dispose(); return; }
       final restoredHabits = rawHabits.map((e) => (e as String).trim()).toList();
+      beforeRestore = <String, Object>{for (final key in prefs.getKeys()) key: prefs.get(key)!};
       // A validated restore replaces the complete RISEON data set, not just
       // the keys present in the backup; remove stale local records first.
-      final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start').toList();
+      final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start').toList();
       for (final key in oldKeys) { await prefs.remove(key); }
       await prefs.setStringList('riseon_habits', restoredHabits);
       if (data['journeyStart'] is String) await prefs.setString('riseon_journey_start', data['journeyStart']);
@@ -436,7 +454,7 @@ class _RiseHomeState extends State<RiseHome> {
       if (history is Map) {
         for (final entry in history.entries) {
           final key = entry.key.toString(), value = entry.value;
-          if (value is List && key.startsWith('riseon_done_')) await prefs.setStringList(key, value.map((v) => v.toString()).toList());
+          if (value is List && (key.startsWith('riseon_done_') || key.startsWith('riseon_habit_names_'))) await prefs.setStringList(key, value.map((v) => v.toString()).toList());
           else if (value is int && (key.startsWith('riseon_habit_count_') || key.startsWith('riseon_mood_'))) await prefs.setInt(key, value);
           else if (value is String && key.startsWith('riseon_note_')) await prefs.setString(key, value);
         }
@@ -455,7 +473,19 @@ class _RiseHomeState extends State<RiseHome> {
       await loadData();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Backup restored. Your saved journey is back.')));
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Restore failed: please paste a valid RISEON JSON backup.')));
+      try {
+        for (final key in prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start' || k == 'riseon_user_name').toList()) { await prefs.remove(key); }
+        for (final entry in (beforeRestore ?? const <String, Object>{}).entries) {
+          final value = entry.value;
+          if (value is String) await prefs.setString(entry.key, value);
+          else if (value is int) await prefs.setInt(entry.key, value);
+          else if (value is double) await prefs.setDouble(entry.key, value);
+          else if (value is bool) await prefs.setBool(entry.key, value);
+          else if (value is List<String>) await prefs.setStringList(entry.key, value);
+        }
+        await loadData();
+      } catch (rollbackError) { debugPrint('RISEON restore rollback failed: $rollbackError'); }
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Restore failed. RISEON attempted to recover your previous local data; please verify it and keep a backup.')));
     }
     controller.dispose();
   }
@@ -480,6 +510,7 @@ class _RiseHomeState extends State<RiseHome> {
     });
     await prefs.setStringList('riseon_habits', habits);
     await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
+    await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
   }
 
   Widget appHeader(String title, String subtitle, {bool gradient = false}) {
@@ -681,7 +712,7 @@ class _RiseHomeState extends State<RiseHome> {
           const SizedBox(height: 8), Text('Day $journeyDay of 1,095  ·  Phase day $phaseDay of $phaseLength', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: ink)),
           const SizedBox(height: 5), const Text('The 90-day Reset is your launchpad—not the finish line. Keep building through Growth & Mastery and into Life Transformation. Missed days never erase your progress.', style: TextStyle(fontSize: 12, height: 1.35, color: Color(0xFF777D92), fontWeight: FontWeight.w600)),
           const SizedBox(height: 12), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: (journeyDay.clamp(0, 1095) / 1095).toDouble(), minHeight: 9, backgroundColor: const Color(0xFFE8E2E8), valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD79C4C)))),
-          const SizedBox(height: 5), Text('${((journeyDay.clamp(0, 1095) / 1095) * 100).round()}% of your 3-year journey', style: const TextStyle(fontSize: 11, color: Color(0xFF777D92), fontWeight: FontWeight.w700)),
+          const SizedBox(height: 5), Text('${((journeyDay.clamp(0, 1095) / 1095) * 100).toStringAsFixed(1)}% of your 3-year journey', style: const TextStyle(fontSize: 11, color: Color(0xFF777D92), fontWeight: FontWeight.w700)),
         ]), color: const Color(0xFFFFF0EE)),
         ...cards,
         milestoneRoadmapCard(),
@@ -780,6 +811,7 @@ class _RiseHomeState extends State<RiseHome> {
       return;
     }
     final count = prefs.getInt('riseon_habit_count_$key') ?? values.length;
+    final savedHabitNames = prefs.getStringList('riseon_habit_names_$key');
     final completed = values.where((v) => v == '1').length;
     final savedMood = prefs.getInt('riseon_mood_$key');
     final savedNote = prefs.getString('riseon_note_$key') ?? '';
@@ -788,7 +820,7 @@ class _RiseHomeState extends State<RiseHome> {
       content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text('$completed of $count habits completed', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
         const SizedBox(height: 12),
-        ...List.generate(min(count, values.length), (i) => ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(values[i] == '1' ? Icons.check_circle : Icons.radio_button_unchecked, color: values[i] == '1' ? teal : ink.withOpacity(.3)), title: Text(i < habits.length ? habits[i] : 'Habit ${i + 1}'))),
+        ...List.generate(min(count, values.length), (i) => ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(values[i] == '1' ? Icons.check_circle : Icons.radio_button_unchecked, color: values[i] == '1' ? teal : ink.withOpacity(.3)), title: Text(savedHabitNames != null && i < savedHabitNames.length ? savedHabitNames[i] : i < habits.length ? habits[i] : 'Habit ${i + 1}'))),
         if (savedMood != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Mood: ${['Great 😄','Good 🙂','Okay 😐','Tired 😓','Stressed 😣'][savedMood.clamp(0,4)]}', style: const TextStyle(fontWeight: FontWeight.w700))),
         if (savedNote.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Reflection\n$savedNote')),
       ])),
@@ -993,7 +1025,7 @@ class _RiseHomeState extends State<RiseHome> {
           const Row(children: [Icon(Icons.insights_rounded, color: Color(0xFFFFD89B), size: 22), SizedBox(width: 9), Text('YOUR WEEK AT A GLANCE', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
           const SizedBox(height: 12), Text('$percent%', style: const TextStyle(fontSize: 38, height: 1, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
           const SizedBox(height: 5), const Text('Weekly habit completion', style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 7), Text(daysWithLogs == 0 ? 'Your first check-in starts your progress story.' : 'Based on $daysWithLogs saved day${daysWithLogs == 1 ? '' : 's'} · unlogged days excluded.', style: const TextStyle(fontSize: 11, color: Colors.white70)),
+          const SizedBox(height: 7), Text(daysWithLogs == 0 ? 'Your first check-in starts your progress story.' : 'Average of $daysWithLogs logged day${daysWithLogs == 1 ? '' : 's'} out of 7 · unlogged days excluded. Not a full-week forecast.', style: const TextStyle(fontSize: 11, color: Colors.white70)),
         ]),
       ),
       habitCategoryInsightsCard(),

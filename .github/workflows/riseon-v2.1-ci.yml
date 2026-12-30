@@ -1,0 +1,50 @@
+name: RISEON Flutter CI & Debug APK
+on:
+  push:
+    branches:
+      - riseon-v2.1-audit-profile-journey-mascots
+  pull_request:
+    branches:
+      - riseon-from-scratch
+      - riseon-v2.1-audit-profile-journey-mascots
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flutter-check-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+          cache-dependency-path: riseon_flutter/pubspec.lock
+      - name: Flutter version
+        run: flutter --version
+      - name: Resolve packages
+        working-directory: riseon_flutter
+        run: flutter pub get
+      - name: Format Dart sources
+        working-directory: riseon_flutter
+        run: dart format lib test
+      - name: Static analysis
+        working-directory: riseon_flutter
+        run: flutter analyze
+      - name: Automated tests
+        working-directory: riseon_flutter
+        run: flutter test
+      - name: Build debug APK
+        working-directory: riseon_flutter
+        run: flutter build apk --debug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: riseon-v2.1-debug-apk
+          path: riseon_flutter/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
