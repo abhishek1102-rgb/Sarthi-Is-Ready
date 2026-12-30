@@ -275,7 +275,7 @@ class _RiseHomeState extends State<RiseHome> {
       // showDialog completes as soon as pop is requested, while its exit
       // transition still briefly rebuilds the TextField. Keep the controller
       // alive until that route animation has finished.
-      await Future<void>.delayed(const Duration(milliseconds: 350));
+      await Future<void>.delayed(const Duration(milliseconds: 800));
       controller.dispose();
       return;
     }
