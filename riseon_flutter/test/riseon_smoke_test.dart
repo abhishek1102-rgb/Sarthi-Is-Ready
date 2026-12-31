@@ -16,6 +16,41 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
+  testWidgets('profile name supports generic and personalized greeting and persists', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.textContaining('Good Morning! ✨'), findsNothing);
+    expect(find.textContaining('Good Afternoon! ✨'), findsNothing);
+    expect(find.textContaining('Good Evening! ✨'), findsNothing);
+    expect(find.textContaining('Good Morning, '), findsNothing);
+    expect(find.textContaining('Good Afternoon, '), findsNothing);
+    expect(find.textContaining('Good Evening, '), findsNothing);
+
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Set your name'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(find.byType(TextField).last, 'Taylor');
+    await tester.tap(find.text('Save'));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Today').last);
+    await tester.pump(const Duration(milliseconds: 350));
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12 ? 'Good Morning, Taylor! ✨' : hour < 17 ? 'Good Afternoon, Taylor! ✨' : 'Good Evening, Taylor! ✨';
+    expect(find.text(greeting), findsOneWidget);
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getString('riseon_user_name'), 'Taylor');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text(greeting), findsOneWidget);
+  });
+
   testWidgets('RISEON dashboard renders its core daily experience', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 250));
