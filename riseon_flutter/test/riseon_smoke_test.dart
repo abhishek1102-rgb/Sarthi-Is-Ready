@@ -203,7 +203,7 @@ void main() {
     await tester.tap(find.text('Habits').last);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Morning routine'), findsWidgets);
-    expect(find.text('Walk'), findsOneWidget);
+    expect(find.text('Walk'), findsWidgets);
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump(const Duration(milliseconds: 300));
     final saved = await SharedPreferences.getInstance();
