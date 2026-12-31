@@ -96,6 +96,12 @@ void main() {
     expect(saved.getString('riseon_goal_horizon_0'), '6–12 months');
     expect(saved.getString('riseon_goal_target_0'), 'Walk 5 days a week');
     expect(saved.getString('riseon_goal_action_0'), 'Walk for 20 minutes today');
+
+    // Mark the milestone complete and verify the new state is persisted.
+    await tester.tap(find.text('Milestone achieved'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(saved.getBool('riseon_goal_milestone_done_0'), true);
+    expect(find.textContaining('1 milestones achieved.'), findsOneWidget);
   });
 
   testWidgets('legacy Life Area intention remains readable without horizon data', (tester) async {
