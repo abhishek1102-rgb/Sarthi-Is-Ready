@@ -1065,8 +1065,8 @@ class _RiseHomeState extends State<RiseHome> {
           return Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
             Text(loggedDays[i] ? '${(ratio * 100).round()}%' : '—', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: loggedDays[i] ? teal : ink.withOpacity(.35))),
             const SizedBox(height: 6),
-            Container(height: loggedDays[i] ? (112 * ratio).clamp(5.0, 112.0) : 4, margin: const EdgeInsets.symmetric(horizontal: 5), decoration: BoxDecoration(gradient: loggedDays[i] ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF40B99A), Color(0xFF138B70)]) : null, color: loggedDays[i] ? null : const Color(0xFFE5E1E6), borderRadius: BorderRadius.circular(10))),
-            const SizedBox(height: 8), Text(['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1], style: TextStyle(fontSize: 11, fontWeight: day.day == DateTime.now().day ? FontWeight.w900 : FontWeight.w500, color: ink)),
+            Container(height: loggedDays[i] ? (ratio > 0 ? (112 * ratio).clamp(5.0, 112.0) : 0.0) : 3, margin: const EdgeInsets.symmetric(horizontal: 5), decoration: BoxDecoration(gradient: loggedDays[i] ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF40B99A), Color(0xFF138B70)]) : null, color: loggedDays[i] ? null : const Color(0xFFE5E1E6), borderRadius: BorderRadius.circular(10))),
+            const SizedBox(height: 8), Text('${['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1]} ${day.day}', style: TextStyle(fontSize: 9, fontWeight: day.day == DateTime.now().day ? FontWeight.w900 : FontWeight.w500, color: ink)),
           ]));
         }))),
       ])),
