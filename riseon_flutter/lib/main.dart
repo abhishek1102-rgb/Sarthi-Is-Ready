@@ -763,9 +763,12 @@ class _RiseHomeState extends State<RiseHome> {
         final reached = journeyDay >= d;
         final previousDay = m == milestones.first ? 0 : milestones[milestones.indexOf(m)-1]['day'] as int;
         final active = !reached && journeyDay > previousDay;
-        final next = !reached && !active && journeyDay <= previousDay;
+        final nextMilestoneDay = milestones
+            .map((item) => item['day'] as int)
+            .firstWhere((day) => day > journeyDay, orElse: () => -1);
+        final next = !reached && d == nextMilestoneDay;
         final phase = d <= 90 ? 'RESET' : d <= 365 ? 'GROWTH' : 'TRANSFORMATION';
-        final status = reached ? 'ACHIEVED' : active ? 'IN PROGRESS' : next ? 'NEXT MILESTONE' : 'UPCOMING';
+        final status = reached ? 'ACHIEVED' : active ? 'IN PROGRESS' : next ? 'NEXT' : 'UPCOMING';
         final statusColor = reached ? teal : active ? coral : const Color(0xFF9C7338);
         return Container(
           margin: const EdgeInsets.only(bottom: 9),
@@ -1060,13 +1063,13 @@ class _RiseHomeState extends State<RiseHome> {
         const Row(children: [Icon(Icons.bar_chart_rounded, color: Color(0xFFFFA044)), SizedBox(width: 8), Text('Weekly Habit Completion', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: ink))]),
         const SizedBox(height: 5), Text('Your daily rhythm over the last seven days', style: TextStyle(fontSize: 11, color: ink.withOpacity(.6))),
         const SizedBox(height: 18),
-        SizedBox(height: 158, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(7, (i) {
+        SizedBox(height: 190, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(7, (i) {
           final ratio = weekRates[i]; final day = DateTime.now().subtract(Duration(days: 6 - i));
           return Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-            Text(loggedDays[i] ? '${(ratio * 100).round()}%' : '—', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: loggedDays[i] ? teal : ink.withOpacity(.35))),
-            const SizedBox(height: 6),
-            Container(height: loggedDays[i] ? (ratio > 0 ? (112 * ratio).clamp(5.0, 112.0) : 0.0) : 3, margin: const EdgeInsets.symmetric(horizontal: 5), decoration: BoxDecoration(gradient: loggedDays[i] ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF40B99A), Color(0xFF138B70)]) : null, color: loggedDays[i] ? null : const Color(0xFFE5E1E6), borderRadius: BorderRadius.circular(10))),
-            const SizedBox(height: 8), Text('${['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1]} ${day.day}', style: TextStyle(fontSize: 9, fontWeight: day.day == DateTime.now().day ? FontWeight.w900 : FontWeight.w500, color: ink)),
+            Text(loggedDays[i] ? '${(ratio * 100).round()}%' : '—', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: loggedDays[i] ? teal : ink.withOpacity(.35))),
+            const SizedBox(height: 7),
+            Container(height: loggedDays[i] ? (145 * ratio).clamp(8.0, 145.0) : 4, margin: const EdgeInsets.symmetric(horizontal: 3), decoration: BoxDecoration(gradient: loggedDays[i] ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF40B99A), Color(0xFF138B70)]) : null, color: loggedDays[i] ? null : const Color(0xFFE5E1E6), borderRadius: BorderRadius.circular(10))),
+            const SizedBox(height: 8), Text('${['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1]} ${day.day}', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, fontWeight: day.day == DateTime.now().day ? FontWeight.w900 : FontWeight.w600, color: ink)),
           ]));
         }))),
       ])),
