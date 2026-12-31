@@ -1152,30 +1152,51 @@ class _RiseHomeState extends State<RiseHome> {
     final target = prefs.getString('riseon_goal_target_$i') ?? '';
     final action = prefs.getString('riseon_goal_action_$i') ?? '';
     final horizon = prefs.getString('riseon_goal_horizon_$i') ?? '';
-    return appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Container(width: 48, height: 48, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withOpacity(.18), color.withOpacity(.08)]), borderRadius: BorderRadius.circular(16), border: Border.all(color: color.withOpacity(.12))), child: Icon(goalIcons[i], color: color, size: 25)),
-        const SizedBox(width: 13),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(goals[i], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: ink, letterSpacing: -.2)),
-          const SizedBox(height: 4), Text(goalDescriptions[i], style: TextStyle(fontSize: 12, height: 1.25, color: ink.withOpacity(.65))),
-        ])),
-        Switch(value: selected, activeColor: teal, onChanged: (v) async {
-          setState(() => goalChecks[i] = v);
-          await prefs.setStringList('riseon_goal_checks', goalChecks.map((x) => x ? '1' : '0').toList());
-        }),
+    final milestoneDone = prefs.getBool('riseon_goal_milestone_done_$i') ?? false;
+    final hasIntent = why.trim().isNotEmpty || target.trim().isNotEmpty || action.trim().isNotEmpty;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 13, 12, 11),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: selected ? color.withOpacity(.22) : const Color(0xFFECE7E9)),
+        boxShadow: [BoxShadow(color: ink.withOpacity(.035), blurRadius: 10, offset: const Offset(0, 3))]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withOpacity(.10), borderRadius: BorderRadius.circular(13)),
+            child: Icon(goalIcons[i], color: color, size: 21)),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(goals[i], style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: ink)),
+            const SizedBox(height: 2),
+            Text(goalDescriptions[i], maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11, height: 1.2, color: ink.withOpacity(.62))),
+          ])),
+          Switch(value: selected, activeColor: teal, onChanged: (v) async {
+            setState(() => goalChecks[i] = v);
+            await prefs.setStringList('riseon_goal_checks', goalChecks.map((x) => x ? '1' : '0').toList());
+          }),
+        ]),
+        if (selected && horizon.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 7),
+          child: Text(horizon.toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .6, color: color))),
+        if (selected && target.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4),
+          child: Text('Target  ·  $target', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: ink))),
+        if (selected && hasIntent) Row(children: [
+          Expanded(child: Text(why.isNotEmpty ? 'Your why: $why' : (action.isNotEmpty ? 'Next: $action' : 'Intention saved'),
+            maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: ink.withOpacity(.65)))),
+          TextButton.icon(onPressed: () => editGoal(i), icon: const Icon(Icons.edit_rounded, size: 15),
+            label: const Text('Edit'), style: TextButton.styleFrom(foregroundColor: const Color(0xFF95605F), visualDensity: VisualDensity.compact)),
+        ]) else if (selected) Align(alignment: Alignment.centerRight,
+          child: TextButton.icon(onPressed: () => editGoal(i), icon: const Icon(Icons.add_rounded, size: 16),
+            label: const Text('Set intention'), style: TextButton.styleFrom(foregroundColor: coral, visualDensity: VisualDensity.compact))),
+        if (selected && target.trim().isNotEmpty) Row(children: [
+          Checkbox(value: milestoneDone, activeColor: teal, visualDensity: VisualDensity.compact,
+            onChanged: (value) async { await prefs.setBool('riseon_goal_milestone_done_$i', value ?? false); if (mounted) setState(() {}); }),
+          Expanded(child: Text(milestoneDone ? 'Milestone achieved' : 'Mark milestone achieved',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: milestoneDone ? teal : ink.withOpacity(.72)))),
+        ]),
       ]),
-      if (selected && (why.isNotEmpty || target.isNotEmpty || action.isNotEmpty)) ...[
-        if (why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('MY WHY · $why', style: const TextStyle(fontSize: 12, color: ink, fontWeight: FontWeight.w600))),
-        if (horizon.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('HORIZON · $horizon', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color))),
-        if (target.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('MILESTONE · $target', style: const TextStyle(fontSize: 12, color: ink))),
-        if (action.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text('NEXT STEP · $action', style: const TextStyle(fontSize: 12, color: teal, fontWeight: FontWeight.w700))),
-        if (target.trim().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: CheckboxListTile(dense: true, contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, activeColor: teal, title: const Text('Milestone achieved', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: ink)), value: prefs.getBool('riseon_goal_milestone_done_$i') ?? false, onChanged: (value) async { await prefs.setBool('riseon_goal_milestone_done_$i', value ?? false); if (mounted) setState(() {}); })),
-      ],
-      Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => editGoal(i), icon: const Icon(Icons.edit_note, size: 18), label: Text(why.isEmpty && target.isEmpty && action.isEmpty ? 'Add your intention' : 'Edit intention'))),
-    ]));
+    );
   }
-
   Widget otherPage() {
     if (tab == 1) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader('Your Habits', 'Small actions. Powerful change.'),
@@ -1211,19 +1232,6 @@ class _RiseHomeState extends State<RiseHome> {
       ]), color: const Color(0xFFFFF0EE)),
       const Padding(padding: EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text('Choose your life areas', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: ink))),
       ...List.generate(goals.length, goalTile),
-      Container(
-        width: double.infinity, margin: const EdgeInsets.only(bottom: 14), padding: const EdgeInsets.all(19),
-        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF342C49), Color(0xFF625A83), Color(0xFF9A7791)]), borderRadius: BorderRadius.circular(25), boxShadow: [BoxShadow(color: const Color(0xFF342C49).withOpacity(.15), blurRadius: 18, offset: const Offset(0, 7))]),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD89B), size: 21), SizedBox(width: 8), Text('YOUR PERSONAL RISE', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
-          const SizedBox(height: 13), const Text('Become who you\'re\\nmeant to be.', style: TextStyle(color: Colors.white, fontSize: 26, height: 1.12, fontWeight: FontWeight.w900, letterSpacing: -.6)),
-          const SizedBox(height: 10), Text('Day $journeyDay of your journey · progress over perfection', style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 15), Row(children: [
-            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14)), child: Text('$active life areas', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))),
-            const SizedBox(width: 8), Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14)), child: Text('${done.where((v) => v).length}/${habits.length} habits today', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))),
-          ]),
-        ]),
-      ),
       appCard(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('Your data & preferences', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: ink)),
         const SizedBox(height: 5),
