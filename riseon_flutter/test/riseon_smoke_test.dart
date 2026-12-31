@@ -98,6 +98,33 @@ void main() {
     expect(saved.getString('riseon_goal_action_0'), 'Walk for 20 minutes today');
   });
 
+  testWidgets('legacy Life Area intention remains readable without horizon data', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'riseon_goal_checks': ['1', '0', '0', '0', '0'],
+      'riseon_goal_why_0': 'Legacy saved purpose',
+      'riseon_goal_target_0': 'Legacy milestone',
+      'riseon_goal_action_0': 'Legacy next action',
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('MY WHY · Legacy saved purpose'), findsOneWidget);
+    expect(find.text('MILESTONE · Legacy milestone'), findsOneWidget);
+    expect(find.text('NEXT STEP · Legacy next action'), findsOneWidget);
+    expect(find.text('HORIZON · 90 days'), findsNothing);
+
+    // Recreate the app to simulate a relaunch against the same preferences.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('MY WHY · Legacy saved purpose'), findsOneWidget);
+    expect(find.text('MILESTONE · Legacy milestone'), findsOneWidget);
+  });
+
   testWidgets('fresh install has no developer name and user can personalize profile', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 300));
