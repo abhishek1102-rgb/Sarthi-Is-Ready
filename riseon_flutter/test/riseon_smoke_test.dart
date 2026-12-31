@@ -47,6 +47,16 @@ void main() {
     expect(find.text('Life Areas'), findsOneWidget);
   });
 
+  testWidgets('Journey roadmap highlights only one upcoming next milestone', (tester) async {
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Journey').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('NEXT'), findsOneWidget);
+    expect(find.text('NEXT MILESTONE'), findsNothing);
+    expect(find.text('UPCOMING'), findsWidgets);
+  });
+
   testWidgets('journey date picker and data restore controls are visible', (tester) async {
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 300));
