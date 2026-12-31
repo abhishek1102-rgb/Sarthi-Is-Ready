@@ -355,6 +355,8 @@ class _RiseHomeState extends State<RiseHome> {
         'why': prefs.getString('riseon_goal_why_$i') ?? '',
         'target': prefs.getString('riseon_goal_target_$i') ?? '',
         'action': prefs.getString('riseon_goal_action_$i') ?? '',
+        'horizon': prefs.getString('riseon_goal_horizon_$i') ?? '',
+        'milestoneDone': prefs.getBool('riseon_goal_milestone_done_$i') ?? false,
       }),
     };
     final jsonText = JsonEncoder.withIndent('  ').convert(payload);
@@ -433,7 +435,9 @@ class _RiseHomeState extends State<RiseHome> {
       }
       final detailsToValidate = data['goalDetails'];
       if (detailsToValidate != null && (detailsToValidate is! List || detailsToValidate.length > goals.length ||
-          detailsToValidate.any((v) => v is! Map || ['why', 'target', 'action'].any((k) => v[k] != null && v[k] is! String)))) {
+          detailsToValidate.any((v) => v is! Map ||
+              ['why', 'target', 'action', 'horizon'].any((k) => v[k] != null && v[k] is! String) ||
+              (v['milestoneDone'] != null && v['milestoneDone'] is! bool)))) {
         throw const FormatException('Invalid goal details');
       }
       final restoreConfirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
@@ -446,7 +450,7 @@ class _RiseHomeState extends State<RiseHome> {
       beforeRestore = <String, Object>{for (final key in prefs.getKeys()) key: prefs.get(key)!};
       // A validated restore replaces the complete RISEON data set, not just
       // the keys present in the backup; remove stale local records first.
-      final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start').toList();
+      final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k.startsWith('riseon_goal_horizon_') || k.startsWith('riseon_goal_milestone_done_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start').toList();
       for (final key in oldKeys) { await prefs.remove(key); }
       await prefs.setStringList('riseon_habits', restoredHabits);
       if (data['journeyStart'] is String) await prefs.setString('riseon_journey_start', data['journeyStart']);
@@ -469,6 +473,8 @@ class _RiseHomeState extends State<RiseHome> {
             await prefs.setString('riseon_goal_why_$i', (item['why'] ?? '').toString());
             await prefs.setString('riseon_goal_target_$i', (item['target'] ?? '').toString());
             await prefs.setString('riseon_goal_action_$i', (item['action'] ?? '').toString());
+            if (item['horizon'] is String) await prefs.setString('riseon_goal_horizon_$i', item['horizon'] as String);
+            if (item['milestoneDone'] is bool) await prefs.setBool('riseon_goal_milestone_done_$i', item['milestoneDone'] as bool);
           }
         }
       }
