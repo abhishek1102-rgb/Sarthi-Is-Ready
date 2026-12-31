@@ -1180,12 +1180,16 @@ class _RiseHomeState extends State<RiseHome> {
           child: Text(horizon.toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .6, color: color))),
         if (selected && target.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4),
           child: Text('Target  ·  $target', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: ink))),
-        if (selected && hasIntent) Row(children: [
-          Expanded(child: Text(why.isNotEmpty ? 'Your why: $why' : (action.isNotEmpty ? 'Next: $action' : 'Intention saved'),
-            maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: ink.withOpacity(.65)))),
-          TextButton.icon(onPressed: () => editGoal(i), icon: const Icon(Icons.edit_rounded, size: 15),
-            label: const Text('Edit'), style: TextButton.styleFrom(foregroundColor: const Color(0xFF95605F), visualDensity: VisualDensity.compact)),
-        ]) else if (selected) Align(alignment: Alignment.centerRight,
+        if (selected && why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4),
+          child: Text('Your why: $why', maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 11, color: ink.withOpacity(.65)))),
+        if (selected && action.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4),
+          child: Text('Next: $action', maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ink.withOpacity(.75)))),
+        if (selected && hasIntent) Align(alignment: Alignment.centerRight,
+          child: TextButton.icon(onPressed: () => editGoal(i), icon: const Icon(Icons.edit_rounded, size: 15),
+            label: const Text('Edit'), style: TextButton.styleFrom(foregroundColor: const Color(0xFF95605F), visualDensity: VisualDensity.compact)))
+        else if (selected) Align(alignment: Alignment.centerRight,
           child: TextButton.icon(onPressed: () => editGoal(i), icon: const Icon(Icons.add_rounded, size: 16),
             label: const Text('Set intention'), style: TextButton.styleFrom(foregroundColor: coral, visualDensity: VisualDensity.compact))),
         if (selected && target.trim().isNotEmpty) Row(children: [
