@@ -84,7 +84,7 @@ void main() {
     await tester.tap(find.text('Save intention'));
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('HORIZON · 6–12 months'), findsOneWidget);
+    expect(find.text('6–12 months'), findsOneWidget);
     expect(find.textContaining('Target  · Walk 5 days a week'), findsOneWidget);
     expect(find.textContaining('Next: Walk for 20 minutes today'), findsOneWidget);
     expect(find.textContaining('Your why: Better health and energy'), findsOneWidget);
@@ -118,7 +118,7 @@ void main() {
     expect(find.textContaining('Your why: Legacy saved purpose'), findsOneWidget);
     expect(find.textContaining('Target  · Legacy milestone'), findsOneWidget);
     expect(find.textContaining('Next: Legacy next action'), findsOneWidget);
-    expect(find.text('HORIZON · 90 days'), findsNothing);
+    expect(find.text('90 days'), findsNothing);
 
     // Recreate the app to simulate a relaunch against the same preferences.
     await tester.pumpWidget(const SizedBox.shrink());
@@ -127,8 +127,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('MY WHY · Legacy saved purpose'), findsOneWidget);
-    expect(find.text('MILESTONE · Legacy milestone'), findsOneWidget);
+    expect(find.textContaining('Your why: Legacy saved purpose'), findsOneWidget);
+    expect(find.text('Target  · Legacy milestone'), findsOneWidget);
   });
 
   testWidgets('fresh install has no developer name and user can personalize profile', (tester) async {
@@ -179,8 +179,8 @@ void main() {
     expect(saved.getString('riseon_goal_why_0'), 'Energy and wellbeing');
     await tester.tap(find.byType(Switch).at(0));
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.textContaining('MY WHY · Energy and wellbeing'), findsOneWidget);
-    expect(find.textContaining('MY WHY · Build my skills'), findsOneWidget);
+    expect(find.textContaining('Your why: Energy and wellbeing'), findsOneWidget);
+    expect(find.textContaining('Your why: Build my skills'), findsOneWidget);
 
     // Recreate the app widget tree to verify persisted goals restore.
     await tester.pumpWidget(const SizedBox.shrink());
@@ -189,8 +189,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('MY WHY · Energy and wellbeing'), findsOneWidget);
-    expect(find.textContaining('MY WHY · Build my skills'), findsOneWidget);
+    expect(find.textContaining('Your why: Energy and wellbeing'), findsOneWidget);
+    expect(find.textContaining('Your why: Build my skills'), findsOneWidget);
   });
 
   testWidgets('habit check-in persists today log and restores after app recreation', (tester) async {
@@ -243,7 +243,7 @@ void main() {
       expect(find.textContaining('Your why: Purpose area $i'), findsOneWidget);
       expect(find.textContaining('Target  · Milestone area $i'), findsOneWidget);
       expect(find.textContaining('Next: Next action area $i'), findsOneWidget);
-      expect(find.text('HORIZON · 90 days'), findsWidgets);
+      expect(find.text('90 days'), findsWidgets);
     }
     final saved = await SharedPreferences.getInstance();
     expect(saved.getStringList('riseon_goal_checks'), ['1', '1', '1', '1', '1']);
