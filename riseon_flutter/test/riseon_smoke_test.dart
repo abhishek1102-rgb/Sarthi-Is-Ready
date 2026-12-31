@@ -193,4 +193,34 @@ void main() {
     expect(find.textContaining('MY WHY · Build my skills'), findsOneWidget);
   });
 
+  testWidgets('habit check-in persists today log and restores after app recreation', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'riseon_habits': ['Morning routine', 'Walk'],
+      'riseon_journey_start': dateKey(DateTime.now()),
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Habits').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Morning routine'), findsOneWidget);
+    expect(find.text('Walk'), findsOneWidget);
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pump(const Duration(milliseconds: 300));
+    final saved = await SharedPreferences.getInstance();
+    final doneKey = 'riseon_done_' + dateKey();
+    final countKey = 'riseon_habit_count_' + dateKey();
+    final namesKey = 'riseon_habit_names_' + dateKey();
+    expect(saved.getStringList(doneKey), ['1', '0']);
+    expect(saved.getInt(countKey), 2);
+    expect(saved.getStringList(namesKey), ['Morning routine', 'Walk']);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Habits').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('1 of 2 completed'), findsOneWidget);
+    expect(saved.getStringList(doneKey), ['1', '0']);
+  });
+
 }
