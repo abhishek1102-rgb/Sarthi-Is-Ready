@@ -88,7 +88,7 @@ void main() {
     expect(find.text('MILESTONE · Walk 5 days a week'), findsOneWidget);
     expect(find.text('NEXT STEP · Walk for 20 minutes today'), findsOneWidget);
     expect(find.textContaining('MY WHY · Better health and energy'), findsOneWidget);
-    expect(find.text('1 of 1 focus areas have a saved intention or milestone.'), findsOneWidget);
+    expect(find.text('1 of 1 focus areas have a saved intention or milestone. 0 milestones achieved.'), findsOneWidget);
 
     // Verify SharedPreferences holds every intention field after saving.
     final saved = await SharedPreferences.getInstance();
