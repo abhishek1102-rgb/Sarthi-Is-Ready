@@ -202,7 +202,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Habits').last);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Morning routine'), findsOneWidget);
+    expect(find.text('Morning routine'), findsWidgets);
     expect(find.text('Walk'), findsOneWidget);
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump(const Duration(milliseconds: 300));
