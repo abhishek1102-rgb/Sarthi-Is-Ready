@@ -98,7 +98,8 @@ void main() {
     expect(saved.getString('riseon_goal_action_0'), 'Walk for 20 minutes today');
 
     // Mark the milestone complete and verify the new state is persisted.
-    await tester.tap(find.text('Mark milestone achieved'));
+    // The label is informational; interact with the actual Checkbox control.
+    await tester.tap(find.byType(Checkbox).last);
     await tester.pump(const Duration(milliseconds: 350));
     expect(saved.getBool('riseon_goal_milestone_done_0'), true);
     expect(find.textContaining('1 milestones achieved.'), findsOneWidget);
