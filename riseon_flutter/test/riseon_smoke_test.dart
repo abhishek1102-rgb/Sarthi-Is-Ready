@@ -71,7 +71,7 @@ void main() {
     await tester.tap(find.byType(Switch).first);
     await tester.pump(const Duration(milliseconds: 300));
 
-    final edit = find.text('Add your intention').first;
+    final edit = find.text('Set intention').first;
     await tapVisible(tester, edit);
     await tester.pump(const Duration(milliseconds: 250));
 
@@ -85,9 +85,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('HORIZON · 6–12 months'), findsOneWidget);
-    expect(find.text('MILESTONE · Walk 5 days a week'), findsOneWidget);
-    expect(find.text('NEXT STEP · Walk for 20 minutes today'), findsOneWidget);
-    expect(find.textContaining('MY WHY · Better health and energy'), findsOneWidget);
+    expect(find.textContaining('Target  · Walk 5 days a week'), findsOneWidget);
+    expect(find.textContaining('Next: Walk for 20 minutes today'), findsOneWidget);
+    expect(find.textContaining('Your why: Better health and energy'), findsOneWidget);
     expect(find.text('1 of 1 focus areas have a saved intention or milestone. 0 milestones achieved.'), findsOneWidget);
 
     // Verify SharedPreferences holds every intention field after saving.
@@ -115,9 +115,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('MY WHY · Legacy saved purpose'), findsOneWidget);
-    expect(find.text('MILESTONE · Legacy milestone'), findsOneWidget);
-    expect(find.text('NEXT STEP · Legacy next action'), findsOneWidget);
+    expect(find.textContaining('Your why: Legacy saved purpose'), findsOneWidget);
+    expect(find.textContaining('Target  · Legacy milestone'), findsOneWidget);
+    expect(find.textContaining('Next: Legacy next action'), findsOneWidget);
     expect(find.text('HORIZON · 90 days'), findsNothing);
 
     // Recreate the app to simulate a relaunch against the same preferences.
@@ -170,8 +170,8 @@ void main() {
     expect(saved.getString('riseon_goal_target_0'), 'Consistent walking');
     expect(saved.getString('riseon_goal_why_1'), 'Build my skills');
     expect(saved.getString('riseon_goal_target_1'), 'Complete a certification');
-    expect(find.textContaining('MY WHY · Energy and wellbeing'), findsOneWidget);
-    expect(find.textContaining('MY WHY · Build my skills'), findsOneWidget);
+    expect(find.textContaining('Your why: Energy and wellbeing'), findsOneWidget);
+    expect(find.textContaining('Your why: Build my skills'), findsOneWidget);
 
     // Toggle one Life Area off and on; its goal must remain intact.
     await tester.tap(find.byType(Switch).at(0));
@@ -240,9 +240,9 @@ void main() {
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
     for (var i = 0; i < 5; i++) {
-      expect(find.textContaining('MY WHY · Purpose area $i'), findsOneWidget);
-      expect(find.text('MILESTONE · Milestone area $i'), findsOneWidget);
-      expect(find.text('NEXT STEP · Next action area $i'), findsOneWidget);
+      expect(find.textContaining('Your why: Purpose area $i'), findsOneWidget);
+      expect(find.textContaining('Target  · Milestone area $i'), findsOneWidget);
+      expect(find.textContaining('Next: Next action area $i'), findsOneWidget);
       expect(find.text('HORIZON · 90 days'), findsWidgets);
     }
     final saved = await SharedPreferences.getInstance();
