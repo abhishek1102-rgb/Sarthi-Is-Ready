@@ -204,7 +204,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Morning routine'), findsWidgets);
     expect(find.text('Walk'), findsWidgets);
-    await tester.tap(find.byType(Checkbox).first);
+    final firstCheckbox = find.byType(Checkbox).first;
+    await tester.ensureVisible(firstCheckbox);
+    await tester.pumpAndSettle();
+    await tester.tap(firstCheckbox);
     await tester.pump(const Duration(milliseconds: 300));
     final saved = await SharedPreferences.getInstance();
     final doneKey = 'riseon_done_' + dateKey();
