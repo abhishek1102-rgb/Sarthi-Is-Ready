@@ -250,7 +250,15 @@ class _RiseHomeState extends State<RiseHome> {
     habits = prefs.getStringList('riseon_habits') ?? habits;
     userName = prefs.getString('riseon_user_name')?.trim() ?? '';
     final storedStart = prefs.getString('riseon_journey_start');
-    if (storedStart != null) journeyStart = DateTime.tryParse(storedStart) ?? DateTime.now();
+    if (storedStart != null) {
+      final parsedStart = DateTime.tryParse(storedStart);
+      // Normalize date-only persisted values to local calendar midnight.
+      // DateTime.parse('YYYY-MM-DD') creates UTC, which can shift day counts
+      // when compared with local dates and cause Journey milestone drift.
+      journeyStart = parsedStart == null
+          ? DateTime.now()
+          : DateTime(parsedStart.year, parsedStart.month, parsedStart.day);
+    }
     else { journeyStart = DateTime.now(); await prefs.setString('riseon_journey_start', dateKey(journeyStart)); }
     final saved = prefs.getStringList('riseon_done_${dateKey()}');
     final savedGoals = prefs.getStringList('riseon_goal_checks');
