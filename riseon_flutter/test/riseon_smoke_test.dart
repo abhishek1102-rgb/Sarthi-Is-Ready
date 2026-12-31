@@ -85,7 +85,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('HORIZON · 6–12 months'), findsOneWidget);
+    expect(find.text('MILESTONE · Walk 5 days a week'), findsOneWidget);
+    expect(find.text('NEXT STEP · Walk for 20 minutes today'), findsOneWidget);
     expect(find.textContaining('MY WHY · Better health and energy'), findsOneWidget);
+    expect(find.text('1 of 1 focus areas have a saved intention or milestone.'), findsOneWidget);
+
+    // Verify SharedPreferences holds every intention field after saving.
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getString('riseon_goal_why_0'), 'Better health and energy');
+    expect(saved.getString('riseon_goal_horizon_0'), '6–12 months');
+    expect(saved.getString('riseon_goal_target_0'), 'Walk 5 days a week');
+    expect(saved.getString('riseon_goal_action_0'), 'Walk for 20 minutes today');
   });
 
   testWidgets('fresh install has no developer name and user can personalize profile', (tester) async {
