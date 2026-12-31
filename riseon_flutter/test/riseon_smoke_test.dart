@@ -84,7 +84,7 @@ void main() {
     await tester.tap(find.text('Save intention'));
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('6–12 months'), findsOneWidget);
+    expect(find.text('6–12 MONTHS'), findsOneWidget);
     expect(find.textContaining('Target  ·  Walk 5 days a week'), findsOneWidget);
     expect(find.textContaining('Next: Walk for 20 minutes today'), findsOneWidget);
     expect(find.textContaining('Your why: Better health and energy'), findsOneWidget);
