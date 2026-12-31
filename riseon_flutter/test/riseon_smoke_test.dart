@@ -35,7 +35,6 @@ void main() {
 
     await tester.tap(find.text('Today').last);
     await tester.pump(const Duration(milliseconds: 350));
-    final hour = DateTime.now().hour;
     final greeting = hour < 12 ? 'Good Morning, Taylor! ✨' : hour < 17 ? 'Good Afternoon, Taylor! ✨' : 'Good Evening, Taylor! ✨';
     expect(find.text(greeting), findsOneWidget);
     final saved = await SharedPreferences.getInstance();
