@@ -25,9 +25,9 @@ void main() {
     final genericGreeting = hour < 12 ? 'Good Morning! ✨' : hour < 17 ? 'Good Afternoon! ✨' : 'Good Evening! ✨';
     expect(find.text(genericGreeting), findsOneWidget);
 
-    await tester.tap(find.text('You').last);
+    await tapVisible(tester, find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Set your name'));
+    await tapVisible(tester, find.text('Set your name'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.enterText(find.byType(TextField).last, 'Taylor');
     await tester.tap(find.text('Save'));
