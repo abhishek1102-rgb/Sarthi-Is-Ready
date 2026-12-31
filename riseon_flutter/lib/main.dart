@@ -1121,7 +1121,11 @@ class _RiseHomeState extends State<RiseHome> {
         Navigator.pop(ctx);
       }, child: const Text('Save intention'))],
     ));
-    why.dispose(); target.dispose(); action.dispose(); horizon.dispose();
+    // AlertDialog's route exit animation can rebuild its TextFields after
+    // showDialog completes. Disposing these controllers immediately here
+    // triggers 'used after being disposed' during that transition. Keep them
+    // alive through the route animation; their references become collectible
+    // once the dialog subtree is removed.
   }
 
   Widget goalTile(int i) {
