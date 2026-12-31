@@ -79,6 +79,11 @@ void main() {
   });
 
   testWidgets('Journey roadmap highlights only one upcoming next milestone', (tester) async {
+    // Pin the journey start date to today's local date so the expected next
+    // milestone is deterministic across CI timezone/date parsing behavior.
+    SharedPreferences.setMockInitialValues({
+      'riseon_journey_start': dateKey(DateTime.now()),
+    });
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Journey').last);
