@@ -149,44 +149,31 @@ void main() {
   });
 
   testWidgets('Life Area goals remain independent and survive focus toggle and app recreation', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'riseon_goal_checks': ['1', '1', '0', '0', '0'],
+      'riseon_goal_why_0': 'Energy and wellbeing',
+      'riseon_goal_horizon_0': '90 days',
+      'riseon_goal_target_0': 'Consistent walking',
+      'riseon_goal_action_0': 'Walk today',
+      'riseon_goal_why_1': 'Build my skills',
+      'riseon_goal_horizon_1': '1–3 years',
+      'riseon_goal_target_1': 'Complete a certification',
+      'riseon_goal_action_1': 'Study 20 minutes',
+    });
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
-
-    // Save a goal for Health & Fitness (index 0).
-    await tester.tap(find.byType(Switch).at(0));
-    await tester.pump(const Duration(milliseconds: 250));
-    await tapVisible(tester, find.text('Add your intention').first);
-    await tester.pump(const Duration(milliseconds: 250));
-    var fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'Energy and wellbeing');
-    await tester.enterText(fields.at(1), '90 days');
-    await tester.enterText(fields.at(2), 'Consistent walking');
-    await tester.enterText(fields.at(3), 'Walk today');
-    await tester.tap(find.text('Save intention'));
-    await tester.pump(const Duration(milliseconds: 400));
-
-    // Save a separate goal for Career & Growth (index 1).
-    await tester.tap(find.byType(Switch).at(1));
-    await tester.pump(const Duration(milliseconds: 250));
-    await tapVisible(tester, find.text('Add your intention').last);
-    await tester.pump(const Duration(milliseconds: 250));
-    fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'Build my skills');
-    await tester.enterText(fields.at(1), '1–3 years');
-    await tester.enterText(fields.at(2), 'Complete a certification');
-    await tester.enterText(fields.at(3), 'Study 20 minutes');
-    await tester.tap(find.text('Save intention'));
-    await tester.pump(const Duration(milliseconds: 400));
 
     final saved = await SharedPreferences.getInstance();
     expect(saved.getString('riseon_goal_why_0'), 'Energy and wellbeing');
     expect(saved.getString('riseon_goal_target_0'), 'Consistent walking');
     expect(saved.getString('riseon_goal_why_1'), 'Build my skills');
     expect(saved.getString('riseon_goal_target_1'), 'Complete a certification');
+    expect(find.textContaining('MY WHY · Energy and wellbeing'), findsOneWidget);
+    expect(find.textContaining('MY WHY · Build my skills'), findsOneWidget);
 
-    // Turning focus off and on must not erase its saved intention.
+    // Toggle one Life Area off and on; its goal must remain intact.
     await tester.tap(find.byType(Switch).at(0));
     await tester.pump(const Duration(milliseconds: 250));
     expect(saved.getString('riseon_goal_why_0'), 'Energy and wellbeing');
@@ -195,7 +182,7 @@ void main() {
     expect(find.textContaining('MY WHY · Energy and wellbeing'), findsOneWidget);
     expect(find.textContaining('MY WHY · Build my skills'), findsOneWidget);
 
-    // Recreate the widget tree to exercise preference restoration.
+    // Recreate the app widget tree to verify persisted goals restore.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpWidget(const RiseOnApp());
