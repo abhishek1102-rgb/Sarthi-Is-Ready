@@ -85,7 +85,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('6–12 months'), findsOneWidget);
-    expect(find.textContaining('Target  · Walk 5 days a week'), findsOneWidget);
+    expect(find.textContaining('Target  ·  Walk 5 days a week'), findsOneWidget);
     expect(find.textContaining('Next: Walk for 20 minutes today'), findsOneWidget);
     expect(find.textContaining('Your why: Better health and energy'), findsOneWidget);
     expect(find.text('1 of 1 focus areas have a saved intention or milestone. 0 milestones achieved.'), findsOneWidget);
@@ -116,7 +116,7 @@ void main() {
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('Your why: Legacy saved purpose'), findsOneWidget);
-    expect(find.textContaining('Target  · Legacy milestone'), findsOneWidget);
+    expect(find.textContaining('Target  ·  Legacy milestone'), findsOneWidget);
     expect(find.textContaining('Next: Legacy next action'), findsOneWidget);
     expect(find.text('90 days'), findsNothing);
 
@@ -128,7 +128,7 @@ void main() {
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('Your why: Legacy saved purpose'), findsOneWidget);
-    expect(find.text('Target  · Legacy milestone'), findsOneWidget);
+    expect(find.text('Target  ·  Legacy milestone'), findsOneWidget);
   });
 
   testWidgets('fresh install has no developer name and user can personalize profile', (tester) async {
@@ -241,7 +241,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     for (var i = 0; i < 5; i++) {
       expect(find.textContaining('Your why: Purpose area $i'), findsOneWidget);
-      expect(find.textContaining('Target  · Milestone area $i'), findsOneWidget);
+      expect(find.textContaining('Target  ·  Milestone area $i'), findsOneWidget);
       expect(find.textContaining('Next: Next action area $i'), findsOneWidget);
       expect(find.text('90 days'), findsWidgets);
     }
