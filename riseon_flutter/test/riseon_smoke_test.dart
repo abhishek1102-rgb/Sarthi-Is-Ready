@@ -98,7 +98,7 @@ void main() {
     expect(saved.getString('riseon_goal_action_0'), 'Walk for 20 minutes today');
 
     // Mark the milestone complete and verify the new state is persisted.
-    await tester.tap(find.text('Milestone achieved'));
+    await tester.tap(find.text('Mark milestone achieved'));
     await tester.pump(const Duration(milliseconds: 350));
     expect(saved.getBool('riseon_goal_milestone_done_0'), true);
     expect(find.textContaining('1 milestones achieved.'), findsOneWidget);
@@ -243,7 +243,7 @@ void main() {
       expect(find.textContaining('Your why: Purpose area $i'), findsOneWidget);
       expect(find.textContaining('Target  ·  Milestone area $i'), findsOneWidget);
       expect(find.textContaining('Next: Next action area $i'), findsOneWidget);
-      expect(find.text('90 days'), findsWidgets);
+      expect(find.text('90 DAYS'), findsWidgets);
     }
     final saved = await SharedPreferences.getInstance();
     expect(saved.getStringList('riseon_goal_checks'), ['1', '1', '1', '1', '1']);
