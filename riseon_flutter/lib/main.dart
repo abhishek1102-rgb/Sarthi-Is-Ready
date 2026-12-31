@@ -1178,13 +1178,14 @@ class _RiseHomeState extends State<RiseHome> {
     if (tab == 2) return journeyPage();
     if (tab == 3) return insightsPage();
     final active = goalChecks.where((v) => v).length;
+    final intentionCount = List.generate(goals.length, (i) => i).where((i) => goalChecks[i] && ((prefs.getString('riseon_goal_why_$i') ?? '').trim().isNotEmpty || (prefs.getString('riseon_goal_target_$i') ?? '').trim().isNotEmpty || (prefs.getString('riseon_goal_action_$i') ?? '').trim().isNotEmpty)).length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       appHeader('Life Areas', 'Build a bigger, healthier, happier life.'),
       appCard(Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('LIFE AREAS IN FOCUS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1, color: ink)),
           const SizedBox(height: 6), Text('$active of 5 selected', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: ink)),
-          const SizedBox(height: 4), Text(active == 0 ? 'Start with one area you want to grow.' : 'Your growth begins with a clear intention.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65))),
+          const SizedBox(height: 4), Text(active == 0 ? 'Start with one area you want to grow.' : '$intentionCount of $active focus areas have a saved intention or milestone.', style: TextStyle(fontSize: 12, color: ink.withOpacity(.65))),
         ])),
         SizedBox(width: 54, height: 54, child: Stack(alignment: Alignment.center, children: [CircularProgressIndicator(value: active / 5, strokeWidth: 6, color: teal, backgroundColor: const Color(0xFFE9DDE0)), Text('$active/5', style: const TextStyle(fontWeight: FontWeight.w900, color: ink))])),
       ]), color: const Color(0xFFFFF0EE)),
