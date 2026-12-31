@@ -344,6 +344,10 @@ class _RiseHomeState extends State<RiseHome> {
       'exportedAt': DateTime.now().toIso8601String(),
       'habits': habits,
       'journeyStart': dateKey(journeyStart),
+      'userName': userName,
+      'reminderEnabled': prefs.getBool('riseon_reminder_enabled') ?? false,
+      'reminderMinutes': prefs.getInt('riseon_reminder_minutes') ?? 1200,
+      'resetActionToday': prefs.getString('riseon_reset_action_${dateKey()}') ?? '',
       'goals': goals,
       'goalChecks': goalChecks.map((v) => v ? 1 : 0).toList(),
       'todayDone': done.map((v) => v ? 1 : 0).toList(),
@@ -396,6 +400,10 @@ class _RiseHomeState extends State<RiseHome> {
           throw const FormatException('Invalid or future journey start date');
         }
       }
+      if (data['userName'] != null && (data['userName'] is! String || (data['userName'] as String).length > 32)) throw const FormatException('Invalid profile name');
+      if (data['reminderEnabled'] != null && data['reminderEnabled'] is! bool) throw const FormatException('Invalid reminder preference');
+      if (data['reminderMinutes'] != null && (data['reminderMinutes'] is! int || data['reminderMinutes'] < 0 || data['reminderMinutes'] >= 1440)) throw const FormatException('Invalid reminder time');
+      if (data['resetActionToday'] != null && data['resetActionToday'] is! String) throw const FormatException('Invalid reset action');
       if (data['goalChecks'] != null &&
           (data['goalChecks'] is! List || (data['goalChecks'] as List).length != goals.length ||
            (data['goalChecks'] as List).any((v) => v != 0 && v != 1 && v != false && v != true))) {
@@ -450,10 +458,14 @@ class _RiseHomeState extends State<RiseHome> {
       beforeRestore = <String, Object>{for (final key in prefs.getKeys()) key: prefs.get(key)!};
       // A validated restore replaces the complete RISEON data set, not just
       // the keys present in the backup; remove stale local records first.
-      final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k.startsWith('riseon_goal_horizon_') || k.startsWith('riseon_goal_milestone_done_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start').toList();
+      final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k.startsWith('riseon_goal_horizon_') || k.startsWith('riseon_goal_milestone_done_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start' || k == 'riseon_user_name' || k == 'riseon_reminder_enabled' || k == 'riseon_reminder_minutes' || k == 'riseon_reset_action_${dateKey()}').toList();
       for (final key in oldKeys) { await prefs.remove(key); }
       await prefs.setStringList('riseon_habits', restoredHabits);
       if (data['journeyStart'] is String) await prefs.setString('riseon_journey_start', data['journeyStart']);
+      if (data['userName'] is String && (data['userName'] as String).trim().isNotEmpty) await prefs.setString('riseon_user_name', (data['userName'] as String).trim());
+      if (data['reminderEnabled'] is bool) await prefs.setBool('riseon_reminder_enabled', data['reminderEnabled'] as bool);
+      if (data['reminderMinutes'] is int) await prefs.setInt('riseon_reminder_minutes', data['reminderMinutes'] as int);
+      if (data['resetActionToday'] is String && (data['resetActionToday'] as String).isNotEmpty) await prefs.setString('riseon_reset_action_${dateKey()}', data['resetActionToday'] as String);
       if (data['goalChecks'] is List) await prefs.setStringList('riseon_goal_checks', (data['goalChecks'] as List).map((v) => v == 1 || v == true ? '1' : '0').toList());
       if (data['weightLog'] is List) await prefs.setStringList('riseon_weight_log', (data['weightLog'] as List).map((v) => v.toString()).toList());
       final history = data['dailyHistory'];
