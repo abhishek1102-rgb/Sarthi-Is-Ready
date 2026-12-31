@@ -226,4 +226,32 @@ void main() {
     expect(saved.getStringList(doneKey), ['1', '0']);
   });
 
+
+  testWidgets('all five Life Areas expose independent saved goal fields and milestone status', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'riseon_goal_checks': ['1', '1', '1', '1', '1'],
+      for (var i = 0; i < 5; i++) 'riseon_goal_why_$i': 'Purpose area $i',
+      for (var i = 0; i < 5; i++) 'riseon_goal_horizon_$i': '90 days',
+      for (var i = 0; i < 5; i++) 'riseon_goal_target_$i': 'Milestone area $i',
+      for (var i = 0; i < 5; i++) 'riseon_goal_action_$i': 'Next action area $i',
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    for (var i = 0; i < 5; i++) {
+      expect(find.textContaining('MY WHY · Purpose area $i'), findsOneWidget);
+      expect(find.text('MILESTONE · Milestone area $i'), findsOneWidget);
+      expect(find.text('NEXT STEP · Next action area $i'), findsOneWidget);
+      expect(find.text('HORIZON · 90 days'), findsWidgets);
+    }
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getStringList('riseon_goal_checks'), ['1', '1', '1', '1', '1']);
+    for (var i = 0; i < 5; i++) {
+      expect(saved.getString('riseon_goal_why_$i'), 'Purpose area $i');
+      expect(saved.getString('riseon_goal_target_$i'), 'Milestone area $i');
+      expect(saved.getString('riseon_goal_action_$i'), 'Next action area $i');
+    }
+  });
+
 }
