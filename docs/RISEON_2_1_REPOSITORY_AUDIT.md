@@ -62,3 +62,33 @@ Important: static source inspection is not a runtime test, device test, or proof
 - Visual comparison on device: NOT TESTED
 
 No release-ready claim is made.
+
+
+## Follow-up implementation tracker — 31 Dec 2026
+
+Status key: COMPLETE = code change committed; VERIFY = needs automated/runtime evidence; OPEN = not implemented.
+
+| ID | Gap / improvement | Solution | Status |
+|---|---|---|---|
+| P-01 | Hardcoded personal greeting | Optional editable local profile name; generic greeting when unset | COMPLETE |
+| J-01 | Journey start date not configurable | Date picker and confirmation; phase dates recalculate | COMPLETE |
+| J-02 | Risk of shifting historical check-ins on date change | Journey start key changes only; history retains original date keys | COMPLETE |
+| P-02 | Backup omitted profile identity | Export profile name and restore/clear it safely | COMPLETE |
+| B-02a | Backup omitted reminder settings and current reset action | Add reminder enabled/time and today reset action to JSON export; validate and restore | COMPLETE |
+| H-01 | Habit history keyed by list index can be mislabeled after rename/reorder | Stable habit IDs plus backward-compatible history migration and historical snapshots | OPEN — high priority |
+| B-01 | Restore replacement not durable against process/device failure mid-write | Persist a pre-restore snapshot, add preview and recovery UX, exercise rollback with tests | OPEN — high priority |
+| B-02 | Backup schema lacks versioning and complete settings coverage | Version schema; inventory and include all durable preferences; migration tests | OPEN |
+| D-01 | Future/invalid journey date handling | Validate strict date format and disallow future dates at import | COMPLETE in current source; VERIFY with tests |
+| I-01 | Insights weekly averages can mislead with few logged days | Show logged-day denominator, range, and low-sample caveat | OPEN |
+| I-02 | Habit categories inferred from names | Add editable category field; mark legacy inferred categories as estimates | OPEN |
+| L-01 | Life-area selection/intention/goal/habit link are not clearly surfaced | Show per-area completion states and link chosen habits to area/goal | PARTIAL — intentions and milestone checkbox exist; linkage open |
+| O-01 | No onboarding/local data education | First-run setup: optional name, local-storage notice, date and template review | OPEN |
+| O-02 | Local-only storage can be lost on uninstall/data clear | Explain backup in onboarding and profile; add backup reminder/verification UX | PARTIAL — backup UI and local-only notice exist |
+| UI-T | Habit completion visual/readability | Keep readable text (no strikethrough); show clear green completed state and confirmation | PARTIAL — source styling present; screenshot/device review required |
+| UI-J | Journey needs phase hierarchy and real milestone progress | Phase cards and 3-year roadmap based on journey date; avoid fake progress | PARTIAL — date-based phases/milestones exist; UX/device acceptance required |
+| UI-I | Insights chart readability and interactivity | Improve labels/range selection/zoom and first-use state | OPEN |
+| UI-S | Screen sizing, spacing, accessibility, and visual reference fidelity | Responsive layout, semantics, contrast, touch target and font-scale review | OPEN — not device-tested |
+| QA-1 | Core workflows and persistence | Automated tests for habit CRUD/history, goals, date boundaries, backup/restore, relaunch | OPEN / PARTIAL — smoke tests only |
+| QA-2 | Install/upgrade/device launch and visual comparison | Install current artifact on emulator/device, verify launch and saved data, capture screenshots | NOT TESTED |
+| REL-1 | CI build and release evidence | Format, analyze, tests, APK build/artifact, then device verification | VERIFY after this commit's workflow |
+
