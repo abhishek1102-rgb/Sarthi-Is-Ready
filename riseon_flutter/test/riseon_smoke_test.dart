@@ -21,12 +21,9 @@ void main() {
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.textContaining('Good Morning! ✨'), findsNothing);
-    expect(find.textContaining('Good Afternoon! ✨'), findsNothing);
-    expect(find.textContaining('Good Evening! ✨'), findsNothing);
-    expect(find.textContaining('Good Morning, '), findsNothing);
-    expect(find.textContaining('Good Afternoon, '), findsNothing);
-    expect(find.textContaining('Good Evening, '), findsNothing);
+    final hour = DateTime.now().hour;
+    final genericGreeting = hour < 12 ? 'Good Morning! ✨' : hour < 17 ? 'Good Afternoon! ✨' : 'Good Evening! ✨';
+    expect(find.text(genericGreeting), findsOneWidget);
 
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
