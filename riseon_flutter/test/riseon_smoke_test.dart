@@ -509,4 +509,23 @@ void main() {
     expect(saved.getString('riseon_reset_action_$todayKey'), 'Take a mindful walk');
   });
 
+  testWidgets('existing habits receive stable unique IDs without changing saved history', (tester) async {
+    final key = dateKey();
+    SharedPreferences.setMockInitialValues({
+      'riseon_habits': ['Walk', 'Read'],
+      'riseon_done_$key': ['1', '0'],
+      'riseon_habit_names_$key': ['Walk', 'Read'],
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 500));
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList('riseon_habit_ids');
+    expect(ids, isNotNull);
+    expect(ids, hasLength(2));
+    expect(ids!.toSet(), hasLength(2));
+    expect(prefs.getStringList('riseon_done_$key'), ['1', '0']);
+    expect(prefs.getStringList('riseon_habit_names_$key'), ['Walk', 'Read']);
+    expect(prefs.getStringList('riseon_habit_ids_$key'), isNull);
+  });
+
 }
