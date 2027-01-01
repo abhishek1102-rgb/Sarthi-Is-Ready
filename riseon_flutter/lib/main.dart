@@ -267,10 +267,24 @@ class _RiseHomeState extends State<RiseHome> {
     }
     else { journeyStart = DateTime.now(); await prefs.setString('riseon_journey_start', dateKey(journeyStart)); }
     final saved = prefs.getStringList('riseon_done_${dateKey()}');
+    final savedByIdRaw = prefs.getString('riseon_done_by_id_${dateKey()}');
+    Map<String, bool> savedById = <String, bool>{};
+    if (savedByIdRaw != null) {
+      try {
+        final decoded = jsonDecode(savedByIdRaw);
+        if (decoded is Map) savedById = decoded.map((k, v) => MapEntry(k.toString(), v == true));
+      } catch (_) { savedById = <String, bool>{}; }
+    } else if (saved != null) {
+      final historicalIds = prefs.getStringList('riseon_habit_ids_${dateKey()}');
+      if (historicalIds != null && historicalIds.length == saved.length) {
+        for (var i = 0; i < saved.length; i++) { savedById[historicalIds[i]] = saved[i] == '1'; }
+        await prefs.setString('riseon_done_by_id_${dateKey()}', jsonEncode(savedById));
+      }
+    }
     final savedGoals = prefs.getStringList('riseon_goal_checks');
     if (!mounted) return;
     setState(() {
-      done = List<bool>.generate(habits.length, (i) => saved != null && i < saved.length && saved[i] == '1');
+      done = List<bool>.generate(habits.length, (i) => savedById[habitIds[i]] ?? (saved != null && i < saved.length && saved[i] == '1'));
       goalChecks = List<bool>.generate(goals.length, (i) => savedGoals != null && i < savedGoals.length && savedGoals[i] == '1');
       journal.text = prefs.getString('riseon_note_${dateKey()}') ?? '';
       mood = prefs.getInt('riseon_mood_${dateKey()}') ?? 2;
@@ -320,6 +334,7 @@ class _RiseHomeState extends State<RiseHome> {
   Future<void> saveHabit(int index, bool value) async {
     setState(() => done[index] = value);
     await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
+    await prefs.setString('riseon_done_by_id_${dateKey()}', jsonEncode({for (var i = 0; i < habitIds.length; i++) habitIds[i]: done[i]}));
     await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
     await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
     await prefs.setStringList('riseon_habit_ids_${dateKey()}', List<String>.from(habitIds));
@@ -350,6 +365,7 @@ class _RiseHomeState extends State<RiseHome> {
     await prefs.setStringList('riseon_habits', habits);
     await prefs.setStringList('riseon_habit_ids', habitIds);
     await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
+    await prefs.setString('riseon_done_by_id_${dateKey()}', jsonEncode({for (var i = 0; i < habitIds.length; i++) habitIds[i]: done[i]}));
     await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
     await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
   }
