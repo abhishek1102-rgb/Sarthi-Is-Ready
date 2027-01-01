@@ -238,6 +238,7 @@ class _RiseHomeState extends State<RiseHome> {
     'Journal & gratitude (5 min)',
   ];
   List<bool> done = List<bool>.filled(5, false);
+  List<String> habitIds = <String>[];
 
   @override
   void initState() {
@@ -248,6 +249,11 @@ class _RiseHomeState extends State<RiseHome> {
   Future<void> loadData() async {
     prefs = await SharedPreferences.getInstance();
     habits = prefs.getStringList('riseon_habits') ?? habits;
+    habitIds = prefs.getStringList('riseon_habit_ids') ?? <String>[];
+    if (habitIds.length != habits.length || habitIds.toSet().length != habitIds.length) {
+      habitIds = List<String>.generate(habits.length, (i) => 'habit_legacy_${i}_${habits[i].hashCode.toUnsigned(32)}');
+      await prefs.setStringList('riseon_habit_ids', habitIds);
+    }
     userName = prefs.getString('riseon_user_name')?.trim() ?? '';
     final storedStart = prefs.getString('riseon_journey_start');
     if (storedStart != null) {
@@ -316,6 +322,7 @@ class _RiseHomeState extends State<RiseHome> {
     await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
     await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
     await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
+    await prefs.setStringList('riseon_habit_ids_${dateKey()}', List<String>.from(habitIds));
   }
 
   Future<void> editHabit(int index) async {
@@ -328,7 +335,7 @@ class _RiseHomeState extends State<RiseHome> {
     if (value == null || value.isEmpty) { controller.dispose(); return; }
     setState(() => habits[index] = value);
     await prefs.setStringList('riseon_habits', habits);
-    await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
+    await prefs.setStringList('riseon_habit_ids', habitIds);
     controller.dispose();
   }
 
@@ -339,8 +346,9 @@ class _RiseHomeState extends State<RiseHome> {
       actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Remove'))],
     ));
     if (confirm != true) return;
-    setState(() { habits.removeAt(index); done.removeAt(index); });
+    setState(() { habits.removeAt(index); habitIds.removeAt(index); done.removeAt(index); });
     await prefs.setStringList('riseon_habits', habits);
+    await prefs.setStringList('riseon_habit_ids', habitIds);
     await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
     await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
     await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
@@ -351,6 +359,7 @@ class _RiseHomeState extends State<RiseHome> {
       'app': 'RISEON',
       'exportedAt': DateTime.now().toIso8601String(),
       'habits': habits,
+      'habitIds': habitIds,
       'journeyStart': dateKey(journeyStart),
       'userName': userName,
       'reminderEnabled': prefs.getBool('riseon_reminder_enabled') ?? false,
@@ -538,6 +547,7 @@ class _RiseHomeState extends State<RiseHome> {
     if (value == null || value.isEmpty) return;
     setState(() {
       habits.add(value);
+      habitIds.add('habit_${DateTime.now().microsecondsSinceEpoch}');
       done.add(false);
     });
     await prefs.setStringList('riseon_habits', habits);
