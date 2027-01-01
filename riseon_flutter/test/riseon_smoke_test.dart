@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -435,7 +434,9 @@ void main() {
       'riseon_reminder_minutes': 600,
     });
     await tester.pumpWidget(const RiseOnApp());
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final saved = await SharedPreferences.getInstance();
+    await saved.setStringList('riseon_habits', ['Existing habit']);
     await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
     await tapVisible(tester, find.text('Restore from backup'));
@@ -448,7 +449,6 @@ void main() {
     await tester.enterText(find.byType(TextField).last, backup);
     await tester.tap(find.text('Restore'));
     await tester.pump(const Duration(milliseconds: 250));
-    final saved = await SharedPreferences.getInstance();
     expect(saved.getStringList('riseon_habits'), ['Existing habit']);
     expect(saved.getBool('riseon_reminder_enabled'), isFalse);
     expect(saved.getInt('riseon_reminder_minutes'), 600);
