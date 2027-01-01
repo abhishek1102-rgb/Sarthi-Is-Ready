@@ -370,4 +370,18 @@ void main() {
     expect(saved.getString('riseon_journey_start'), dateKey(original));
   });
 
+
+  testWidgets('profile name is included in exported RISEON backup', (tester) async {
+    SharedPreferences.setMockInitialValues({'riseon_user_name': 'Taylor'});
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tapVisible(tester, find.text('View / copy my backup'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.textContaining('"userName": "Taylor"'), findsOneWidget);
+    expect(find.text('Your RISEON backup'), findsOneWidget);
+  });
+
 }
