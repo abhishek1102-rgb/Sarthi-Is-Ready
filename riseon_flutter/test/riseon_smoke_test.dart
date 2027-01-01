@@ -434,7 +434,8 @@ void main() {
       'riseon_reminder_minutes': 600,
     });
     await tester.pumpWidget(const RiseOnApp());
-    await tester.pumpAndSettle();
+    // The home screen has a repeating animation; settle is not appropriate.
+    await tester.pump(const Duration(milliseconds: 500));
     final saved = await SharedPreferences.getInstance();
     await saved.setStringList('riseon_habits', ['Existing habit']);
     await tester.tap(find.text('You').last);
