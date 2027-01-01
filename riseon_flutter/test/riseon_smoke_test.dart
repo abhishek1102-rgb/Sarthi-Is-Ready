@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -382,6 +383,74 @@ void main() {
 
     expect(find.textContaining('"userName": "Taylor"'), findsOneWidget);
     expect(find.text('Your RISEON backup'), findsOneWidget);
+  });
+
+
+  testWidgets('backup restore preserves reminder and reset-action preferences', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'riseon_reminder_enabled': false,
+      'riseon_reminder_minutes': 480,
+      'riseon_reset_action_${dateKey()}': 'Take a mindful walk',
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tapVisible(tester, find.text('Restore from backup'));
+
+    final backup = jsonEncode({
+      'app': 'RISEON',
+      'habits': ['Walk', 'Read'],
+      'journeyStart': dateKey(DateTime.now().subtract(const Duration(days: 5))),
+      'userName': 'Taylor',
+      'reminderEnabled': true,
+      'reminderMinutes': 510,
+      'resetActionToday': 'Write tomorrow\'s priority',
+      'goals': ['Health', 'Career', 'Family', 'Growth', 'Finance'],
+      'goalChecks': [1, 0, 0, 0, 0],
+      'todayDone': [0, 1],
+      'todayMood': 2,
+      'todayJournal': '',
+      'weightLog': [],
+      'dailyHistory': {},
+      'goalDetails': [],
+    });
+    await tester.enterText(find.byType(TextField).last, backup);
+    await tester.tap(find.text('Restore'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Replace & restore'));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getBool('riseon_reminder_enabled'), isTrue);
+    expect(saved.getInt('riseon_reminder_minutes'), 510);
+    expect(saved.getString('riseon_reset_action_${dateKey()}'), 'Write tomorrow\'s priority');
+  });
+
+  testWidgets('invalid reminder preference is rejected without replacing local data', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'riseon_habits': ['Existing habit'],
+      'riseon_reminder_enabled': false,
+      'riseon_reminder_minutes': 600,
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tapVisible(tester, find.text('Restore from backup'));
+    final backup = jsonEncode({
+      'app': 'RISEON',
+      'habits': ['Replacement habit'],
+      'reminderEnabled': true,
+      'reminderMinutes': 1440,
+    });
+    await tester.enterText(find.byType(TextField).last, backup);
+    await tester.tap(find.text('Restore'));
+    await tester.pump(const Duration(milliseconds: 250));
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getStringList('riseon_habits'), ['Existing habit']);
+    expect(saved.getBool('riseon_reminder_enabled'), isFalse);
+    expect(saved.getInt('riseon_reminder_minutes'), 600);
   });
 
 }
