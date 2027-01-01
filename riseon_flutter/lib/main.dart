@@ -501,19 +501,23 @@ class _RiseHomeState extends State<RiseHome> {
       await loadData();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Backup restored. Your saved journey is back.')));
     } catch (_) {
-      try {
-        for (final key in prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start' || k == 'riseon_user_name').toList()) { await prefs.remove(key); }
-        for (final entry in (beforeRestore ?? const <String, Object>{}).entries) {
-          final value = entry.value;
-          if (value is String) await prefs.setString(entry.key, value);
-          else if (value is int) await prefs.setInt(entry.key, value);
-          else if (value is double) await prefs.setDouble(entry.key, value);
-          else if (value is bool) await prefs.setBool(entry.key, value);
-          else if (value is List<String>) await prefs.setStringList(entry.key, value);
-        }
-        await loadData();
-      } catch (rollbackError) { debugPrint('RISEON restore rollback failed: $rollbackError'); }
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Restore failed. RISEON attempted to recover your previous local data; please verify it and keep a backup.')));
+      // Validation failures happen before any mutation and must never clear
+      // existing user data. Roll back only after a recovery snapshot exists.
+      if (beforeRestore != null) {
+        try {
+          for (final key in prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_journey_start' || k == 'riseon_user_name' || k == 'riseon_reminder_enabled' || k == 'riseon_reminder_minutes' || k == 'riseon_reset_action_${dateKey()}').toList()) { await prefs.remove(key); }
+          for (final entry in beforeRestore.entries) {
+            final value = entry.value;
+            if (value is String) await prefs.setString(entry.key, value);
+            else if (value is int) await prefs.setInt(entry.key, value);
+            else if (value is double) await prefs.setDouble(entry.key, value);
+            else if (value is bool) await prefs.setBool(entry.key, value);
+            else if (value is List<String>) await prefs.setStringList(entry.key, value);
+          }
+          await loadData();
+        } catch (rollbackError) { debugPrint('RISEON restore rollback failed: $rollbackError'); }
+      }
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Restore failed. Your existing data was not changed if validation failed; please verify your data and keep a backup.')));
     }
     controller.dispose();
   }
