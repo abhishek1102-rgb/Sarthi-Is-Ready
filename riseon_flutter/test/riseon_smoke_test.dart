@@ -303,7 +303,8 @@ void main() {
 
 
   testWidgets('Journey start date requires confirmation and persists selected date', (tester) async {
-    final original = DateTime.now().subtract(const Duration(days: 10));
+    final selectedDate = DateTime.now().subtract(const Duration(days: 2));
+    final original = selectedDate.subtract(const Duration(days: 10));
     SharedPreferences.setMockInitialValues({
       'riseon_journey_start': dateKey(original),
     });
@@ -318,8 +319,7 @@ void main() {
 
     // Select today's date in the date picker, then verify the explicit
     // confirmation gate before the persisted start date can change.
-    final today = DateTime.now();
-    await tester.tap(find.text('${today.day}').last);
+    await tester.tap(find.text('${selectedDate.day}').last);
     await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.text('Set start date'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -331,7 +331,7 @@ void main() {
 
     await tester.tap(find.text('Update journey'));
     await tester.pump(const Duration(milliseconds: 350));
-    expect(saved.getString('riseon_journey_start'), dateKey(today));
+    expect(saved.getString('riseon_journey_start'), dateKey(selectedDate));
   });
 
   testWidgets('cancelling Journey start confirmation leaves saved date unchanged', (tester) async {
@@ -346,7 +346,7 @@ void main() {
 
     await tapVisible(tester, find.text('Choose start date'));
     await tester.pump(const Duration(milliseconds: 250));
-    await tester.tap(find.text('${DateTime.now().day}').last);
+    await tester.tap(find.text('${(DateTime.now().subtract(const Duration(days: 2))).day}').last);
     await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.text('Set start date'));
     await tester.pump(const Duration(milliseconds: 250));
