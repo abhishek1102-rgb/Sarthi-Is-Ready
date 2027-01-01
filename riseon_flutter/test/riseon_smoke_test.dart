@@ -301,4 +301,60 @@ void main() {
     }
   });
 
+
+  testWidgets('Journey start date requires confirmation and persists selected date', (tester) async {
+    final original = DateTime.now().subtract(const Duration(days: 10));
+    SharedPreferences.setMockInitialValues({
+      'riseon_journey_start': dateKey(original),
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Journey').last);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tapVisible(tester, find.text('Choose start date'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Choose your RISEON journey start date'), findsOneWidget);
+
+    // Select today's date in the date picker, then verify the explicit
+    // confirmation gate before the persisted start date can change.
+    final today = DateTime.now();
+    await tester.tap(find.text('${today.day}').last);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Set start date'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Update journey start?'), findsOneWidget);
+    expect(find.textContaining('Existing habit check-ins'), findsOneWidget);
+
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getString('riseon_journey_start'), dateKey(original));
+
+    await tester.tap(find.text('Update journey'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(saved.getString('riseon_journey_start'), dateKey(today));
+  });
+
+  testWidgets('cancelling Journey start confirmation leaves saved date unchanged', (tester) async {
+    final original = DateTime.now().subtract(const Duration(days: 10));
+    SharedPreferences.setMockInitialValues({
+      'riseon_journey_start': dateKey(original),
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Journey').last);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tapVisible(tester, find.text('Choose start date'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('${DateTime.now().day}').last);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Set start date'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Keep current date'));
+    await tester.pump(const Duration(milliseconds: 350));
+
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getString('riseon_journey_start'), dateKey(original));
+  });
+
 }
