@@ -528,4 +528,21 @@ void main() {
     expect(prefs.getStringList('riseon_habit_ids_$key'), isNull);
   });
 
+  testWidgets('daily completion migrates to stable habit ID records', (tester) async {
+    final key = dateKey();
+    SharedPreferences.setMockInitialValues({
+      'riseon_habits': ['Walk', 'Read'],
+      'riseon_habit_ids': ['habit_walk', 'habit_read'],
+      'riseon_habit_ids_$key': ['habit_walk', 'habit_read'],
+      'riseon_done_$key': ['1', '0'],
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 500));
+    final prefs = await SharedPreferences.getInstance();
+    expect(jsonDecode(prefs.getString('riseon_done_by_id_$key')!), {
+      'habit_walk': true,
+      'habit_read': false,
+    });
+  });
+
 }
