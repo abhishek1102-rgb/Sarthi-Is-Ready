@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -451,6 +452,60 @@ void main() {
     expect(saved.getStringList('riseon_habits'), ['Existing habit']);
     expect(saved.getBool('riseon_reminder_enabled'), isFalse);
     expect(saved.getInt('riseon_reminder_minutes'), 600);
+  });
+
+
+  testWidgets('backup exports reminder and reset preferences', (tester) async {
+    final todayKey = dateKey();
+    SharedPreferences.setMockInitialValues({
+      'riseon_reminder_enabled': true,
+      'riseon_reminder_minutes': 510,
+      'riseon_reset_action_$todayKey': 'Take a mindful walk',
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tapVisible(tester, find.text('View / copy my backup'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.textContaining('"reminderEnabled": true'), findsOneWidget);
+    expect(find.textContaining('"reminderMinutes": 510'), findsOneWidget);
+    expect(find.textContaining('"resetActionToday": "Take a mindful walk"'), findsOneWidget);
+  });
+
+  testWidgets('backup restore restores reminder and reset preferences', (tester) async {
+    final todayKey = dateKey();
+    SharedPreferences.setMockInitialValues({
+      'riseon_reminder_enabled': false,
+      'riseon_reminder_minutes': 1200,
+      'riseon_reset_action_$todayKey': 'Old action',
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tapVisible(tester, find.text('Restore from backup'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    final backup = jsonEncode({
+      'app': 'RISEON',
+      'habits': ['Walk', 'Read'],
+      'journeyStart': dateKey(),
+      'reminderEnabled': true,
+      'reminderMinutes': 510,
+      'resetActionToday': 'Take a mindful walk',
+    });
+    await tester.enterText(find.byType(TextField).last, backup);
+    await tester.tap(find.text('Restore'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Replace & restore'));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getBool('riseon_reminder_enabled'), isTrue);
+    expect(saved.getInt('riseon_reminder_minutes'), 510);
+    expect(saved.getString('riseon_reset_action_$todayKey'), 'Take a mindful walk');
   });
 
 }
