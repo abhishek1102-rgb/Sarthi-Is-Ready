@@ -305,8 +305,15 @@ void main() {
   testWidgets('Journey start date requires confirmation and persists selected date', (tester) async {
     final selectedDate = DateTime.now().subtract(const Duration(days: 2));
     final original = selectedDate.subtract(const Duration(days: 10));
+    final historicalDay = original.add(const Duration(days: 4));
+    final historicalKey = dateKey(historicalDay);
     SharedPreferences.setMockInitialValues({
       'riseon_journey_start': dateKey(original),
+      'riseon_done_$historicalKey': ['1', '0'],
+      'riseon_habit_count_$historicalKey': 2,
+      'riseon_habit_names_$historicalKey': ['Walk', 'Read'],
+      'riseon_mood_$historicalKey': 4,
+      'riseon_note_$historicalKey': 'Historical reflection',
     });
     await tester.pumpWidget(const RiseOnApp());
     await tester.pump(const Duration(milliseconds: 300));
@@ -332,6 +339,12 @@ void main() {
     await tester.tap(find.text('Update journey'));
     await tester.pump(const Duration(milliseconds: 350));
     expect(saved.getString('riseon_journey_start'), dateKey(selectedDate));
+    // Changing the Journey anchor must never rewrite date-keyed history.
+    expect(saved.getStringList('riseon_done_$historicalKey'), ['1', '0']);
+    expect(saved.getInt('riseon_habit_count_$historicalKey'), 2);
+    expect(saved.getStringList('riseon_habit_names_$historicalKey'), ['Walk', 'Read']);
+    expect(saved.getInt('riseon_mood_$historicalKey'), 4);
+    expect(saved.getString('riseon_note_$historicalKey'), 'Historical reflection');
   });
 
   testWidgets('cancelling Journey start confirmation leaves saved date unchanged', (tester) async {
