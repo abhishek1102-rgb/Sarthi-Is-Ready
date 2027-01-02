@@ -67,6 +67,46 @@ List<String> restoredHabitIds(Object? rawIds, List<String> restoredHabits) {
   return rawIds.cast<String>();
 }
 
+// Validate cross-record identity links before a backup is allowed to mutate
+// local preferences. Legacy positional-only history remains supported.
+void validateHabitHistoryIdentity(Map history) {
+  final dates = <String>{};
+  for (final entry in history.entries) {
+    final key = entry.key.toString();
+    for (final prefix in ['riseon_habit_names_', 'riseon_habit_ids_', 'riseon_done_by_id_', 'riseon_done_']) {
+      if (key.startsWith(prefix)) dates.add(key.substring(prefix.length));
+    }
+  }
+  for (final day in dates) {
+    final names = history['riseon_habit_names_$day'];
+    final ids = history['riseon_habit_ids_$day'];
+    final positional = history['riseon_done_$day'];
+    final byId = history['riseon_done_by_id_$day'];
+    if (ids == null) {
+      // Legacy backups may contain positional history only.
+      if (byId != null) throw const FormatException('ID-based history is missing its ID snapshot');
+      continue;
+    }
+    if (ids is! List || ids.any((v) => v is! String || v.trim().isEmpty) ||
+        ids.toSet().length != ids.length || ids.length > 100) {
+      throw const FormatException('Invalid historical habit IDs');
+    }
+    if (names is! List || names.length != ids.length ||
+        names.any((v) => v is! String || v.trim().isEmpty)) {
+      throw const FormatException('Historical habit names do not match IDs');
+    }
+    if (positional != null && (positional is! List || positional.length != ids.length ||
+        positional.any((v) => v != '0' && v != '1'))) {
+      throw const FormatException('Historical positional log does not match IDs');
+    }
+    if (byId != null && (byId is! Map || byId.length != ids.length ||
+        byId.keys.any((id) => !ids.contains(id)) ||
+        byId.values.any((value) => value is! bool))) {
+      throw const FormatException('Historical completion does not match habit IDs');
+    }
+  }
+}
+
 class JourneyMountainPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -511,6 +551,7 @@ class _RiseHomeState extends State<RiseHome> {
       final historyToValidate = data['dailyHistory'];
       if (historyToValidate != null && historyToValidate is! Map) throw const FormatException('Invalid daily history');
       if (historyToValidate is Map) {
+        validateHabitHistoryIdentity(historyToValidate);
         for (final entry in historyToValidate.entries) {
           final key = entry.key.toString(), value = entry.value;
           final datePart = key.startsWith('riseon_done_') ? key.substring('riseon_done_'.length)
