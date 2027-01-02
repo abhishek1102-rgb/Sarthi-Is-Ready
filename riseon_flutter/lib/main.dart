@@ -39,13 +39,23 @@ String dateKey([DateTime? date]) {
   return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
 
+// FNV-1a keeps legacy IDs reproducible across app launches and runtimes.
+// Include the original position so duplicate habit names remain distinct.
+String legacyHabitId(int index, String name) {
+  var hash = 0x811c9dc5;
+  for (final unit in name.codeUnits) {
+    hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+  }
+  return 'habit_legacy_${index}_${hash.toRadixString(16).padLeft(8, '0')}';
+}
+
 // Restore stable IDs from modern backups. Older backups without IDs receive
-// deterministic legacy IDs so their positional history remains readable.
+// reproducible legacy IDs so their positional history remains readable.
 List<String> restoredHabitIds(Object? rawIds, List<String> restoredHabits) {
   if (rawIds == null) {
     return List<String>.generate(
       restoredHabits.length,
-      (i) => 'habit_legacy_${i}_${restoredHabits[i].hashCode.toUnsigned(32)}',
+      (i) => legacyHabitId(i, restoredHabits[i]),
     );
   }
   if (rawIds is! List ||
@@ -269,7 +279,7 @@ class _RiseHomeState extends State<RiseHome> {
     habits = prefs.getStringList('riseon_habits') ?? habits;
     habitIds = prefs.getStringList('riseon_habit_ids') ?? <String>[];
     if (habitIds.length != habits.length || habitIds.toSet().length != habitIds.length) {
-      habitIds = List<String>.generate(habits.length, (i) => 'habit_legacy_${i}_${habits[i].hashCode.toUnsigned(32)}');
+      habitIds = List<String>.generate(habits.length, (i) => legacyHabitId(i, habits[i]));
       await prefs.setStringList('riseon_habit_ids', habitIds);
     }
     userName = prefs.getString('riseon_user_name')?.trim() ?? '';
