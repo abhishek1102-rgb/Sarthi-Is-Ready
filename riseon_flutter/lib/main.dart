@@ -364,10 +364,23 @@ class _RiseHomeState extends State<RiseHome> {
     setState(() { habits.removeAt(index); habitIds.removeAt(index); done.removeAt(index); });
     await prefs.setStringList('riseon_habits', habits);
     await prefs.setStringList('riseon_habit_ids', habitIds);
-    await prefs.setStringList('riseon_done_${dateKey()}', done.map((v) => v ? '1' : '0').toList());
-    await prefs.setString('riseon_done_by_id_${dateKey()}', jsonEncode({for (var i = 0; i < habitIds.length; i++) habitIds[i]: done[i]}));
-    await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
-    await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
+    // Date-keyed snapshots are immutable: removing an active habit must not
+    // rewrite the historical denominator, names, or completion for today.
+  }
+
+  Future<void> reorderHabit(int oldIndex, int newIndex) async {
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (oldIndex < 0 || oldIndex >= habits.length || newIndex < 0 || newIndex >= habits.length) return;
+    setState(() {
+      final name = habits.removeAt(oldIndex);
+      final id = habitIds.removeAt(oldIndex);
+      final completed = done.removeAt(oldIndex);
+      habits.insert(newIndex, name);
+      habitIds.insert(newIndex, id);
+      done.insert(newIndex, completed);
+    });
+    await prefs.setStringList('riseon_habits', habits);
+    await prefs.setStringList('riseon_habit_ids', habitIds);
   }
 
   Future<void> exportBackup() async {
@@ -572,8 +585,7 @@ class _RiseHomeState extends State<RiseHome> {
       done.add(false);
     });
     await prefs.setStringList('riseon_habits', habits);
-    await prefs.setInt('riseon_habit_count_${dateKey()}', habits.length);
-    await prefs.setStringList('riseon_habit_names_${dateKey()}', List<String>.from(habits));
+    await prefs.setStringList('riseon_habit_ids', habitIds);
   }
 
   Widget appHeader(String title, String subtitle, {bool gradient = false}) {
@@ -635,7 +647,7 @@ class _RiseHomeState extends State<RiseHome> {
         AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(done[index] ? '✓ Completed today — well done!' : 'Tap to check in', key: ValueKey(done[index]), style: TextStyle(fontSize: 12, color: done[index] ? teal : ink.withOpacity(.55), fontWeight: done[index] ? FontWeight.w700 : FontWeight.normal))),
       ])),
       Checkbox(value: done[index], activeColor: teal, onChanged: (v) => saveHabit(index, v ?? false)),
-      PopupMenuButton<String>(onSelected: (choice) { if (choice == 'edit') editHabit(index); if (choice == 'remove') removeHabit(index); }, itemBuilder: (ctx) => const [PopupMenuItem(value: 'edit', child: Text('Edit habit')), PopupMenuItem(value: 'remove', child: Text('Remove habit'))]),
+      PopupMenuButton<String>(onSelected: (choice) { if (choice == 'edit') editHabit(index); if (choice == 'remove') removeHabit(index); if (choice == 'up' && index > 0) reorderHabit(index, index - 1); if (choice == 'down' && index < habits.length - 1) reorderHabit(index, index + 1); }, itemBuilder: (ctx) => [if (index > 0) const PopupMenuItem(value: 'up', child: Text('Move up')), if (index < habits.length - 1) const PopupMenuItem(value: 'down', child: Text('Move down')), const PopupMenuItem(value: 'edit', child: Text('Edit habit')), const PopupMenuItem(value: 'remove', child: Text('Remove habit'))]),
     ]));
   }
 
