@@ -574,6 +574,13 @@ void main() {
     ]);
   });
 
+  test('history key parser prioritizes ID-based records over legacy prefix', () {
+    expect(historyDateFromKey('riseon_done_by_id_2027-01-01'), '2027-01-01');
+    expect(historyDateFromKey('riseon_done_2027-01-01'), '2027-01-01');
+    expect(historyDateFromKey('riseon_habit_ids_2027-01-01'), '2027-01-01');
+    expect(historyDateFromKey('unrelated_key'), isNull);
+  });
+
   test('backup history rejects mismatched habit identity records', () {
     expect(
       () => validateHabitHistoryIdentity({
