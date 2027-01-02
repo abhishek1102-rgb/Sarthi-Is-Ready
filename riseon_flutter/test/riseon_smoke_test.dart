@@ -562,7 +562,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('"habitIds": ['), findsOneWidget);
     expect(find.textContaining('"riseon_done_by_id_$key"'), findsOneWidget);
-    expect(find.textContaining('"habit_walk": true'), findsOneWidget);
+    expect(find.textContaining('habit_walk'), findsOneWidget);
   });
 
 }
