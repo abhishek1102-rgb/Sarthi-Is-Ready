@@ -545,4 +545,24 @@ void main() {
     });
   });
 
+  testWidgets('backup exports stable habit IDs and ID-based daily history', (tester) async {
+    final key = dateKey();
+    SharedPreferences.setMockInitialValues({
+      'riseon_habits': ['Walk', 'Read'],
+      'riseon_habit_ids': ['habit_walk', 'habit_read'],
+      'riseon_habit_ids_$key': ['habit_walk', 'habit_read'],
+      'riseon_done_$key': ['1', '0'],
+      'riseon_done_by_id_$key': jsonEncode({'habit_walk': true, 'habit_read': false}),
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tapVisible(tester, find.text('View / copy my backup'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('"habitIds": ['), findsOneWidget);
+    expect(find.textContaining('"riseon_done_by_id_$key"'), findsOneWidget);
+    expect(find.textContaining('"habit_walk": true'), findsOneWidget);
+  });
+
 }
