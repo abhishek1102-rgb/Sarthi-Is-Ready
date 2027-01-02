@@ -565,4 +565,23 @@ void main() {
     expect(find.textContaining('habit_walk'), findsOneWidget);
   });
 
+  test('backup stable IDs preserve identity and reject invalid mappings', () {
+    expect(
+      restoredHabitIds(['id_walk', 'id_read'], ['Walk', 'Read']),
+      ['id_walk', 'id_read'],
+    );
+    expect(
+      restoredHabitIds(null, ['Walk', 'Read']),
+      hasLength(2),
+    );
+    expect(
+      () => restoredHabitIds(['same', 'same'], ['Walk', 'Read']),
+      throwsFormatException,
+    );
+    expect(
+      () => restoredHabitIds(['id_walk'], ['Walk', 'Read']),
+      throwsFormatException,
+    );
+  });
+
 }
