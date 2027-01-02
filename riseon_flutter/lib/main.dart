@@ -39,6 +39,24 @@ String dateKey([DateTime? date]) {
   return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
 
+// Restore stable IDs from modern backups. Older backups without IDs receive
+// deterministic legacy IDs so their positional history remains readable.
+List<String> restoredHabitIds(Object? rawIds, List<String> restoredHabits) {
+  if (rawIds == null) {
+    return List<String>.generate(
+      restoredHabits.length,
+      (i) => 'habit_legacy_${i}_${restoredHabits[i].hashCode.toUnsigned(32)}',
+    );
+  }
+  if (rawIds is! List ||
+      rawIds.length != restoredHabits.length ||
+      rawIds.any((id) => id is! String || id.trim().isEmpty) ||
+      rawIds.toSet().length != rawIds.length) {
+    throw const FormatException('Invalid stable habit IDs');
+  }
+  return rawIds.cast<String>();
+}
+
 class JourneyMountainPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -457,6 +475,8 @@ class _RiseHomeState extends State<RiseHome> {
       if (rawHabits.isEmpty || rawHabits.any((v) => v is! String || v.trim().isEmpty) || rawHabits.length > 100) {
         throw const FormatException('Invalid habits list');
       }
+      final validatedHabitNames = rawHabits.map((e) => (e as String).trim()).toList();
+      final validatedHabitIds = restoredHabitIds(data['habitIds'], validatedHabitNames);
       if (data['journeyStart'] != null) {
         final rawDate = data['journeyStart'];
         final parsedDate = rawDate is String ? DateTime.tryParse(rawDate) : null;
@@ -523,13 +543,14 @@ class _RiseHomeState extends State<RiseHome> {
         actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Replace & restore'))],
       ));
       if (restoreConfirmed != true) { controller.dispose(); return; }
-      final restoredHabits = rawHabits.map((e) => (e as String).trim()).toList();
+      final restoredHabits = validatedHabitNames;
       beforeRestore = <String, Object>{for (final key in prefs.getKeys()) key: prefs.get(key)!};
       // A validated restore replaces the complete RISEON data set, not just
       // the keys present in the backup; remove stale local records first.
       final oldKeys = prefs.getKeys().where((k) => k.startsWith('riseon_done_') || k.startsWith('riseon_done_by_id_') || k.startsWith('riseon_habit_count_') || k.startsWith('riseon_habit_names_') || k.startsWith('riseon_habit_ids_') || k.startsWith('riseon_mood_') || k.startsWith('riseon_note_') || k.startsWith('riseon_goal_why_') || k.startsWith('riseon_goal_target_') || k.startsWith('riseon_goal_action_') || k.startsWith('riseon_goal_horizon_') || k.startsWith('riseon_goal_milestone_done_') || k == 'riseon_weight_log' || k == 'riseon_goal_checks' || k == 'riseon_habits' || k == 'riseon_habit_ids' || k == 'riseon_journey_start' || k == 'riseon_user_name' || k == 'riseon_reminder_enabled' || k == 'riseon_reminder_minutes' || k == 'riseon_reset_action_${dateKey()}').toList();
       for (final key in oldKeys) { await prefs.remove(key); }
       await prefs.setStringList('riseon_habits', restoredHabits);
+      await prefs.setStringList('riseon_habit_ids', validatedHabitIds);
       if (data['journeyStart'] is String) await prefs.setString('riseon_journey_start', data['journeyStart']);
       if (data['userName'] is String && (data['userName'] as String).trim().isNotEmpty) await prefs.setString('riseon_user_name', (data['userName'] as String).trim());
       if (data['reminderEnabled'] is bool) await prefs.setBool('riseon_reminder_enabled', data['reminderEnabled'] as bool);
