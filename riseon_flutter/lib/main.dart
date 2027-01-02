@@ -67,6 +67,22 @@ List<String> restoredHabitIds(Object? rawIds, List<String> restoredHabits) {
   return rawIds.cast<String>();
 }
 
+String? historyDateFromKey(String key) {
+  const prefixes = [
+    'riseon_done_by_id_',
+    'riseon_done_',
+    'riseon_habit_count_',
+    'riseon_habit_names_',
+    'riseon_habit_ids_',
+    'riseon_mood_',
+    'riseon_note_',
+  ];
+  for (final prefix in prefixes) {
+    if (key.startsWith(prefix)) return key.substring(prefix.length);
+  }
+  return null;
+}
+
 // Validate cross-record identity links before a backup is allowed to mutate
 // local preferences. Legacy positional-only history remains supported.
 void validateHabitHistoryIdentity(Map history) {
@@ -554,13 +570,7 @@ class _RiseHomeState extends State<RiseHome> {
         validateHabitHistoryIdentity(historyToValidate);
         for (final entry in historyToValidate.entries) {
           final key = entry.key.toString(), value = entry.value;
-          final datePart = key.startsWith('riseon_done_by_id_') ? key.substring('riseon_done_by_id_'.length)
-              : key.startsWith('riseon_done_') ? key.substring('riseon_done_'.length)
-              : key.startsWith('riseon_habit_count_') ? key.substring('riseon_habit_count_'.length)
-              : key.startsWith('riseon_habit_names_') ? key.substring('riseon_habit_names_'.length)
-              : key.startsWith('riseon_habit_ids_') ? key.substring('riseon_habit_ids_'.length)
-              : key.startsWith('riseon_mood_') ? key.substring('riseon_mood_'.length)
-              : key.startsWith('riseon_note_') ? key.substring('riseon_note_'.length) : '';
+          final datePart = historyDateFromKey(key) ?? '';
           if (datePart.isEmpty || DateTime.tryParse(datePart) == null) throw const FormatException('Invalid history date');
           if (key.startsWith('riseon_done_by_id_')) {
             if (value is! Map || value.entries.any((e) => e.key is! String || e.key.toString().isEmpty || e.value is! bool)) throw const FormatException('Invalid ID-based habit log');
