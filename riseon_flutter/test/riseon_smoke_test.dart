@@ -565,6 +565,15 @@ void main() {
     expect(find.textContaining('habit_walk'), findsOneWidget);
   });
 
+  test('legacy habit IDs are reproducible and distinguish duplicate names', () {
+    expect(legacyHabitId(0, 'Walk'), legacyHabitId(0, 'Walk'));
+    expect(legacyHabitId(0, 'Walk'), isNot(legacyHabitId(1, 'Walk')));
+    expect(restoredHabitIds(null, ['Walk', 'Read']), [
+      legacyHabitId(0, 'Walk'),
+      legacyHabitId(1, 'Read'),
+    ]);
+  });
+
   test('backup stable IDs preserve identity and reject invalid mappings', () {
     expect(
       restoredHabitIds(['id_walk', 'id_read'], ['Walk', 'Read']),
