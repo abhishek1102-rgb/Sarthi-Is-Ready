@@ -554,20 +554,20 @@ class _RiseHomeState extends State<RiseHome> {
         validateHabitHistoryIdentity(historyToValidate);
         for (final entry in historyToValidate.entries) {
           final key = entry.key.toString(), value = entry.value;
-          final datePart = key.startsWith('riseon_done_') ? key.substring('riseon_done_'.length)
+          final datePart = key.startsWith('riseon_done_by_id_') ? key.substring('riseon_done_by_id_'.length)
+              : key.startsWith('riseon_done_') ? key.substring('riseon_done_'.length)
               : key.startsWith('riseon_habit_count_') ? key.substring('riseon_habit_count_'.length)
               : key.startsWith('riseon_habit_names_') ? key.substring('riseon_habit_names_'.length)
               : key.startsWith('riseon_habit_ids_') ? key.substring('riseon_habit_ids_'.length)
-              : key.startsWith('riseon_done_by_id_') ? key.substring('riseon_done_by_id_'.length)
               : key.startsWith('riseon_mood_') ? key.substring('riseon_mood_'.length)
               : key.startsWith('riseon_note_') ? key.substring('riseon_note_'.length) : '';
           if (datePart.isEmpty || DateTime.tryParse(datePart) == null) throw const FormatException('Invalid history date');
-          if (key.startsWith('riseon_done_')) {
+          if (key.startsWith('riseon_done_by_id_')) {
+            if (value is! Map || value.entries.any((e) => e.key is! String || e.key.toString().isEmpty || e.value is! bool)) throw const FormatException('Invalid ID-based habit log');
+          } else if (key.startsWith('riseon_done_')) {
             if (value is! List || value.any((v) => v != '0' && v != '1')) throw const FormatException('Invalid habit log');
           } else if (key.startsWith('riseon_habit_names_') || key.startsWith('riseon_habit_ids_')) {
             if (value is! List || value.any((v) => v is! String || v.trim().isEmpty) || value.length > 100) throw const FormatException('Invalid habit name history');
-          } else if (key.startsWith('riseon_done_by_id_')) {
-            if (value is! Map || value.entries.any((e) => e.key is! String || e.key.toString().isEmpty || e.value is! bool)) throw const FormatException('Invalid ID-based habit log');
           } else if (key.startsWith('riseon_habit_count_') || key.startsWith('riseon_mood_')) {
             if (value is! int || value < 0 || (key.startsWith('riseon_mood_') && value > 4)) throw const FormatException('Invalid daily metric');
           } else if (key.startsWith('riseon_note_')) {
