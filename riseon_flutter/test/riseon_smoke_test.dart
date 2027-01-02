@@ -427,6 +427,50 @@ void main() {
     expect(saved.getString('riseon_reset_action_${dateKey()}'), 'Write tomorrow\'s priority');
   });
 
+  testWidgets('backup restore reinstates stable habit IDs and historical completion links', (tester) async {
+    final day = dateKey(DateTime.now().subtract(const Duration(days: 1)));
+    SharedPreferences.setMockInitialValues({
+      'riseon_habits': ['Old habit'],
+      'riseon_habit_ids': ['old_id'],
+      'riseon_done_$day': ['1'],
+    });
+    await tester.pumpWidget(const RiseOnApp());
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('You').last);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tapVisible(tester, find.text('Restore from backup'));
+    final backup = jsonEncode({
+      'app': 'RISEON',
+      'habits': ['Walk', 'Read'],
+      'habitIds': ['habit_walk', 'habit_read'],
+      'journeyStart': dateKey(DateTime.now().subtract(const Duration(days: 10))),
+      'dailyHistory': {
+        'riseon_habit_names_$day': ['Walk', 'Read'],
+        'riseon_habit_ids_$day': ['habit_walk', 'habit_read'],
+        'riseon_done_$day': ['1', '0'],
+        'riseon_done_by_id_$day': {'habit_walk': true, 'habit_read': false},
+        'riseon_habit_count_$day': 2,
+      },
+      'goalChecks': [0, 0, 0, 0, 0],
+      'weightLog': [],
+      'goalDetails': [],
+    });
+    await tester.enterText(find.byType(TextField).last, backup);
+    await tester.tap(find.text('Restore'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Replace & restore'));
+    await tester.pump(const Duration(milliseconds: 500));
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getStringList('riseon_habits'), ['Walk', 'Read']);
+    expect(saved.getStringList('riseon_habit_ids'), ['habit_walk', 'habit_read']);
+    expect(jsonDecode(saved.getString('riseon_done_by_id_$day')!), {
+      'habit_walk': true,
+      'habit_read': false,
+    });
+    expect(saved.getStringList('riseon_habit_ids_$day'), ['habit_walk', 'habit_read']);
+    expect(saved.getInt('riseon_habit_count_$day'), 2);
+  });
+
   testWidgets('invalid reminder preference is rejected without replacing local data', (tester) async {
     SharedPreferences.setMockInitialValues({
       'riseon_habits': ['Existing habit'],
