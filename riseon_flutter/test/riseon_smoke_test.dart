@@ -574,6 +574,48 @@ void main() {
     ]);
   });
 
+  test('backup history rejects mismatched habit identity records', () {
+    expect(
+      () => validateHabitHistoryIdentity({
+        'riseon_habit_names_2027-01-01': ['Walk', 'Read'],
+        'riseon_habit_ids_2027-01-01': ['habit_walk'],
+      }),
+      throwsFormatException,
+    );
+    expect(
+      () => validateHabitHistoryIdentity({
+        'riseon_habit_names_2027-01-01': ['Walk'],
+        'riseon_habit_ids_2027-01-01': ['habit_walk'],
+        'riseon_done_by_id_2027-01-01': {'habit_other': true},
+      }),
+      throwsFormatException,
+    );
+    expect(
+      () => validateHabitHistoryIdentity({
+        'riseon_done_by_id_2027-01-01': {'habit_walk': true},
+      }),
+      throwsFormatException,
+    );
+  });
+
+  test('backup history accepts matching stable IDs and legacy positional records', () {
+    expect(
+      () => validateHabitHistoryIdentity({
+        'riseon_habit_names_2027-01-01': ['Walk', 'Read'],
+        'riseon_habit_ids_2027-01-01': ['habit_walk', 'habit_read'],
+        'riseon_done_2027-01-01': ['1', '0'],
+        'riseon_done_by_id_2027-01-01': {'habit_walk': true, 'habit_read': false},
+      }),
+      returnsNormally,
+    );
+    expect(
+      () => validateHabitHistoryIdentity({
+        'riseon_done_2026-12-31': ['1', '0'],
+      }),
+      returnsNormally,
+    );
+  });
+
   test('backup stable IDs preserve identity and reject invalid mappings', () {
     expect(
       restoredHabitIds(['id_walk', 'id_read'], ['Walk', 'Read']),
