@@ -292,6 +292,25 @@ class _RiseHomeState extends State<RiseHome> {
     });
   }
 
+  // Read historical completion in the exact habit order captured on that date.
+  // Stable IDs are authoritative; legacy positional logs remain a fallback.
+  List<String>? completionValuesForDay(DateTime day) {
+    final key = dateKey(day);
+    final raw = prefs.getString('riseon_done_by_id_$key');
+    final ids = prefs.getStringList('riseon_habit_ids_$key');
+    if (raw != null && ids != null) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          return ids.map((id) => decoded[id] == true ? '1' : '0').toList();
+        }
+      } catch (_) {
+        // Fall through to the legacy snapshot rather than losing visibility.
+      }
+    }
+    return prefs.getStringList('riseon_done_$key');
+  }
+
   Future<void> editUserName() async {
     final controller = TextEditingController(text: userName);
     final value = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
@@ -889,7 +908,7 @@ class _RiseHomeState extends State<RiseHome> {
 
   Future<void> showHistoryDay(DateTime day) async {
     final key = dateKey(day);
-    final values = prefs.getStringList('riseon_done_$key');
+    final values = completionValuesForDay(day);
     if (values == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No check-in was saved for this day.')));
       return;
@@ -1048,12 +1067,12 @@ class _RiseHomeState extends State<RiseHome> {
   Widget insightsPage() {
     final week = List<int>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
-      final values = prefs.getStringList('riseon_done_${dateKey(day)}');
+      final values = completionValuesForDay(day);
       return values == null ? 0 : values.where((v) => v == '1').length;
     });
     final loggedDays = List<bool>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
-      return prefs.getStringList('riseon_done_${dateKey(day)}') != null;
+      return completionValuesForDay(day) != null;
     });
     final active = loggedDays.where((v) => v).length;
     final total = week.fold<int>(0, (a, b) => a + b);
@@ -1062,7 +1081,7 @@ class _RiseHomeState extends State<RiseHome> {
       var possible = 0;
       for (var i = 0; i < days; i++) {
         final day = DateTime.now().subtract(Duration(days: i));
-        final values = prefs.getStringList('riseon_done_${dateKey(day)}');
+        final values = completionValuesForDay(day);
         if (values == null) continue;
         final denominator = prefs.getInt('riseon_habit_count_${dateKey(day)}') ?? values.length;
         if (denominator <= 0) continue;
@@ -1078,7 +1097,7 @@ class _RiseHomeState extends State<RiseHome> {
     var currentStreak = 0;
     for (var i = 0; i < 1095; i++) {
       final day = DateTime.now().subtract(Duration(days: i));
-      final values = prefs.getStringList('riseon_done_${dateKey(day)}');
+      final values = completionValuesForDay(day);
       if (values == null) {
         if (i == 0) continue;
         break;
@@ -1090,7 +1109,7 @@ class _RiseHomeState extends State<RiseHome> {
     final heatDays = List<DateTime>.generate(30, (i) => DateTime.now().subtract(Duration(days: 29 - i)));
     final weekRates = List<double>.generate(7, (i) {
       final day = DateTime.now().subtract(Duration(days: 6 - i));
-      final values = prefs.getStringList('riseon_done_${dateKey(day)}');
+      final values = completionValuesForDay(day);
       if (values == null || values.isEmpty) return 0.0;
       final denominator = prefs.getInt('riseon_habit_count_${dateKey(day)}') ?? values.length;
       return denominator == 0 ? 0.0 : (values.where((v) => v == '1').length / denominator).clamp(0.0, 1.0);
@@ -1147,7 +1166,7 @@ class _RiseHomeState extends State<RiseHome> {
         Text('Tap a day to revisit your check-in, habits, mood and reflection.', style: TextStyle(fontSize: 11, color: ink.withOpacity(.6))),
         const SizedBox(height: 13),
         GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 7, mainAxisSpacing: 7, crossAxisSpacing: 7, children: heatDays.map((day) {
-          final values = prefs.getStringList('riseon_done_${dateKey(day)}');
+          final values = completionValuesForDay(day);
           final denominator = prefs.getInt('riseon_habit_count_${dateKey(day)}') ?? (values?.length ?? 0);
           final ratio = values == null || denominator == 0 ? 0.0 : (values.where((v) => v == '1').length / denominator).clamp(0.0, 1.0);
           final shade = values == null ? const Color(0xFFECE8EC) : ratio >= .99 ? teal : ratio >= .6 ? const Color(0xFF8BCDB5) : ratio > 0 ? const Color(0xFFFFC27D) : const Color(0xFFE9A3A3);
